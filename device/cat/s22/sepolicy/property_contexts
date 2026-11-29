@@ -1,0 +1,6 @@
+# Copyright (C) 2026 The CAT S22 Flip AOSP Go project
+# SPDX-License-Identifier: Apache-2.0
+
+# The libhardware audio-module lookup uses this name before the default file.
+# Match AOSP's exact labels for ro.hardware.audio.{a2dp,primary,usb}.
+ro.hardware.audio.sysbta u:object_r:exported_default_prop:s0 exact string

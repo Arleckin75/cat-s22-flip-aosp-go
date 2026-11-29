@@ -43,6 +43,8 @@ All on A1 Bulgaria (MCC 284, MNC 01) unless noted.
 
 | Date | Repo commit | Checked |
 | --- | --- | --- |
+| 2026-11-29 | sysbta property label, super `36e0819b…` | Exact label for ro.hardware.audio.sysbta: smoke passed, user data unlocked, correct property context confirmed; zero sysbta denials or denied property lookups in early boot, root snapshot and playback logs. Pixel Buds A2DP playback confirmed again. Bluetooth binaries and SELinux CIL unchanged; speaker return not repeated |
+| 2026-11-29 | sysbta AOSP replacement, super `2828c9c7…` | sysbta built from AOSP originals: smoke passed, user data unlocked, AIDL and all six HIDL factories registered, new libraries loaded; Pixel Buds 2a A2DP playback (AAC) and speaker playback after disconnecting confirmed by the user. One early sysbta vendor-property read denial recorded (fixed in `36e0819b…`); see HARDWARE.md. No SIM, Bluetooth calls/microphone or LE Audio test |
 | 2026-11-13 | 27584d7 | LTE by default; IMS registers over LTE; VoLTE calls both ways with HD voice, earpiece and Bluetooth; answering by opening the lid; Bluetooth A2DP stereo (Pixel Buds 2a) |
 | 2026-11-13 | 9119bbb | SMS sent over CS within a second and received; VoWiFi calls both ways (IMS over IWLAN while on the mobile network; airplane mode + Wi-Fi did not register) |
 | 2026-11-17 | e565d8f | removing and installing apps no longer restarts `system_server`; F-Droid installs; volume keys light the cover with the lid closed |

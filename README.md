@@ -51,7 +51,7 @@ Not done or not tested yet:
 | Input | Where it comes from |
 | --- | --- |
 | Android source | [manifest/cat-s22-aosp16.xml](manifest/cat-s22-aosp16.xml): AOSP plus TrebleDroid, every project pinned to an exact commit |
-| Changes to the source | [patches/](patches): 213 patches in 32 projects, applied with `git am`. 204 are the TrebleDroid patches as collected in [ponces/treble_aosp](https://github.com/ponces/treble_aosp); 9 are for this phone |
+| Changes to the source | [patches/](patches): 216 patches in 32 projects, applied with `git am`. 204 are the TrebleDroid patches as collected in [ponces/treble_aosp](https://github.com/ponces/treble_aosp); 12 are for this phone |
 | Device configuration | [device/cat/s22](device/cat/s22): product and board makefiles (product device `s22`), system properties, init and early boot script, SELinux rules, resource overlays, keypad and backlight services, cover-screen service and app, Qualcomm RIL "ATEL ready" helper |
 | IMS app (needed for VoLTE) | downloaded at build time from [ajimsjames/cat-s22-flip-android15-fixes](https://github.com/ajimsjames/cat-s22-flip-android15-fixes) at a pinned commit (see [Licenses](#licenses)) |
 | Stock V30 parts | downloaded by each builder from CAT's official update packages and extracted locally |
@@ -96,7 +96,7 @@ docs/       building, flashing, hardware notes, testing, maintenance
 ## Licenses
 
 Files written for this project (`device/`, `scripts/`, `tools/`, `docs/` and
-the 9 patches for this phone) are under the [Apache License 2.0](LICENSE).
+the 12 patches for this phone) are under the [Apache License 2.0](LICENSE).
 
 Third-party parts:
 
@@ -118,6 +118,10 @@ should not be shared publicly. Removing these dependencies is work in progress.
 From `device_phh_treble` the build still takes:
 
 - SELinux rules;
-- the charger (charging while the phone is off);
-- build files of the system-side Bluetooth audio HAL (the HAL itself is AOSP
-  code, Apache-2.0).
+- the charger (charging while the phone is off).
+
+The system Bluetooth audio HAL (`sysbta`) is built from the pinned AOSP
+sources with this project's build files, service and configuration. The
+replacement passed playback with Pixel Buds 2a and speaker playback after
+disconnecting them; see [HARDWARE.md](docs/HARDWARE.md) for the tested startup
+SELinux property-label fix and test limits.

@@ -59,19 +59,19 @@ PRODUCT_PRODUCT_PROPERTIES += \
     ro.setupwizard.mode=OPTIONAL \
     persist.settings.large_screen_opt.enabled=true
 
+# --- System Bluetooth audio (AOSP sources, own build and service) -----------
+PRODUCT_PACKAGES += \
+    cat_s22_audio_sysbta \
+    cat_s22_bluetooth_audio_service
+PRODUCT_COPY_FILES += \
+    device/cat/s22/bluetooth/sysbta_audio_policy_configuration.xml:$(TARGET_COPY_OUT_SYSTEM)/etc/sysbta_audio_policy_configuration.xml \
+    device/cat/s22/bluetooth/sysbta_audio_policy_configuration_7_0.xml:$(TARGET_COPY_OUT_SYSTEM)/etc/sysbta_audio_policy_configuration_7_0.xml
+
 # --- Still from TrebleDroid (device/phh/treble) ----------------------------
 # TrebleDroid: SELinux rules.
 SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += device/phh/treble/sepolicy
 
 SELINUX_IGNORE_NEVERALLOWS := true
-# TrebleDroid (AOSP code, Apache-2.0 headers): system-side Bluetooth audio
-# HAL ("sysbta"), used for A2DP on this phone.
-PRODUCT_PACKAGES += \
-    audio.sysbta.default \
-    android.hardware.bluetooth.audio-service-system
-PRODUCT_COPY_FILES += \
-    device/phh/treble/bluetooth/audio/config/sysbta_audio_policy_configuration.xml:$(TARGET_COPY_OUT_SYSTEM)/etc/sysbta_audio_policy_configuration.xml \
-    device/phh/treble/bluetooth/audio/config/sysbta_audio_policy_configuration_7_0.xml:$(TARGET_COPY_OUT_SYSTEM)/etc/sysbta_audio_policy_configuration_7_0.xml
 # TrebleDroid: offline charging screen.
 PRODUCT_COPY_FILES += device/phh/treble/charger.rc:system/etc/init/charger.rc
 PRODUCT_PACKAGES += product_charger_res_images

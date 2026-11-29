@@ -1,0 +1,228 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: CAT S22 build <builder@localhost>
+Date: Sun, 29 Nov 2026 09:57:35 +0000
+Subject: [PATCH] Expose AOSP Bluetooth audio sources for the CAT S22 system
+ HAL
+
+Keep vendor defaults intact; select sysbta and system config paths only for the CAT S22 system build.
+
+Co-Authored-By: GPT-6 <noreply@openai.com>
+Change-Id: I0d2bda5e56ab2279f25025552eed2b9147e31b64
+
+diff --git a/bluetooth/audio/aidl/default/Android.bp b/bluetooth/audio/aidl/default/Android.bp
+index af6bf86..5aa6598 100644
+--- a/bluetooth/audio/aidl/default/Android.bp
++++ b/bluetooth/audio/aidl/default/Android.bp
+@@ -47,3 +47,24 @@ prebuilt_etc {
+     sub_dir: "vintf",
+     installable: false,
+ }
++
++// Original AOSP sources used by the CAT S22 system Bluetooth audio HAL.
++
++filegroup {
++    name: "cat_s22_bt_provider_srcs",
++    visibility: ["//device/cat/s22:__subpackages__"],
++    srcs: [
++        "BluetoothAudioProvider.cpp",
++        "BluetoothAudioProviderFactory.cpp",
++        "A2dpOffloadAudioProvider.cpp",
++        "A2dpOffloadCodecAac.cpp",
++        "A2dpOffloadCodecFactory.cpp",
++        "A2dpOffloadCodecSbc.cpp",
++        "A2dpSoftwareAudioProvider.cpp",
++        "HearingAidAudioProvider.cpp",
++        "HfpOffloadAudioProvider.cpp",
++        "HfpSoftwareAudioProvider.cpp",
++        "LeAudioOffloadAudioProvider.cpp",
++        "LeAudioSoftwareAudioProvider.cpp",
++    ],
++}
+diff --git a/bluetooth/audio/utils/Android.bp b/bluetooth/audio/utils/Android.bp
+index 6d1da63..cc709c5 100644
+--- a/bluetooth/audio/utils/Android.bp
++++ b/bluetooth/audio/utils/Android.bp
+@@ -247,3 +247,61 @@ prebuilt_etc {
+     sub_dir: "aidl/le_audio",
+     vendor: true,
+ }
++
++// Original AOSP sources used by the CAT S22 system Bluetooth audio HAL.
++
++filegroup {
++    name: "cat_s22_bt_aidl_session_srcs",
++    visibility: ["//device/cat/s22:__subpackages__"],
++    srcs: [
++        "aidl_session/BluetoothAudioCodecs.cpp",
++        "aidl_session/BluetoothAudioSession.cpp",
++        "aidl_session/HidlToAidlMiddleware.cpp",
++        "aidl_session/BluetoothLeAudioCodecsProvider.cpp",
++        "aidl_session/BluetoothHfpCodecsProvider.cpp",
++        "aidl_session/BluetoothLeAudioAseConfigurationSettingProvider.cpp",
++    ],
++}
++
++filegroup {
++    name: "cat_s22_bt_hidl_session_srcs",
++    visibility: ["//device/cat/s22:__subpackages__"],
++    srcs: [
++        "session/BluetoothAudioSession.cpp",
++        "session/BluetoothAudioSession_2_1.cpp",
++        "session/BluetoothAudioSupportedCodecsDB.cpp",
++        "session/BluetoothAudioSupportedCodecsDB_2_1.cpp",
++    ],
++}
++
++filegroup {
++    name: "cat_s22_bt_le_capabilities",
++    visibility: ["//device/cat/s22:__subpackages__"],
++    srcs: [
++        "le_audio_codec_capabilities/le_audio_codec_capabilities.xml",
++    ],
++}
++
++filegroup {
++    name: "cat_s22_bt_hfp_capabilities",
++    visibility: ["//device/cat/s22:__subpackages__"],
++    srcs: [
++        "hfp_codec_capabilities/hfp_codec_capabilities.xml",
++    ],
++}
++
++filegroup {
++    name: "cat_s22_bt_le_configurations",
++    visibility: ["//device/cat/s22:__subpackages__"],
++    srcs: [
++        "le_audio_configuration_set/audio_set_configurations.json",
++    ],
++}
++
++filegroup {
++    name: "cat_s22_bt_le_scenarios",
++    visibility: ["//device/cat/s22:__subpackages__"],
++    srcs: [
++        "le_audio_configuration_set/audio_set_scenarios.json",
++    ],
++}
+diff --git a/bluetooth/audio/utils/aidl_session/BluetoothAudioSession.h b/bluetooth/audio/utils/aidl_session/BluetoothAudioSession.h
+index 103a9ea..1f4df5e 100644
+--- a/bluetooth/audio/utils/aidl_session/BluetoothAudioSession.h
++++ b/bluetooth/audio/utils/aidl_session/BluetoothAudioSession.h
+@@ -227,7 +227,12 @@ class BluetoothAudioSession {
+   static inline std::atomic<bool> is_aidl_checked = false;
+   static inline std::atomic<bool> is_aidl_available = false;
+   static inline const std::string kDefaultAudioProviderFactoryInterface =
+-      std::string() + IBluetoothAudioProviderFactory::descriptor + "/default";
++      std::string() + IBluetoothAudioProviderFactory::descriptor +
++#ifdef CAT_S22_SYSBTA
++      "/sysbta";
++#else
++      "/default";
++#endif
+ };
+ 
+ class BluetoothAudioSessionInstance {
+diff --git a/bluetooth/audio/utils/aidl_session/BluetoothHfpCodecsProvider.cpp b/bluetooth/audio/utils/aidl_session/BluetoothHfpCodecsProvider.cpp
+index d61ec5a..60fcd23 100644
+--- a/bluetooth/audio/utils/aidl_session/BluetoothHfpCodecsProvider.cpp
++++ b/bluetooth/audio/utils/aidl_session/BluetoothHfpCodecsProvider.cpp
+@@ -18,6 +18,12 @@
+ 
+ #include <unordered_map>
+ 
++#ifdef CAT_S22_SYSBTA
++#define BLUETOOTH_AUDIO_CONFIG_ROOT "/system/etc"
++#else
++#define BLUETOOTH_AUDIO_CONFIG_ROOT "/vendor/etc"
++#endif
++
+ namespace aidl {
+ namespace android {
+ namespace hardware {
+@@ -28,7 +34,7 @@ using hfp::setting::CodecType;
+ using hfp::setting::PathConfiguration;
+ 
+ static const char* kHfpCodecCapabilitiesFile =
+-    "/vendor/etc/aidl/hfp/hfp_codec_capabilities.xml";
++    BLUETOOTH_AUDIO_CONFIG_ROOT "/aidl/hfp/hfp_codec_capabilities.xml";
+ 
+ std::optional<HfpOffloadSetting>
+ BluetoothHfpCodecsProvider::ParseFromHfpOffloadSettingFile() {
+diff --git a/bluetooth/audio/utils/aidl_session/BluetoothLeAudioAseConfigurationSettingProvider.cpp b/bluetooth/audio/utils/aidl_session/BluetoothLeAudioAseConfigurationSettingProvider.cpp
+index feb4cda..5273faf 100644
+--- a/bluetooth/audio/utils/aidl_session/BluetoothLeAudioAseConfigurationSettingProvider.cpp
++++ b/bluetooth/audio/utils/aidl_session/BluetoothLeAudioAseConfigurationSettingProvider.cpp
+@@ -52,6 +52,12 @@
+ #include "flatbuffers/idl.h"
+ #include "flatbuffers/util.h"
+ 
++#ifdef CAT_S22_SYSBTA
++#define BLUETOOTH_AUDIO_CONFIG_ROOT "/system/etc"
++#else
++#define BLUETOOTH_AUDIO_CONFIG_ROOT "/vendor/etc"
++#endif
++
+ namespace aidl {
+ namespace android {
+ namespace hardware {
+@@ -250,26 +256,26 @@ std::map<uint32_t, uint32_t> audio_channel_allocation_map = {
+ static const std::vector<
+     std::pair<const char* /*schema*/, const char* /*content*/>>
+     kLeAudioSetConfigs = {
+-        {"/vendor/etc/aidl/le_audio/"
++        {BLUETOOTH_AUDIO_CONFIG_ROOT "/aidl/le_audio/"
+          "aidl_audio_set_configurations.bfbs",
+-         "/vendor/etc/aidl/le_audio/"
++         BLUETOOTH_AUDIO_CONFIG_ROOT "/aidl/le_audio/"
+          "aidl_audio_set_configurations.json"},
+ 
+-        {"/vendor/etc/aidl/le_audio/"
++        {BLUETOOTH_AUDIO_CONFIG_ROOT "/aidl/le_audio/"
+          "aidl_audio_set_configurations.bfbs",
+-         "/vendor/etc/aidl/le_audio/"
++         BLUETOOTH_AUDIO_CONFIG_ROOT "/aidl/le_audio/"
+          "aidl_default_audio_set_configurations.json"},
+ };
+ static const std::vector<
+     std::pair<const char* /*schema*/, const char* /*content*/>>
+-    kLeAudioSetScenarios = {{"/vendor/etc/aidl/le_audio/"
++    kLeAudioSetScenarios = {{BLUETOOTH_AUDIO_CONFIG_ROOT "/aidl/le_audio/"
+                              "aidl_audio_set_scenarios.bfbs",
+-                             "/vendor/etc/aidl/le_audio/"
++                             BLUETOOTH_AUDIO_CONFIG_ROOT "/aidl/le_audio/"
+                              "aidl_audio_set_scenarios.json"},
+ 
+-                            {"/vendor/etc/aidl/le_audio/"
++                            {BLUETOOTH_AUDIO_CONFIG_ROOT "/aidl/le_audio/"
+                              "aidl_audio_set_scenarios.bfbs",
+-                             "/vendor/etc/aidl/le_audio/"
++                             BLUETOOTH_AUDIO_CONFIG_ROOT "/aidl/le_audio/"
+                              "aidl_default_audio_set_scenarios.json"}};
+ 
+ /* Implementation */
+diff --git a/bluetooth/audio/utils/aidl_session/BluetoothLeAudioCodecsProvider.cpp b/bluetooth/audio/utils/aidl_session/BluetoothLeAudioCodecsProvider.cpp
+index a96df52..7693011 100644
+--- a/bluetooth/audio/utils/aidl_session/BluetoothLeAudioCodecsProvider.cpp
++++ b/bluetooth/audio/utils/aidl_session/BluetoothLeAudioCodecsProvider.cpp
+@@ -26,6 +26,12 @@
+ 
+ #include "BluetoothLeAudioCodecsProvider.h"
+ 
++#ifdef CAT_S22_SYSBTA
++#define BLUETOOTH_AUDIO_CONFIG_ROOT "/system/etc"
++#else
++#define BLUETOOTH_AUDIO_CONFIG_ROOT "/vendor/etc"
++#endif
++
+ namespace aidl {
+ namespace android {
+ namespace hardware {
+@@ -33,7 +39,7 @@ namespace bluetooth {
+ namespace audio {
+ 
+ static const char* kLeAudioCodecCapabilitiesFile =
+-    "/vendor/etc/le_audio_codec_capabilities.xml";
++    BLUETOOTH_AUDIO_CONFIG_ROOT "/le_audio_codec_capabilities.xml";
+ 
+ static const AudioLocation kStereoAudio = static_cast<AudioLocation>(
+     static_cast<uint8_t>(AudioLocation::FRONT_LEFT) |

@@ -1,4 +1,4 @@
-device/phh/treble 1
+device/phh/treble 2
 vendor/hardware_overlay 1
 bionic 2
 bootable/recovery 1
@@ -10,12 +10,12 @@ frameworks/base 57
 frameworks/native 16
 frameworks/opt/net/ims 1
 frameworks/opt/telephony 13
-hardware/interfaces 3
+hardware/interfaces 4
 packages/apps/CarrierConfig 1
 packages/apps/Launcher3 1
 packages/apps/Messaging 1
 packages/apps/Settings 4
-packages/modules/Bluetooth 8
+packages/modules/Bluetooth 9
 packages/modules/Connectivity 10
 packages/modules/DeviceLock 1
 packages/modules/DnsResolver 1

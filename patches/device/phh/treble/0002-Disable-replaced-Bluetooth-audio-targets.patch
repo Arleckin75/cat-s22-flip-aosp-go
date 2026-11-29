@@ -1,0 +1,54 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: CAT S22 build <builder@localhost>
+Date: Sun, 29 Nov 2026 10:06:16 +0000
+Subject: [PATCH] Disable Bluetooth audio targets replaced by the CAT S22 AOSP
+ build
+
+Co-Authored-By: GPT-6 <noreply@openai.com>
+
+diff --git a/bluetooth/audio/hal/Android.bp b/bluetooth/audio/hal/Android.bp
+index c51d481..e3c973f 100644
+--- a/bluetooth/audio/hal/Android.bp
++++ b/bluetooth/audio/hal/Android.bp
+@@ -1,5 +1,7 @@
+ cc_binary {
+     name: "android.hardware.bluetooth.audio-service-system",
++    // Replaced by the CAT S22 modules built from the AOSP originals.
++    enabled: false,
+     vintf_fragment_modules: ["bluetooth_audio_system.xml"],
+     init_rc: ["android.hardware.bluetooth.audio-service-system.rc"],
+     relative_install_path: "hw",
+diff --git a/bluetooth/audio/hw/Android.bp b/bluetooth/audio/hw/Android.bp
+index 0b4d1d9..801eace 100644
+--- a/bluetooth/audio/hw/Android.bp
++++ b/bluetooth/audio/hw/Android.bp
+@@ -1,5 +1,7 @@
+ cc_library_shared {
+     name: "audio.sysbta.default",
++    // Replaced by the CAT S22 modules built from the AOSP originals.
++    enabled: false,
+     relative_install_path: "hw",
+     srcs: [
+         "audio_bluetooth_hw.cc",
+diff --git a/bluetooth/audio/utils/Android.bp b/bluetooth/audio/utils/Android.bp
+index 7f5baa5..beac3ff 100644
+--- a/bluetooth/audio/utils/Android.bp
++++ b/bluetooth/audio/utils/Android.bp
+@@ -111,6 +111,8 @@ genrule {
+ // Add to prebuilt etc
+ prebuilt_etc {
+     name: "aidl_audio_set_scenarios_bfbs_system",
++    // Replaced by the matching schema generated from the AOSP originals.
++    enabled: false,
+     src: ":AIDLLeAudioSetScenariosSchema_bfbs_system",
+     filename: "aidl_audio_set_scenarios.bfbs",
+     sub_dir: "aidl/le_audio",
+@@ -123,6 +125,8 @@ prebuilt_etc {
+ }
+ prebuilt_etc {
+     name: "aidl_audio_set_configurations_bfbs_system",
++    // Replaced by the matching schema generated from the AOSP originals.
++    enabled: false,
+     src: ":AIDLLeAudioSetConfigsSchema_bfbs",
+     filename: "aidl_audio_set_configurations.bfbs",
+     sub_dir: "aidl/le_audio",

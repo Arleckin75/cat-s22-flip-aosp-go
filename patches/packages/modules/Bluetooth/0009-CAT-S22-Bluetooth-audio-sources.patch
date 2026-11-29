@@ -1,0 +1,30 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: CAT S22 build <builder@localhost>
+Date: Sun, 29 Nov 2026 09:57:35 +0000
+Subject: [PATCH] Expose original Bluetooth audio module sources for CAT S22
+
+Co-Authored-By: GPT-6 <noreply@openai.com>
+Change-Id: I3ad1a01eab67e27266ff163076eb5576badc666e
+
+diff --git a/system/audio_bluetooth_hw/Android.bp b/system/audio_bluetooth_hw/Android.bp
+index 1b8e850..5432797 100644
+--- a/system/audio_bluetooth_hw/Android.bp
++++ b/system/audio_bluetooth_hw/Android.bp
+@@ -73,3 +73,17 @@ cc_test {
+         "libutils",
+     ],
+ }
++
++// Original AOSP sources used by the CAT S22 system Bluetooth audio HAL.
++
++filegroup {
++    name: "cat_s22_bt_audio_hw_srcs",
++    visibility: ["//device/cat/s22:__subpackages__"],
++    srcs: [
++        "audio_bluetooth_hw.cc",
++        "device_port_proxy.cc",
++        "device_port_proxy_hidl.cc",
++        "stream_apis.cc",
++        "utils.cc",
++    ],
++}

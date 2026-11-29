@@ -36,6 +36,59 @@ this phone needs (found by tracing `rw-system.sh` on a real boot):
   properties.
 - After boot: creates the Wi-Fi supplicant configs if missing.
 
+## Bluetooth audio
+
+The stock V30 Bluetooth audio HAL expects Qualcomm's Bluetooth stack. With
+the AOSP stack it pairs with Pixel Buds 2a but audio stays on the speaker
+(tested 2026-11-29). `persist.bluetooth.system_audio_hal.enabled=true` selects
+the system provider `IBluetoothAudioProviderFactory/sysbta` instead.
+
+[bluetooth/](../device/cat/s22/bluetooth) builds the provider and audio-session
+libraries from `hardware/interfaces/bluetooth/audio`, the legacy audio module
+from `packages/modules/Bluetooth/system/audio_bluetooth_hw`, and HIDL audio
+wrappers from `hardware/interfaces/audio/core/all-versions/default`. Own
+patches expose those original sources and select `/sysbta` and configuration
+under `/system/etc` only for these modules. Vendor builds retain their
+original instance and paths. The LE/HFP configuration data and generated
+schemas also come from AOSP, not from TrebleDroid.
+The replaced TrebleDroid audio-module, service and schema-install targets are
+disabled by a small patch to avoid duplicate rules for the preserved filenames.
+
+The project's service registers the AIDL provider and the HIDL audio factories
+in one process: both sides must share the same audio-session library. Its
+executable path and init service name stay unchanged for the existing SELinux
+policy. Own policy XML retains the previous A2DP and hearing-aid ports,
+sample rates and routes. Stock vendor and boot files are unchanged.
+
+The replacement built on 2026-11-29 and passed the offline VINTF compatibility
+check with stock V30; tested super SHA-256:
+`2828c9c7f88e04e7cb6a5509f9f7d4401a8b4f6a3641ca318b79da259577392c`.
+On the phone the smoke test passed, user data unlocked, and all `/sysbta`
+factories and the new libraries loaded. The user confirmed A2DP playback with
+Pixel Buds 2a (AAC, 44.1 kHz) and speaker playback after disconnecting them.
+The audio log reports a successful stream start and AudioFlinger writes frames
+to the A2DP output. Calls, the Bluetooth microphone and LE Audio were not tested.
+
+An early boot audit entry denied `hal_audio_sysbta` a read of
+`ro.hardware.audio.sysbta`. A service restart with continuous logging identified
+the name. AOSP's `libhardware` probes it before loading the default audio module.
+The platform property contexts label the general `ro.hardware.` prefix as
+`vendor_default_prop`, with exact `exported_default_prop` exceptions for the
+other audio modules, but no exception for sysbta.
+
+The device's `sepolicy/property_contexts` adds the corresponding exact string
+label for sysbta. It sets no value and adds no allow rules. The fix built and
+passed offline VINTF compatibility; tested super SHA-256:
+`36e0819bb7dae3f416cb200e654e692b91f6a83050de4d59884cd1f63cd67652`.
+The ten Bluetooth binaries and four SELinux CIL files are byte-identical to
+the previous image. After flashing, `getprop -Z` confirmed the exact label;
+the early boot capture, root boot snapshot and playback capture contained no
+`hal_audio_sysbta` denials or denied lookups of that property. The audio module
+was loaded, the smoke test passed, user data unlocked, and the user confirmed
+Pixel Buds A2DP playback again. The startup denial is fixed. Speaker playback
+after disconnecting was tested on `2828c9c7…` and not repeated for this label
+fix. Other domains can still have unrelated denials.
+
 ## Lid (hall sensor)
 
 - The input device `hall_sensor` (`/dev/input/eventN`) advertises `SW_LID`
