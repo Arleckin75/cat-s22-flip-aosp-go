@@ -4,7 +4,7 @@
 Inputs (see scripts/env.sh):
   CAT_S22_SOURCE    patched Android tree
   CAT_S22_STOCK     directory holding v30/{system,vendor}.img (prepare-stock.sh)
-  CAT_S22_UPSTREAM  checkout of ajimsjames/cat-s22-flip-android15-fixes
+  CAT_S22_UPSTREAM  checkout of ajimsjames/cat-s22-flip-android15-fixes (IMS APK only)
   CAT_S22_ADB_KEY   optional: an adb public key to trust in the image. Only for
                     private debugging builds; never set it for builds you share.
 
@@ -36,7 +36,7 @@ def debugfs_cat(image, path):
                                    stderr=subprocess.DEVNULL)
 
 
-# --- Upstream hardware helpers and IMS, fetched at a fixed commit. -----------
+# --- Upstream IMS APK, fetched at a fixed commit. ----------------------------
 if not (upstream / '.git').is_dir():
     subprocess.run(['git', 'clone', env['CAT_S22_UPSTREAM_URL'], str(upstream)], check=True)
 if subprocess.run(['git', '-C', str(upstream), 'cat-file', '-e', upstream_rev + '^{commit}'],
@@ -48,11 +48,7 @@ subprocess.run(['git', '-C', str(upstream), 'checkout', '--quiet', '--detach', u
 if dest.exists():
     shutil.rmtree(dest)
 shutil.copytree(repo / 'device/cat/s22', dest)
-for source, target in (
-    ('ims_volte/ims/ims.apk', 'ims.apk'),
-    ('ims_volte/compatibility_matrix.device.xml', 'compatibility_matrix.device.xml'),
-):
-    shutil.copyfile(upstream / source, dest / target)
+shutil.copyfile(upstream / 'ims_volte/ims/ims.apk', dest / 'ims.apk')
 (dest / 'UPSTREAM.txt').write_text(env['CAT_S22_UPSTREAM_URL'] + '\n' + upstream_rev + '\n')
 
 
@@ -67,10 +63,7 @@ def replace_once(path, old, new):
 # Optional declarations of interfaces V30 actually ships; kernel, VNDK and
 # SELinux checks are not relaxed.
 matrix = dest / 'compatibility_matrix.device.xml'
-matrix_tree = ET.parse(matrix)
-for element in list(matrix_tree.getroot()):
-    matrix_tree.getroot().remove(element)
-matrix_tree.getroot().set('version', '1.0')
+matrix_tree = ET.ElementTree(ET.Element('compatibility-matrix', version='1.0', type='framework'))
 vendor_root = ET.fromstring(debugfs_cat(stock / 'vendor.img', '/etc/vintf/manifest.xml'))
 listing = subprocess.check_output(['debugfs', '-R', 'ls -p /etc/vintf/manifest', str(stock / 'vendor.img')],
                                   stderr=subprocess.DEVNULL).decode()
@@ -108,35 +101,6 @@ fcm4 = debugfs_cat(stock / 'system.img', '/system/etc/vintf/compatibility_matrix
 if ET.fromstring(fcm4).get('level') != '4':
     raise RuntimeError('Expected the stock FCM level 4 compatibility matrix')
 (dest / 'compatibility_matrix.4.xml').write_bytes(fcm4)
-
-# --- Keypad debounce daemon, adapted from the upstream bare-metal source. -----
-# Built against bionic; finds the keypad by name instead of a fixed event node.
-source = (upstream / 'keypad/keypad_debounce_smart.c').read_text()
-body = source[source.index('#define INPUT_DEV'):]
-body = re.sub(r'^#define (INPUT_DEV|O_RDONLY|O_WRONLY|O_NONBLOCK)\s+.*\n', '', body, flags=re.M)
-for old, new in (
-    ('void _start(void)', 'int main(void)'),
-    ('int src = (int)_open(INPUT_DEV, O_RDONLY);', 'int src = open_matrix();'),
-    ('    _ioctl(src, EVIOCGRAB, 1);\n', ''),
-    ('    _ioctl(ui, UI_DEV_CREATE, 0);',
-     '    if (_ioctl(ui, UI_DEV_CREATE, 0) < 0) return 3;\n    if (_ioctl(src, EVIOCGRAB, 1) < 0) return 4;'),
-    ('struct _timespec slp', 'struct timespec slp'),
-    ('        /* Special handling for Speaker button */',
-     '        if (handle_programmable(ui, code, val, now)) continue;\n\n'
-     '        /* Special handling for Speaker button */'),
-    ('    struct uinput_user_dev uid;',
-     '    _ioctl(ui, UI_SET_KEYBIT, KEY_MACRO1);\n    _ioctl(ui, UI_SET_KEYBIT, KEY_MACRO2);\n\n'
-     '    struct uinput_user_dev uid;'),
-    ('sc2(__NR_nanosleep, (long)&slp, 0);', 'nanosleep(&slp, NULL);'),
-    ('if (n < (long)sizeof(ev)) continue;',
-     'if (n < (long)sizeof(ev)) {\n            if (n < 0 && errno == EINTR) continue;\n'
-     '            return 5; /* exit releases EVIOCGRAB; init can restart us */\n        }'),
-):
-    if old not in body:
-        raise RuntimeError('Unexpected keypad source: ' + old)
-    body = body.replace(old, new)
-prefix = (repo / 'device/cat/s22-templates/keypad_prefix.c').read_text()
-(dest / 'keypad.c').write_text(prefix + body)
 
 # --- IMS: platform signing does not replace the privileged allowlist. --------
 aapt2 = root / 'prebuilts/sdk/tools/linux/bin/aapt2'
