@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (C) 2026 The CAT S22 Flip AOSP Go project
+     SPDX-License-Identifier: Apache-2.0 -->
+<webviewproviders>
+    <!-- The AOSP WebView built into this ROM. -->
+    <webviewprovider description="Android WebView" packageName="com.android.webview" availableByDefault="true" />
+</webviewproviders>

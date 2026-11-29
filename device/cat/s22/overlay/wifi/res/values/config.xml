@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (C) 2026 The CAT S22 Flip AOSP Go project
+     SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <bool translatable="false" name="config_wifi5ghzSupport">true</bool>
+</resources>

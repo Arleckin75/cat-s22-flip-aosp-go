@@ -5,13 +5,15 @@ Subject: [PATCH] CAT S22: local build adaptation
 
 
 diff --git a/base.mk b/base.mk
-index 56d03d3..cfc0f76 100644
+index 56d03d3..1ea158d 100644
 --- a/base.mk
 +++ b/base.mk
-@@ -21,7 +21,9 @@ SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += device/phh/treble/sepolicy
+@@ -20,8 +20,10 @@ PRODUCT_COPY_FILES += \
+ SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += device/phh/treble/sepolicy
  PRODUCT_PACKAGE_OVERLAYS += device/phh/treble/overlay
  
- $(call inherit-product, vendor/hardware_overlay/overlay.mk)
+-$(call inherit-product, vendor/hardware_overlay/overlay.mk)
++# CAT S22: own overlays in device/cat/s22 replace TrebleDroid hardware_overlay and TrebleApp.
 +ifneq ($(TARGET_GAPPS_ARCH),arm)
  $(call inherit-product, $(SRC_TARGET_DIR)/product/core_64_bit.mk)
 +endif

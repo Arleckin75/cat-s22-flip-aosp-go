@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (C) 2026 The CAT S22 Flip AOSP Go project
+     SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <!-- IMS (VoLTE, VoWiFi); the IMS app itself is set in the telephony overlay. -->
+    <bool name="config_carrier_volte_available">true</bool>
+    <bool name="config_device_volte_available">true</bool>
+    <bool name="config_device_wfc_ims_available">true</bool>
+    <!-- Night Light through the display's color transform. -->
+    <bool name="config_setColorTransformAccelerated">true</bool>
+    <!-- Headset jack events come from /dev/input, not the switch class. -->
+    <bool name="config_useDevInputEventForAudioJack">true</bool>
+    <bool name="config_swipe_up_gesture_setting_available">true</bool>
+</resources>

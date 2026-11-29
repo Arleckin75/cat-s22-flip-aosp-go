@@ -34,3 +34,29 @@ android_app_import {
     dex_preopt: { enabled: false },
     enforce_uses_libs: false,
 }
+
+// Resource overlays for this phone (replace the TrebleDroid hardware overlays).
+runtime_resource_overlay {
+    name: "CatS22FrameworkOverlay",
+    product_specific: true,
+    manifest: "overlay/framework/AndroidManifest.xml",
+    resource_dirs: ["overlay/framework/res"],
+}
+runtime_resource_overlay {
+    name: "CatS22TelephonyOverlay",
+    product_specific: true,
+    manifest: "overlay/telephony/AndroidManifest.xml",
+    resource_dirs: ["overlay/telephony/res"],
+}
+runtime_resource_overlay {
+    name: "CatS22WifiOverlay",
+    product_specific: true,
+    manifest: "overlay/wifi/AndroidManifest.xml",
+    resource_dirs: ["overlay/wifi/res"],
+}
+runtime_resource_overlay {
+    name: "CatS22TetheringOverlay",
+    product_specific: true,
+    manifest: "overlay/tethering/AndroidManifest.xml",
+    resource_dirs: ["overlay/tethering/res"],
+}
