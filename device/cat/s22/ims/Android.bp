@@ -1,0 +1,89 @@
+// Copyright (C) 2026 The CAT S22 Flip AOSP Go project
+// SPDX-License-Identifier: Apache-2.0
+//
+// Stock V30 IMS (VoLTE, Wi-Fi calling) and the libraries it loads, installed
+// unchanged. scripts/install-device.py copies the files next to this one from
+// the builder's own official V30 images; they are CAT/Qualcomm files and are
+// never stored in this repository. The framework patch adding
+// com.mmax.common.OsLock replaces the one CAT framework class the app calls.
+
+android_app_import {
+    name: "CatS22Ims",
+    apk: "ims.apk",
+    // Keep CAT's signature; privileges come from privapp-permissions-cat-ims.xml.
+    presigned: true,
+    privileged: true,
+    dex_preopt: { enabled: false },
+    enforce_uses_libs: false,
+    required: [
+        "qti-telephony-hidl-wrapper",
+        "qti-telephony-utils",
+        "ims-ext-common",
+        "cat_s22_ims_hidl_wrapper_xml",
+        "cat_s22_ims_utils_xml",
+        "cat_s22_ims_ext_common_xml",
+        "libimsmedia_jni",
+        "libimscamera_jni",
+    ],
+}
+
+// Shared Java libraries the app declares with <uses-library>; the XML files
+// keep their stock install paths.
+dex_import {
+    name: "qti-telephony-hidl-wrapper",
+    jars: ["qti-telephony-hidl-wrapper.jar"],
+    system_ext_specific: true,
+}
+
+dex_import {
+    name: "qti-telephony-utils",
+    jars: ["qti-telephony-utils.jar"],
+    system_ext_specific: true,
+}
+
+dex_import {
+    name: "ims-ext-common",
+    jars: ["ims-ext-common.jar"],
+    product_specific: true,
+}
+
+prebuilt_etc {
+    name: "cat_s22_ims_hidl_wrapper_xml",
+    src: "qti_telephony_hidl_wrapper.xml",
+    filename: "qti_telephony_hidl_wrapper.xml",
+    sub_dir: "permissions",
+    system_ext_specific: true,
+}
+
+prebuilt_etc {
+    name: "cat_s22_ims_utils_xml",
+    src: "qti_telephony_utils.xml",
+    filename: "qti_telephony_utils.xml",
+    sub_dir: "permissions",
+    system_ext_specific: true,
+}
+
+prebuilt_etc {
+    name: "cat_s22_ims_ext_common_xml",
+    src: "ims_ext_common.xml",
+    filename: "ims_ext_common.xml",
+    sub_dir: "permissions",
+    product_specific: true,
+}
+
+// Video-call JNI libraries loaded when the IMS service starts.
+cc_prebuilt_library_shared {
+    name: "libimsmedia_jni",
+    srcs: ["libimsmedia_jni.so"],
+    compile_multilib: "32",
+    check_elf_files: false,
+    strip: { none: true },
+}
+
+cc_prebuilt_library_shared {
+    name: "libimscamera_jni",
+    srcs: ["libimscamera_jni.so"],
+    compile_multilib: "32",
+    check_elf_files: false,
+    strip: { none: true },
+}

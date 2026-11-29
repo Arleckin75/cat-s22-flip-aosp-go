@@ -1,0 +1,45 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: CAT S22 build <builder@localhost>
+Date: Sun, 29 Nov 2026 13:14:37 +0000
+Subject: [PATCH] Add com.mmax.common.OsLock compatibility stub for the stock
+ IMS app
+
+The stock CAT S22 Flip V30 IMS service calls OsLock.isTMobile(), which
+exists only in CAT's modified framework. Provide an own stub that
+always returns false so the unmodified app can run.
+
+Change-Id: I75111554f1185436ea4333206bbffea2d31d1cb2
+
+diff --git a/core/java/com/mmax/common/OsLock.java b/core/java/com/mmax/common/OsLock.java
+new file mode 100644
+index 000000000..3a2208e1e
+--- /dev/null
++++ b/core/java/com/mmax/common/OsLock.java
+@@ -0,0 +1,27 @@
++/*
++ * Copyright (C) 2026 The CAT S22 Flip AOSP Go project
++ * SPDX-License-Identifier: Apache-2.0
++ */
++
++package com.mmax.common;
++
++import android.compat.annotation.UnsupportedAppUsage;
++
++/**
++ * Compatibility stub for the stock CAT S22 Flip IMS app.
++ *
++ * <p>The stock V30 IMS service calls {@code OsLock.isTMobile()}, a class that
++ * exists only in CAT's modified framework. This build is not a T-Mobile
++ * variant, so the answer is always {@code false}.
++ *
++ * @hide
++ */
++public final class OsLock {
++    private OsLock() {}
++
++    /** Whether this is a T-Mobile locked build. Never true here. */
++    @UnsupportedAppUsage
++    public static boolean isTMobile() {
++        return false;
++    }
++}

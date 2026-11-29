@@ -49,10 +49,11 @@ it before running a script:
 3. **patch**: replays `patches/` with `git am`. Each project must be at its
    pinned revision. Finished projects are recorded in
    `$CAT_S22_SOURCE/.cat-s22-patches/`, so a re-run skips them.
-4. **device**: copies `device/cat/s22` into the tree and fetches the upstream
-   hardware helpers and IMS APK. It also generates the VINTF matrices, the
-   stock key layout and the IMS privileged-permission allowlist from your V30
-   images.
+4. **device**: copies `device/cat/s22` into the tree and copies the stock IMS
+   app and its libraries from your V30 `system.img` and `product.img` into
+   `device/cat/s22/ims/`. It also generates the VINTF matrices and the IMS
+   privileged-permission allowlist from your V30 images. Nothing is downloaded
+   from third-party repositories.
 5. **build**: builds treble_app (Gradle), then `m systemimage` for
    `aosp_cat_s22-bp2a-userdebug`, plus the host tools that `package` and
    `vintf` use (`lpmake`, `lpdump`, `lpunpack`, `simg2img`, `checkvintf`).

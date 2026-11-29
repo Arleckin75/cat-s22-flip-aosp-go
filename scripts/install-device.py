@@ -3,14 +3,14 @@
 
 Inputs (see scripts/env.sh):
   CAT_S22_SOURCE    patched Android tree
-  CAT_S22_STOCK     directory holding v30/{system,vendor}.img (prepare-stock.sh)
-  CAT_S22_UPSTREAM  checkout of ajimsjames/cat-s22-flip-android15-fixes (IMS APK only)
+  CAT_S22_STOCK     directory holding v30/{system,vendor,product}.img (prepare-stock.sh)
   CAT_S22_ADB_KEY   optional: an adb public key to trust in the image. Only for
                     private debugging builds; never set it for builds you share.
 
 Generated from the user's own stock V30 (not stored in this repository):
   compatibility_matrix.device.xml  optional declarations of V30's vendor HALs
   compatibility_matrix.4.xml       FCM level 4 matrix required by V30 vendor
+  ims/                             the stock IMS app and its libraries, unchanged
 """
 from collections import defaultdict
 from pathlib import Path
@@ -25,8 +25,6 @@ env = os.environ
 repo = Path(env['CAT_S22_REPO'])
 root = Path(env['CAT_S22_SOURCE'])
 stock = Path(env['CAT_S22_STOCK']) / 'v30'
-upstream = Path(env['CAT_S22_UPSTREAM'])
-upstream_rev = env['CAT_S22_UPSTREAM_REV']
 dest = root / 'device/cat/s22'
 
 
@@ -35,20 +33,35 @@ def debugfs_cat(image, path):
                                    stderr=subprocess.DEVNULL)
 
 
-# --- Upstream IMS APK, fetched at a fixed commit. ----------------------------
-if not (upstream / '.git').is_dir():
-    subprocess.run(['git', 'clone', env['CAT_S22_UPSTREAM_URL'], str(upstream)], check=True)
-if subprocess.run(['git', '-C', str(upstream), 'cat-file', '-e', upstream_rev + '^{commit}'],
-                  stderr=subprocess.DEVNULL).returncode:
-    subprocess.run(['git', '-C', str(upstream), 'fetch', 'origin'], check=True)
-subprocess.run(['git', '-C', str(upstream), 'checkout', '--quiet', '--detach', upstream_rev], check=True)
-
 # --- Device directory from this repository. ---------------------------------
 if dest.exists():
     shutil.rmtree(dest)
 shutil.copytree(repo / 'device/cat/s22', dest)
-shutil.copyfile(upstream / 'ims_volte/ims/ims.apk', dest / 'ims.apk')
-(dest / 'UPSTREAM.txt').write_text(env['CAT_S22_UPSTREAM_URL'] + '\n' + upstream_rev + '\n')
+
+# --- IMS: the stock V30 app and its libraries, copied unchanged. -------------
+# CAT/Qualcomm files: taken from the builder's own official V30 images, never
+# stored in this repository. device/cat/s22/ims/Android.bp installs them; the
+# framework's com.mmax.common.OsLock stub replaces the one CAT framework class
+# the app calls.
+ims_files = (
+    ('system.img', '/system/system_ext/priv-app/ims/ims.apk', 'ims.apk'),
+    ('system.img', '/system/system_ext/framework/qti-telephony-hidl-wrapper.jar',
+     'qti-telephony-hidl-wrapper.jar'),
+    ('system.img', '/system/system_ext/framework/qti-telephony-utils.jar', 'qti-telephony-utils.jar'),
+    ('system.img', '/system/system_ext/etc/permissions/qti_telephony_hidl_wrapper.xml',
+     'qti_telephony_hidl_wrapper.xml'),
+    ('system.img', '/system/system_ext/etc/permissions/qti_telephony_utils.xml',
+     'qti_telephony_utils.xml'),
+    ('system.img', '/system/system_ext/lib/libimsmedia_jni.so', 'libimsmedia_jni.so'),
+    ('system.img', '/system/system_ext/lib/libimscamera_jni.so', 'libimscamera_jni.so'),
+    ('product.img', '/framework/ims-ext-common.jar', 'ims-ext-common.jar'),
+    ('product.img', '/etc/permissions/ims_ext_common.xml', 'ims_ext_common.xml'),
+)
+for image, source, name in ims_files:
+    data = debugfs_cat(stock / image, source)
+    if not data:
+        raise RuntimeError(f'{source} missing from stock {image}')
+    (dest / 'ims' / name).write_bytes(data)
 
 
 def replace_once(path, old, new):
@@ -101,9 +114,9 @@ if ET.fromstring(fcm4).get('level') != '4':
     raise RuntimeError('Expected the stock FCM level 4 compatibility matrix')
 (dest / 'compatibility_matrix.4.xml').write_bytes(fcm4)
 
-# --- IMS: platform signing does not replace the privileged allowlist. --------
+# --- IMS: the stock app keeps CAT's signature; allowlist its privileges. ------
 aapt2 = root / 'prebuilts/sdk/tools/linux/bin/aapt2'
-badging = subprocess.check_output([str(aapt2), 'dump', 'badging', str(dest / 'ims.apk')], text=True)
+badging = subprocess.check_output([str(aapt2), 'dump', 'badging', str(dest / 'ims/ims.apk')], text=True)
 permissions = ET.Element('permissions')
 app = ET.SubElement(permissions, 'privapp-permissions', package='org.codeaurora.ims')
 for name in sorted(set(re.findall(r"uses-permission: name='([^']+)'", badging))):

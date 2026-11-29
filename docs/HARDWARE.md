@@ -220,9 +220,23 @@ charging controls are unchanged.
 
 ## IMS
 
-- `org.codeaurora.ims` is installed as a platform-signed privileged app. The
-  allowlist is generated from the APK's requested permissions; without it,
-  `system_server` aborts at boot.
+- `org.codeaurora.ims` is the stock V30 app, unchanged and still signed by
+  CAT, installed as a privileged app (`device/cat/s22/ims/Android.bp`).
+  `scripts/install-device.py` copies it from your V30 `system.img` together
+  with what it loads: `qti-telephony-hidl-wrapper` and `qti-telephony-utils`
+  (system_ext), `ims-ext-common` (product, from V30 `product.img`), their
+  library declarations, and the video-call JNI libraries
+  `libimsmedia_jni.so` and `libimscamera_jni.so`.
+- The app calls `com.mmax.common.OsLock.isTMobile()`, a class that exists only
+  in CAT's modified framework. The frameworks/base patch
+  `0058-Add-com.mmax.common.OsLock-...` adds this project's own stub that
+  always returns `false`; it is marked `@UnsupportedAppUsage` so the hidden-API
+  check lets the CAT-signed app call it. Without it the app crashes at start.
+- Earlier builds used a modified copy from a third-party repository with no
+  license (libraries merged in, the stub added inside the APK, re-signed). The
+  stock app gives the same results (tested 2026-11-29).
+- The privileged-permission allowlist is generated from the APK's requested
+  permissions; without it, `system_server` aborts at boot.
 - V30's vendor `seapp_contexts` labels it `vendor_qtelephony`. Android 15 and
   later reject that for an app on `system`, so
   [sepolicy/seapp_contexts](../device/cat/s22/sepolicy/seapp_contexts) maps

@@ -26,14 +26,7 @@ cc_binary {
     srcs: ["cover/cover.c"],
     shared_libs: ["liblog"],
 }
-android_app_import {
-    name: "CatS22Ims",
-    apk: "ims.apk",
-    certificate: "platform",
-    privileged: true,
-    dex_preopt: { enabled: false },
-    enforce_uses_libs: false,
-}
+// CatS22Ims (stock V30 IMS) is defined in ims/Android.bp.
 
 // Resource overlays for this phone (replace the TrebleDroid hardware overlays).
 runtime_resource_overlay {

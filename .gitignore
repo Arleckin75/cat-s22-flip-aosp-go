@@ -6,3 +6,6 @@
 *.br
 *.dat
 __pycache__/
+# Stock V30 IMS files copied by scripts/install-device.py (CAT/Qualcomm).
+device/cat/s22/ims/*
+!device/cat/s22/ims/Android.bp
