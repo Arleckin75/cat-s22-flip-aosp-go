@@ -56,9 +56,10 @@ it before running a script:
 5. **build**: builds treble_app (Gradle), then `m systemimage` for
    `aosp_cat_s22-bp2a-userdebug`, plus the host tools that `package` and
    `vintf` use (`lpmake`, `lpdump`, `lpunpack`, `simg2img`, `checkvintf`).
-6. **package**: builds `boot.img`, `vbmeta-disabled.img` and a sparse
-   `super.img` (system plus vendor) from your V30 images. It verifies every
-   edit and writes `manifest.json` with hashes.
+6. **package**: copies `boot.img` and `vendor.img` from your V30 unchanged,
+   generates `vbmeta-disabled.img` with AOSP's `avbtool` (nothing from CAT in
+   it) and builds a sparse `super.img` (system plus vendor). It verifies each
+   step and writes `manifest.json` with hashes.
 7. **vintf**: offline `checkvintf --check-compat` against the packaged vendor
    and the real stock kernel config. It must print `COMPATIBLE`.
 
@@ -77,8 +78,9 @@ set reproduces the reference tree exactly for all 32 projects.
 
 ## Output
 
-`boot.img` and `vendor.img` are the stock V30 images, byte for byte, and
-`vbmeta-disabled.img` is byte-for-byte reproducible from the same stock V30.
+`boot.img` and `vendor.img` are the stock V30 images, byte for byte.
+`vbmeta-disabled.img` is an unsigned AOSP vbmeta with flags 3 (verification
+and hashtree off), reproducible byte for byte.
 
 | File | Flash to |
 | --- | --- |

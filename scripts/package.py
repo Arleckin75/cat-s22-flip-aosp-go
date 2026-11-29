@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Assemble the flashable set: super.img (system + vendor), boot.img, vbmeta.
 
-Everything except system.img comes from the builder's own stock V30, unchanged:
+Contents (boot and vendor are the builder's own stock V30, unchanged):
   boot.img    stock V30 boot image, byte for byte
   vendor.img  stock V30 vendor, byte for byte
-  vbmeta      stock V30 header with flags=3 (verification and hashtree off);
-              only valid on an unlocked bootloader
+  vbmeta      fresh unsigned AOSP vbmeta, flags=3 (verification and hashtree
+              off); only valid on an unlocked bootloader
   super.img   sparse; same 2.5 GiB size and qti_dynamic_partitions group as V30
 
 The stock fstab still lists the product partition for first-stage mount. The
@@ -21,6 +21,7 @@ import os
 import shutil
 import struct
 import subprocess
+import sys
 
 env = os.environ
 root = Path(env['CAT_S22_SOURCE'])
@@ -67,11 +68,17 @@ def check_skip_mount():
 
 
 def build_vbmeta():
-    vbmeta = bytearray((stock / 'vbmeta.img').read_bytes())
-    if vbmeta[:4] != b'AVB0' or struct.unpack_from('>I', vbmeta, 120)[0] != 0:
-        raise RuntimeError('Unexpected stock vbmeta flags')
-    struct.pack_into('>I', vbmeta, 120, 3)
-    (out / 'vbmeta-disabled.img').write_bytes(vbmeta)
+    """A fresh, unsigned AOSP vbmeta with verification and hashtree off (flags=3).
+
+    Built with AOSP's avbtool, so it holds nothing from CAT (no key, props or
+    hashes). Only valid on an unlocked bootloader.
+    """
+    vbmeta = out / 'vbmeta-disabled.img'
+    subprocess.run([sys.executable, str(root / 'external/avb/avbtool.py'), 'make_vbmeta_image',
+                    '--flags', '3', '--padding_size', '4096', '--output', str(vbmeta)], check=True)
+    data = vbmeta.read_bytes()
+    if data[:4] != b'AVB0' or struct.unpack_from('>I', data, 120)[0] != 3:
+        raise RuntimeError('Unexpected vbmeta header')
 
 
 def build_super():

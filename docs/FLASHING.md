@@ -61,7 +61,10 @@ then `fastboot -w` and `fastboot reboot`.
 ## Update from an earlier build of this port
 
 `boot` and `vbmeta` do not change between builds; flash `super` only. Your
-data stays:
+data stays. Do not reflash `vbmeta` on a phone that holds your data: a
+different vbmeta can make the phone's key storage refuse its old keys, and
+then the data has to be wiped. (The vbmeta is now made with `avbtool`
+instead of from the stock one; it is not tested on a phone yet.)
 
 ```bash
 adb reboot fastboot
