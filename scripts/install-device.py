@@ -11,7 +11,6 @@ Inputs (see scripts/env.sh):
 Generated from the user's own stock V30 (not stored in this repository):
   compatibility_matrix.device.xml  optional declarations of V30's vendor HALs
   compatibility_matrix.4.xml       FCM level 4 matrix required by V30 vendor
-  TED2Camera.apk                   stock CAT camera app
 """
 from collections import defaultdict
 from pathlib import Path
@@ -111,12 +110,6 @@ for name in sorted(set(re.findall(r"uses-permission: name='([^']+)'", badging)))
     ET.SubElement(app, 'permission', name=name)
 ET.ElementTree(permissions).write(dest / 'privapp-permissions-cat-ims.xml', encoding='UTF-8',
                                   xml_declaration=True)
-
-# --- Stock CAT camera (TED2Camera, com.android.camera) from V30 product. ------
-camera = debugfs_cat(stock / 'product.img', '/app/TED2Camera/TED2Camera.apk')
-if camera[:2] != b'PK' or len(camera) < 1_000_000:
-    raise RuntimeError('Stock camera APK not found in V30 product.img')
-(dest / 'TED2Camera.apk').write_bytes(camera)
 
 # --- Product: device/cat/s22/AndroidProducts.mk registers aosp_cat_s22. -------
 product = dest / 'aosp_cat_s22.mk'

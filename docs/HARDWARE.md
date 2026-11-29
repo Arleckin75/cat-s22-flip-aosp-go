@@ -120,14 +120,13 @@ Facts found on the device with stock V30 kernel 4.9.227 and vendor V30.
 
 ## Camera
 
-- The stock CAT camera (`TED2Camera.apk`, `com.android.camera`, targetSdk 30)
-  is extracted from your V30 `product.img` and installed unchanged
-  (`presigned`, `preprocessed`). It replaces Aperture.
-- It refuses to start without all-files access. As a preinstalled app it
-  gets `MANAGE_EXTERNAL_STORAGE` (`signature|appop|preinstalled`)
-  automatically. Camera and microphone are pre-granted through
-  `default-permissions-cat-camera.xml`.
-- The APK is marked `testOnly`. A manual `adb install` needs `-t`.
+- The camera app is AOSP `Camera2` (open source). The stock CAT camera is no
+  longer used: it could not be redistributed.
+- Tested 2026-11-29 on the stock V30 camera HAL: photo with the main and the
+  front camera, 1080p video with sound, flash (fires; it does not go through
+  the `flashlight` LED class). The photo viewfinder fills the 480×640 screen;
+  while recording video the 16:9 picture has bars at the sides.
+- Photos are saved to `Pictures/`, videos to `Movies/`.
 
 ## Memory profile
 

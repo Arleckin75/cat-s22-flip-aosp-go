@@ -26,19 +26,6 @@ cc_binary {
     srcs: ["cover/cover.c"],
     shared_libs: ["liblog"],
 }
-// Stock CAT camera from the builder's own V30 product partition (extracted by
-// install-device.py; proprietary, never stored in this repository). As a
-// preinstalled app it gets MANAGE_EXTERNAL_STORAGE (signature|appop|preinstalled).
-android_app_import {
-    name: "CatS22Camera",
-    apk: "TED2Camera.apk",
-    presigned: true,
-    // targetSdk 30 with CAT's signature: install byte-for-byte as shipped.
-    preprocessed: true,
-    product_specific: true,
-    dex_preopt: { enabled: false },
-    overrides: ["Camera2"],
-}
 android_app_import {
     name: "CatS22Ims",
     apk: "ims.apk",

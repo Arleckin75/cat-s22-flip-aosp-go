@@ -6,8 +6,7 @@ and the Android Go profile, built for the CAT S22 Flip.
 - **What is built here:** the `system` partition (Android itself, the device
   configuration and the cover-screen software).
 - **What comes from the phone's stock firmware V30:** the kernel, the
-  `vendor` partition (Qualcomm drivers and services), the camera app and the
-  modem firmware. This repository contains none of them: each build extracts
+  `vendor` partition (Qualcomm drivers and services) and the modem firmware. This repository contains none of them: each build extracts
   them from CAT's official V30 update package.
 
 > **Experimental.** A userdebug development build for people who can recover a
@@ -32,7 +31,7 @@ data were tested only on A1 Bulgaria. Which build was checked when is in
 | SIM, mobile data, LTE | LTE by default, mobile data works |
 | VoLTE, VoWiFi | VoLTE calls both ways with HD voice; VoWiFi while on the mobile network (not in airplane mode). Other carriers depend on the modem's profiles and on the carrier |
 | Wi-Fi, Bluetooth | Wi-Fi works; Bluetooth pairing and stereo audio (tested with Pixel Buds 2a) |
-| Camera | stock CAT camera app: photo, video, front camera |
+| Camera | AOSP Camera2: photo (main and front camera), 1080p video with sound, flash |
 | Browser | WebView shell works |
 | Keypad backlight | on while the lid is open and the screen is on |
 | GPS | receiver sees satellites; a position fix is not tested yet; the XTRA assistance download failed |
@@ -107,7 +106,7 @@ Third-party parts:
 | TrebleDroid patches (via ponces/treble_aosp) | Apache-2.0 | |
 | TrebleDroid projects in the manifest (`device_phh_treble`, `vendor_hardware_overlay`, `treble_app`, `vendor_interfaces`) and `QcRilAm` | **no license file** | fetched from their repositories, not copied here. `device_phh_treble` also adds prebuilt binaries to `system` (`su`, `busybox`, `dbclient`, `getSPL`) |
 | IMS app from ajimsjames | **no license**; a modified copy of Qualcomm's stock IMS app | fetched at build time, not copied here |
-| Stock V30 kernel, vendor, camera app | CAT / Qualcomm; the kernel is GPL-2.0, but CAT did not publish its source | never stored in this repository; `config/stock-v30-kernel.config` is the configuration of that kernel |
+| Stock V30 kernel and vendor | CAT / Qualcomm; the kernel is GPL-2.0, but CAT did not publish its source | never stored in this repository; `config/stock-v30-kernel.config` is the configuration of that kernel |
 
 Because of the parts marked in bold and the stock V30 files, built images
 should not be shared publicly. Removing these dependencies is work in progress.
