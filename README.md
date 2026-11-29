@@ -1,58 +1,74 @@
 # AOSP 16 Go for the CAT S22 Flip
 
-A reproducible build of AOSP 16 (`android-16.0.0_r2`, `BP2A.250605.031.A3`)
-with TrebleDroid and the Android Go profile for the CAT S22 Flip. It runs on
-the phone's own stock V30 kernel and vendor partition. Only `system` is built
-from source.
+Android 16 (AOSP `android-16.0.0_r2`, `BP2A.250605.031.A3`) with TrebleDroid
+and the Android Go profile, built for the CAT S22 Flip.
 
-> **Experimental.** This is a userdebug development build for people who can
-> recover a phone over fastboot. Flashing requires an unlocked bootloader and
-> erases all data. Read [docs/FLASHING.md](docs/FLASHING.md) before you start.
+- **What is built here:** the `system` partition (Android itself, the device
+  configuration and the cover-screen software).
+- **What comes from the phone's stock firmware V30:** the kernel, the
+  `vendor` partition (Qualcomm drivers and services), the camera app and the
+  modem firmware. This repository contains none of them: each build extracts
+  them from CAT's official V30 update package.
+
+> **Experimental.** A userdebug development build for people who can recover a
+> phone over fastboot. Installing it needs an unlocked bootloader and erases
+> all data. Read [docs/FLASHING.md](docs/FLASHING.md) first.
 
 ## What works
 
-The table shows what was checked on a real phone (Android 16 boot, SELinux
-enforcing):
+Checked on a real phone (Android 16, SELinux enforcing). Calls and mobile
+data were tested only on A1 Bulgaria. Which build was checked when is in
+[docs/TESTING.md](docs/TESTING.md); details and known issues are in
+[docs/HARDWARE.md](docs/HARDWARE.md).
 
 | Area | State |
 | --- | --- |
 | Boot, setup, launcher | works (Android Go launcher) |
-| Touchscreen, number keys | works |
-| Main screen off/on with the lid | works |
-| Outer (cover) screen | works: clock, date, status, missed calls and SMS; wakes on new events and, with the lid closed, on a volume key press; incoming and active call screens; settings page in Settings → Display |
-| Small-screen UI | no on-screen navigation bar (hardware keys), AOSP boot animation, single-line lock clock, 4×4 home grid |
-| Camera | stock CAT camera app (extracted from your V30): photo, video, front camera work |
-| Browser (WebView shell) | works |
-| Wi-Fi | connects, internet and DNS work |
-| Bluetooth | pairing and stereo audio (A2DP, AAC) work with Pixel Buds 2a |
-| SIM, mobile data, LTE | works on A1 Bulgaria: LTE by default, internet over mobile data |
-| VoLTE | works on A1 Bulgaria: calls in both directions with HD voice (AMR-WB), audio in the earpiece and over Bluetooth. The modem has no A1 profile and uses its generic one; other carriers depend on the modem's profile for them and on the carrier allowing this phone |
-| Calls, SMS | incoming and outgoing calls work; answering by opening the lid works; SMS are sent and received. On A1 Bulgaria SMS are sent over CS: over IMS the network does not answer for about a minute |
-| VoWiFi | works on A1 Bulgaria: IMS registers over Wi-Fi while the phone is on the mobile network, calls in both directions. Registering over Wi-Fi in airplane mode failed |
-| Keypad backlight | works: on while the lid is open and the screen is on |
-| GPS | the stock GNSS HAL runs and the receiver sees satellites (indoors: 22 known, 5 with signal); a position fix has not been tested yet, and the XTRA assistance download failed |
-| Memory | Android Go profile (see [docs/HARDWARE.md](docs/HARDWARE.md)) |
-| Battery life | not measured |
-| Google apps | not included; [microG](docs/MICROG.md) can be installed for push notifications |
+| Touchscreen, keypad | works; key chatter is filtered; the speaker and programmable keys have actions (see HARDWARE.md) |
+| Lid | main screen turns off and on with the lid; opening the lid answers a call; closing it can end the call (option) |
+| Outer (cover) screen | clock, date, status, missed calls and SMS; incoming and active call screens with the caller's number; wakes on new events and, with the lid closed, on a volume key; settings in Settings → Display → Cover screen |
+| Small-screen UI | 480×640 at 170 dpi, no on-screen navigation bar (hardware keys), 4×4 home grid |
+| Calls, SMS | incoming and outgoing calls; SMS sent and received (on A1 sent over CS: over IMS the network does not answer) |
+| SIM, mobile data, LTE | LTE by default, mobile data works |
+| VoLTE, VoWiFi | VoLTE calls both ways with HD voice; VoWiFi while on the mobile network (not in airplane mode). Other carriers depend on the modem's profiles and on the carrier |
+| Wi-Fi, Bluetooth | Wi-Fi works; Bluetooth pairing and stereo audio (tested with Pixel Buds 2a) |
+| Camera | stock CAT camera app: photo, video, front camera |
+| Browser | WebView shell works |
+| Keypad backlight | on while the lid is open and the screen is on |
+| GPS | receiver sees satellites; a position fix is not tested yet; the XTRA assistance download failed |
 
-Details and known issues are in [docs/HARDWARE.md](docs/HARDWARE.md); how
-each build is tested and what was checked on which commit is in
-[docs/TESTING.md](docs/TESTING.md).
+Not done or not tested yet:
 
-## How it is put together
+- battery life, a clean install of the current build, going back to stock V30,
+  carriers other than A1;
+- this is a development build: the device services run with root rights, the
+  build is signed with the public AOSP test keys, and the kernel is CAT's
+  stock 4.9, which gets no security fixes;
+- no Google apps; [microG](docs/MICROG.md) can be installed for push
+  notifications.
 
-| Part | Source |
+## How a build is made
+
+| Input | Where it comes from |
 | --- | --- |
-| Android tree | [manifest/cat-s22-aosp16.xml](manifest/cat-s22-aosp16.xml): AOSP `android-16.0.0_r2` plus TrebleDroid, every project pinned to an exact commit |
-| Source changes | [patches/](patches): 212 patches over 32 projects, applied with `git am`. These are the TrebleDroid patches from [ponces/treble_aosp](https://github.com/ponces/treble_aosp) (Apache-2.0) plus nine changes for this device |
-| Device configuration | [device/cat/s22](device/cat/s22): product, init, SELinux, cover-screen service and settings app |
-| Hardware helpers and IMS APK | fetched at build time from [ajimsjames/cat-s22-flip-android15-fixes](https://github.com/ajimsjames/cat-s22-flip-android15-fixes) at a pinned commit. That repository has no license, so its files are not copied here |
-| Stock V30 kernel, vendor, vbmeta | rebuilt by each builder from CAT's official OTA packages; never redistributed |
+| Android source | [manifest/cat-s22-aosp16.xml](manifest/cat-s22-aosp16.xml): AOSP plus TrebleDroid, every project pinned to an exact commit |
+| Changes to the source | [patches/](patches): 213 patches in 32 projects, applied with `git am`. 204 are the TrebleDroid patches as collected in [ponces/treble_aosp](https://github.com/ponces/treble_aosp); 9 are for this phone |
+| Device configuration | [device/cat/s22](device/cat/s22): product settings, init, SELinux rules, keypad and backlight services, cover-screen service and app |
+| IMS app (needed for VoLTE) | downloaded at build time from [ajimsjames/cat-s22-flip-android15-fixes](https://github.com/ajimsjames/cat-s22-flip-android15-fixes) at a pinned commit (see [Licenses](#licenses)) |
+| Stock V30 parts | downloaded by each builder from CAT's official update packages and extracted locally |
+
+The result (see [docs/FLASHING.md](docs/FLASHING.md)):
+
+| File | Contents |
+| --- | --- |
+| `super.img` | the new `system` plus the stock V30 `vendor`, with one line of its fstab removed (the separate `product` partition is not used) |
+| `boot.img` | the stock V30 kernel and ramdisk, with the same fstab line removed |
+| `vbmeta-disabled.img` | turns off verified boot, which the new `system` needs |
 
 ## Quick start
 
-You need a Linux x86-64 machine. See [docs/BUILDING.md](docs/BUILDING.md) for
-requirements.
+You need Linux x86-64 with about 24 GiB of RAM and 200 GB of disk; see
+[docs/BUILDING.md](docs/BUILDING.md).
 
 ```bash
 git clone https://github.com/Arleckin75/cat-s22-flip-aosp-go.git
@@ -60,9 +76,11 @@ cd cat-s22-flip-aosp-go
 scripts/run.sh
 ```
 
-`run.sh` runs these steps in order: `stock` (download and rebuild V30),
-`sync`, `patch`, `device`, `build`, `package`, `vintf`. The flashable files
-end up in `$CAT_S22_OUT`, by default `~/aosp16/out/cat-s22-package`.
+`run.sh` runs these steps in order: `stock` (download and unpack V30),
+`sync`, `patch`, `device`, `build`, `package`, `vintf` (compatibility check
+against the stock vendor). The files to flash end up in `$CAT_S22_OUT`, by
+default `~/aosp16/out/cat-s22-package`. A first build takes about four hours
+on 10 cores.
 
 ## Repository layout
 
@@ -70,17 +88,26 @@ end up in `$CAT_S22_OUT`, by default `~/aosp16/out/cat-s22-package`.
 manifest/   pinned repo manifest
 patches/    per-project patch series (SERIES lists projects and counts)
 device/     device/cat/s22, copied into the tree by install-device.py
-config/     stock V30 kernel config, used for the offline VINTF check
+config/     stock V30 kernel config, used for the offline compatibility check
 scripts/    build steps (run.sh is the entry point)
-tools/      maintainer tools (export_patches.py)
-docs/       building, flashing, hardware notes, maintenance
+tools/      maintainer tools (export_patches.py, verify_patches.sh)
+docs/       building, flashing, hardware notes, testing, maintenance
 ```
 
-## License
+## Licenses
 
-The files written for this project (`device/`, `scripts/`, `tools/`, `docs/`
-and the CAT S22 patches) are licensed under the
-[Apache License 2.0](LICENSE). The patches from TrebleDroid and AOSP keep their
-authors' licenses (Apache-2.0). `config/stock-v30-kernel.config` is the
-configuration of CAT's GPL-2.0 kernel. No CAT firmware files are included;
-each builder downloads them from CAT's official OTA packages.
+Files written for this project (`device/`, `scripts/`, `tools/`, `docs/` and
+the 9 patches for this phone) are under the [Apache License 2.0](LICENSE).
+
+Third-party parts:
+
+| Part | License | Notes |
+| --- | --- | --- |
+| AOSP | Apache-2.0 and others, per project | |
+| TrebleDroid patches (via ponces/treble_aosp) | Apache-2.0 | |
+| TrebleDroid projects in the manifest (`device_phh_treble`, `vendor_hardware_overlay`, `treble_app`, `vendor_interfaces`) and `QcRilAm` | **no license file** | fetched from their repositories, not copied here. `device_phh_treble` also adds prebuilt binaries to `system` (`su`, `busybox`, `dbclient`, `getSPL`) |
+| IMS app from ajimsjames | **no license**; a modified copy of Qualcomm's stock IMS app | fetched at build time, not copied here |
+| Stock V30 kernel, vendor, camera app | CAT / Qualcomm; the kernel is GPL-2.0, but CAT did not publish its source | never stored in this repository; `config/stock-v30-kernel.config` is the configuration of that kernel |
+
+Because of the parts marked in bold and the stock V30 files, built images
+should not be shared publicly. Removing these dependencies is work in progress.
