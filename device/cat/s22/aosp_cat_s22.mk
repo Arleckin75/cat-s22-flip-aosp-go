@@ -5,7 +5,7 @@ TARGET_GAPPS_ARCH := arm
 # No bootanimation.zip: AOSP's built-in animation is drawn in code and fits
 # the 480x640 panel by itself.
 include build/make/target/product/aosp_arm.mk
-$(call inherit-product, device/phh/treble/base.mk)
+$(call inherit-product, device/cat/s22/cat_s22_base.mk)
 
 PRODUCT_NAME := aosp_cat_s22
 PRODUCT_DEVICE := tdgsi_a64_ab

@@ -46,8 +46,6 @@ post_fs() {
         mount -o bind $copy $lib && log "keymaster library redirected" || log "keymaster redirect FAILED"
     fi
 
-    # The phone has no fingerprint sensor.
-    mount -o bind $work/empty /system/etc/permissions/android.hardware.fingerprint.xml
     # V30 ships a lone audio_policy_configuration.xml in /vendor/etc/audio;
     # the complete one is /vendor/etc/audio_policy_configuration.xml.
     mount -o bind $work/empty_dir /vendor/etc/audio
