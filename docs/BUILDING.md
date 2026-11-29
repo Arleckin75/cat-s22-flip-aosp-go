@@ -70,6 +70,15 @@ it before running a script:
 - Changed a patch: re-sync that project (`repo sync -c <path>`), delete its
   stamp in `.cat-s22-patches/`, then run `scripts/run.sh patch build package`.
 
+When updating an existing output tree from the generic TrebleDroid SELinux
+policy, stale empty directories may remain at
+`out/target/product/s22/root/sec_storage` and `out/target/product/s22/root/efs`.
+The S22 no longer creates or labels these unused OEM paths. If `e2fsdroid`
+reports a missing label for one of them, check that the paths are inside your
+generated product output and empty, then remove only those two directories
+with `rmdir`. A fresh output tree needs no cleanup. Do not remove `/persist`
+or `/bt_firmware`.
+
 ## Checking the patch set
 
 `tools/verify_patches.sh <tree>` replays every series in a temporary worktree

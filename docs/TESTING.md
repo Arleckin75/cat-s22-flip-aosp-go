@@ -40,10 +40,11 @@ test.
 
 ## Results
 
-All on A1 Bulgaria (MCC 284, MNC 01) unless noted.
+On-device network tests use A1 Bulgaria (MCC 284, MNC 01) unless noted.
 
 | Date | Repo commit | Checked |
 | --- | --- | --- |
+| 2026-11-29 | own SELinux policy, super `5cc506de…` | Offline: build, package round-trip and VINTF passed; policy links with actual stock V30 CIL, 27 critical access paths preserved, only AOSP su permissive. Strict checkseapp rejects an unchanged V30 IMS-helper declaration with both old and new policies; see HARDWARE.md. On the phone: smoke passed, PIN unlock, Bluetooth service in its own domain, Pixel Buds A2DP playback heard; boot SELinux denials same set as the previous build. Cover screen by hand, offline charging, calls/IMS not tested |
 | 2026-11-29 | charger replacement, super `8081a4bf…` | Android smoke and PIN unlock passed; after manual power-off and cable insertion, new AOSP battery and 99% shown (photo inspected); user confirmed short-power wake and long-power return to Android, also confirmed by adb. No crashes. Level remained 99%; charge rate, low-battery and failure screens not tested |
 | 2026-11-29 | sysbta property label, super `36e0819b…` | Exact label for ro.hardware.audio.sysbta: smoke passed, user data unlocked, correct property context confirmed; zero sysbta denials or denied property lookups in early boot, root snapshot and playback logs. Pixel Buds A2DP playback confirmed again. Bluetooth binaries and SELinux CIL unchanged; speaker return not repeated |
 | 2026-11-29 | sysbta AOSP replacement, super `2828c9c7…` | sysbta built from AOSP originals: smoke passed, user data unlocked, AIDL and all six HIDL factories registered, new libraries loaded; Pixel Buds 2a A2DP playback (AAC) and speaker playback after disconnecting confirmed by the user. One early sysbta vendor-property read denial recorded (fixed in `36e0819b…`); see HARDWARE.md. No SIM, Bluetooth calls/microphone or LE Audio test |

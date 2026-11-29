@@ -56,6 +56,14 @@ Not done or not tested yet:
 | IMS app (needed for VoLTE) | downloaded at build time from [ajimsjames/cat-s22-flip-android15-fixes](https://github.com/ajimsjames/cat-s22-flip-android15-fixes) at a pinned commit (see [Licenses](#licenses)) |
 | Stock V30 parts | downloaded by each builder from CAT's official update packages and extracted locally |
 
+The device policy in `device/cat/s22/sepolicy` replaces the generic TrebleDroid
+SELinux directory. It covers the system Bluetooth audio HAL, V30 Keymaster
+compatibility properties, radio IPC, USB-audio policy bind and cover events.
+It passed offline policy/VINTF checks and was tested on the phone (boot, PIN
+unlock, Bluetooth headphone audio, no new SELinux denials compared with the
+previous build; see [docs/TESTING.md](docs/TESTING.md)). Development services
+keep their existing userdebug `su` domain; release hardening is still pending.
+
 The result (see [docs/FLASHING.md](docs/FLASHING.md)):
 
 | File | Contents |
@@ -115,9 +123,10 @@ should not be shared publicly. Removing these dependencies is work in progress.
 
 ### Still used from TrebleDroid
 
-From `device_phh_treble` the build still takes:
-
-- SELinux rules.
+From `device_phh_treble` the build still takes only the DeskClock
+power-whitelist file (`files/com.android.deskclock_whitelist.xml`, LineageOS,
+Apache-2.0 header). Its SELinux rules were replaced by this project's policy in
+`device/cat/s22/sepolicy`.
 
 Offline charging uses the AOSP charger and battery images, this project's
 init/animation configuration, and Roboto percentage glyphs reused from the

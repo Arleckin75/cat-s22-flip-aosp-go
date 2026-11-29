@@ -1,0 +1,8 @@
+# Copyright (C) 2026 The CAT S22 Flip AOSP Go project
+# SPDX-License-Identifier: Apache-2.0
+
+# org.codeaurora.ims publishes this Qualcomm extension on the framework bus.
+qti.ims.ext u:object_r:radio_service:s0
+
+# Own system-side Bluetooth audio provider; the default vendor instance stays.
+android.hardware.bluetooth.audio.IBluetoothAudioProviderFactory/sysbta u:object_r:hal_audio_service:s0

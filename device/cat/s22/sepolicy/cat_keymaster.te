@@ -1,0 +1,12 @@
+# Copyright (C) 2026 The CAT S22 Flip AOSP Go project
+# SPDX-License-Identifier: Apache-2.0
+
+# cat-s22-early.sh redirects the V30 Keymaster library to ro.keymaster.*.
+# These names intentionally keep their existing default_prop label: changing
+# their values or the vendor library redirection could invalidate stored keys.
+get_prop(hal_keymaster, default_prop)
+get_prop(tee, default_prop)
+
+# V30 Keymaster/Gatekeeper also consume legacy system properties.
+get_prop(hal_keymaster, system_prop)
+get_prop(hal_gatekeeper, system_prop)

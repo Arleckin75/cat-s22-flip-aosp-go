@@ -1,0 +1,15 @@
+# Copyright (C) 2026 The CAT S22 Flip AOSP Go project
+# SPDX-License-Identifier: Apache-2.0
+
+# rild is a private V30 vendor domain. Declare it here so device policy can
+# describe the framework/vendor IPC; its implementation stays in vendor.
+type rild, domain;
+
+# QcRilAm shares android.uid.system and runs as system_app on this product.
+# V30 labels vendor.qti.hardware.radio.am::IQcRilAudio as telephony HIDL.
+allow system_app hal_telephony_hwservice:hwservice_manager find;
+allow system_app rild:binder { call transfer };
+allow rild system_app:binder { call transfer };
+
+# Preserve the legacy RIL's access to unclassified compatibility properties.
+get_prop(rild, default_prop)

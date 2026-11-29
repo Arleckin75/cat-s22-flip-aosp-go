@@ -16,5 +16,6 @@ TARGET_USES_64_BIT_BINDER := true
 
 TARGET_SYSTEM_PROP := device/cat/s22/system.prop $(TARGET_SYSTEM_PROP)
 
-# Mount points the stock vendor uses (/persist is mounted from its fstab).
-BOARD_ROOT_EXTRA_FOLDERS += bt_firmware sec_storage efs persist
+# V30's firmware/persist mount points. Do not create the unused Huawei
+# /sec_storage and Samsung /efs directories from the former generic board.
+BOARD_ROOT_EXTRA_FOLDERS += bt_firmware persist

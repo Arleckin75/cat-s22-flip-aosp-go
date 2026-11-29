@@ -67,10 +67,8 @@ PRODUCT_COPY_FILES += \
     device/cat/s22/bluetooth/sysbta_audio_policy_configuration.xml:$(TARGET_COPY_OUT_SYSTEM)/etc/sysbta_audio_policy_configuration.xml \
     device/cat/s22/bluetooth/sysbta_audio_policy_configuration_7_0.xml:$(TARGET_COPY_OUT_SYSTEM)/etc/sysbta_audio_policy_configuration_7_0.xml
 
-# --- Still from TrebleDroid (device/phh/treble) ----------------------------
-# TrebleDroid: SELinux rules.
-SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += device/phh/treble/sepolicy
-
+# Device SELinux policy is included by adaptation.mk. Keep the existing
+# development-build setting; enforcing neverallow checks is a separate task.
 SELINUX_IGNORE_NEVERALLOWS := true
 # Offline charging: AOSP executable/images, own init and animation description.
 PRODUCT_PACKAGES += charger charger_res_images

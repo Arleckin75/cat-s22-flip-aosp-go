@@ -307,6 +307,57 @@ charging controls are unchanged.
 
 ## Development-build caveats
 
+The product includes only `device/cat/s22/sepolicy`, without
+`device/phh/treble/sepolicy`. The replacement passed offline checks and was
+tested on the phone on 2026-11-29 (see below). Its rules describe the S22's
+actual interfaces:
+
+- the system Bluetooth audio HAL retains `hal_audio_sysbta`, its executable
+  label and the `/sysbta` service label; HAL setup follows AOSP's public-domain
+  `system/sepolicy/vendor/hal_audio_default.te` (see AOSP `system/sepolicy/NOTICE`);
+- V30 Keymaster/TEE retain read access to the unchanged `ro.keymaster.*`
+  compatibility properties; Keymaster/Gatekeeper retain legacy system-property
+  reads, without changing the early script or stored-key identity;
+- `system_app` (QcRilAm's actual domain on this phone) can reach the V30
+  telephony HIDL service and exchange Binder callbacks with `rild`; existing
+  IMS `priv_app` rules and `qti.ims.ext` labeling remain;
+- the root Bluetooth-firmware mount keeps the V30 `bt_firmware_file` label;
+  init can bind the system USB-audio policy onto its vendor path, with both
+  files labeled `vendor_configs_file`; the sensor HAL can use framework FDs.
+
+The separate `qcrilam_app` domain is unused because this QcRilAm build shares
+the system UID. Rules for removed phh helpers and other vendors are omitted.
+The empty `/sec_storage` and `/efs` root directories from the generic board
+are no longer created: V30's init/fstab does not use them. The real S22
+`/bt_firmware` and `/persist` mount points remain.
+AOSP already supplies charger input/graphics/suspend permissions, and V30's
+vendor policy supplies TEE RPMB access. Neither policy is copied into the
+device directory. The existing cover-event and IMS rules are unchanged.
+
+Candidate super SHA-256:
+`5cc506de1aae1233608d6995e544b75667d370fa4ab62c3ab9d8c7345d135447`.
+The branch package passed sparse round-trip and VINTF checks. The new policy
+links with the actual V30 vendor CIL; 27 critical access paths remain allowed.
+Only AOSP `su` is permissive in the combined policy (previously also phhsu,
+tkcore and ueventd). The binaries, apps and early script are unchanged;
+installed-file differences are six system_ext SELinux files and three build
+timestamps. Packaged policy files and vendor CIL match the offline checks.
+
+File-context compilation and the platform/system_ext/product app-context
+checks pass against the combined policy. Standalone AOSP 16 `checkseapp`
+rejects V30's unchanged `imshelper_app_data_file` declaration for lacking
+`app_data_file_type`; the same rejection occurs with the previous tested
+policy. Vendor is unchanged.
+
+On the phone: boot and smoke test passed, PIN unlock worked, the Bluetooth
+audio service ran in `hal_audio_sysbta` and Pixel Buds A2DP playback was
+heard. The set of SELinux denials during boot (source, target, class) was the
+same as with the previous policy; most are stock vendor services touching the
+Qualcomm `diag` device. Not checked with this policy: cover screen by hand,
+offline charging, calls and IMS (no SIM).
+
 - The native helpers run as root in the userdebug `su` domain. A release build
   needs proper SELinux domains for them.
+- `SELINUX_IGNORE_NEVERALLOWS` retains its existing development setting;
+  removing it and auditing release-build constraints are separate work.
 - There are no Google apps.

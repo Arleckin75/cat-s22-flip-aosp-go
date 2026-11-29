@@ -1,0 +1,13 @@
+# Copyright (C) 2026 The CAT S22 Flip AOSP Go project
+# SPDX-License-Identifier: Apache-2.0
+
+# V30 mounts the Bluetooth firmware at this root-level mount point. The type
+# name must match the stock vendor policy and its existing access rules.
+type bt_firmware_file, file_type;
+
+# cat-s22.rc bind-mounts the AOSP USB-audio policy over the V30 policy file.
+# Both paths use vendor_configs_file so vendor audio can read the result.
+allow init vendor_configs_file:file { getattr mounton };
+
+# The HIDL sensor HAL consumes framework-owned shared-memory descriptors.
+allow hal_sensors_server system_server:fd use;

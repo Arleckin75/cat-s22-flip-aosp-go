@@ -1,0 +1,16 @@
+# Copyright (C) 2026 The CAT S22 Flip AOSP Go project
+# SPDX-License-Identifier: Apache-2.0
+#
+# HAL setup follows system/sepolicy/vendor/hal_audio_default.te (public
+# domain, as stated in system/sepolicy/NOTICE and MODULE_LICENSE_PUBLIC_DOMAIN).
+# This audio HAL lives on system and also hosts the /sysbta provider.
+# Keep the domain name used by the already-tested init service.
+
+type hal_audio_sysbta, domain, coredomain;
+type hal_audio_sysbta_exec, exec_type, system_file_type, file_type;
+init_daemon_domain(hal_audio_sysbta)
+hal_server_domain(hal_audio_sysbta, hal_audio)
+hal_client_domain(hal_audio_sysbta, hal_allocator)
+
+# AudioFlinger passes a FIFO when requesting a HAL dump.
+allow hal_audio_sysbta audioserver:fifo_file write;
