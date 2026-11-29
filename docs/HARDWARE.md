@@ -182,8 +182,8 @@ this phone needs (found by tracing `rw-system.sh` on a real boot):
   digits and many menus overlapped.
 
 - The phone has hardware Back/Home/Recents keys.
-  - The on-screen bar is off through the framework overlay
-    (`config_showNavigationBar=false`). TrebleDroid's property handler that
+  - The on-screen bar is off: AOSP's default `config_showNavigationBar` is
+    `false` and nothing overrides it. TrebleDroid's property handler that
     turned it on (`persist.sys.phh.mainkeys`) is no longer installed.
   - Launcher3 since Android 15 also draws the navigation buttons itself in its
     taskbar window (navbar unification, a read-only aconfig flag). The
