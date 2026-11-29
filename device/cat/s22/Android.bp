@@ -68,3 +68,9 @@ cc_binary {
     srcs: ["atel_ready.cpp"],
     shared_libs: ["libhidlbase", "libutils", "liblog"],
 }
+runtime_resource_overlay {
+    name: "CatS22SystemUIOverlay",
+    product_specific: true,
+    manifest: "overlay/systemui/AndroidManifest.xml",
+    resource_dirs: ["overlay/systemui/res"],
+}

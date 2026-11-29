@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (C) 2026 The CAT S22 Flip AOSP Go project
+     SPDX-License-Identifier: Apache-2.0 -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="cats22.overlay.systemui">
+    <overlay android:targetPackage="com.android.systemui" android:isStatic="true" android:priority="100" />
+</manifest>

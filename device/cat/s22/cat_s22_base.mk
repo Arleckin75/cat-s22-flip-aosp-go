@@ -60,9 +60,9 @@ PRODUCT_PRODUCT_PROPERTIES += \
     persist.settings.large_screen_opt.enabled=true
 
 # --- Still from TrebleDroid (device/phh/treble) ----------------------------
-# TrebleDroid: SELinux rules and resource overlays.
+# TrebleDroid: SELinux rules.
 SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += device/phh/treble/sepolicy
-PRODUCT_PACKAGE_OVERLAYS += device/phh/treble/overlay
+
 SELINUX_IGNORE_NEVERALLOWS := true
 # TrebleDroid (AOSP code, Apache-2.0 headers): system-side Bluetooth audio
 # HAL ("sysbta"), used for A2DP on this phone.

@@ -1,7 +1,7 @@
 LOCAL_CAT_PATH := device/cat/s22
 $(call inherit-product, $(LOCAL_CAT_PATH)/go_profile.mk)
 PRODUCT_PACKAGES += cat_s22_keypad cat_s22_keylight cat_s22_cover CatS22Cover CatS22Ims cat_s22_fcm4
-PRODUCT_PACKAGES += CatS22FrameworkOverlay CatS22TelephonyOverlay CatS22WifiOverlay CatS22TetheringOverlay
+PRODUCT_PACKAGES += CatS22FrameworkOverlay CatS22TelephonyOverlay CatS22WifiOverlay CatS22TetheringOverlay CatS22SystemUIOverlay
 SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += $(LOCAL_CAT_PATH)/sepolicy
 DEVICE_FRAMEWORK_COMPATIBILITY_MATRIX_FILE += $(LOCAL_CAT_PATH)/compatibility_matrix.device.xml
 PRODUCT_COPY_FILES += \

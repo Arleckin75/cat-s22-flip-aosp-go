@@ -104,7 +104,7 @@ Third-party parts:
 | --- | --- | --- |
 | AOSP | Apache-2.0 and others, per project | |
 | TrebleDroid patches (via ponces/treble_aosp) | Apache-2.0 | |
-| TrebleDroid `device_phh_treble` | **no license file**; many of its files carry Apache-2.0 headers (AOSP or LineageOS code) | fetched, not copied here. Still used: SELinux rules, a static overlay, `vndk.rc` with its property handler, charger, system properties, framework manifest, board configuration, and the system-side Bluetooth audio HAL (AOSP code, Apache-2.0). Being replaced with files of this project |
+| TrebleDroid `device_phh_treble` | **no license file**; many of its files carry Apache-2.0 headers (AOSP or LineageOS code) | fetched, not copied here. Still used: SELinux rules, `vndk.rc` with its property handler, charger, system properties, framework manifest, board configuration, and the system-side Bluetooth audio HAL (AOSP code, Apache-2.0). Being replaced with files of this project |
 | TrebleDroid `vendor_hardware_overlay`, `treble_app`, `vendor_interfaces` | **no license file** | still in the manifest, but nothing from them is installed any more |
 | `QcRilAm` (in-call audio) | no license file; its sources carry Apache-2.0 headers | fetched, not copied here |
 | IMS app from ajimsjames | **no license**; a modified copy of Qualcomm's stock IMS app | fetched at build time, not copied here |
