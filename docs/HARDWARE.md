@@ -28,8 +28,9 @@ Facts found on the device with stock V30 kernel 4.9.227 and vendor V30.
   through `UEventObserver`; [cat_cover.te](../device/cat/s22/sepolicy/cat_cover.te)
   lets `platform_app` receive kernel uevents (receive only: app domains may
   never send them). Answering by opening the lid works on a real call
-  (2026-11-13, see [TESTING.md](TESTING.md)); ending a call by closing the lid
-  is not tested yet.
+  (2026-11-13), and ending a call by closing the lid works on a tester's phone
+  with a real SIM (builds de84ea5, 4b0949f and d251068); see
+  [TESTING.md](TESTING.md).
 
 ## Outer (cover) screen
 
