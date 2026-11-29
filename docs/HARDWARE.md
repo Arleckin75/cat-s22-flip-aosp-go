@@ -8,8 +8,12 @@ Facts found on the device with stock V30 kernel 4.9.227 and vendor V30.
   `arm64`.
 - `ro.product.first_api_level=29`, VNDK 30, vendor declares FCM level 4.
 - The stock fstab mounts `product` in first-stage mount. The TrebleDroid
-  system image carries product inside `system`, so `package.py` removes exactly that one line from
-  the boot ramdisk and from the vendor fstab.
+  system image carries product inside `system` and ships AOSP's GSI
+  `skip_mount.cfg`, which tells first-stage init to skip `/product`. So the
+  stock V30 boot image and vendor are used unchanged and super has no
+  product partition (tested 2026-11-29: boots, `/product` points to
+  `/system/product`). Earlier builds removed the product line from both
+  fstabs; that was not needed.
 - `/data` is F2FS.
 
 ## Lid (hall sensor)

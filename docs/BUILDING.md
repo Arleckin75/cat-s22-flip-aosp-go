@@ -77,10 +77,8 @@ set reproduces the reference tree exactly for all 32 projects.
 
 ## Output
 
-`boot.img` and `vbmeta-disabled.img` are byte-for-byte reproducible from the
-same stock V30. The `vendor.img` hash changes from run to run: `debugfs`
-stamps the edited `fstab.qcom` with the current time, while the content stays
-the same.
+`boot.img` and `vendor.img` are the stock V30 images, byte for byte, and
+`vbmeta-disabled.img` is byte-for-byte reproducible from the same stock V30.
 
 | File | Flash to |
 | --- | --- |

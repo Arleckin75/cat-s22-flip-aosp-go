@@ -61,8 +61,8 @@ The result (see [docs/FLASHING.md](docs/FLASHING.md)):
 
 | File | Contents |
 | --- | --- |
-| `super.img` | the new `system` plus the stock V30 `vendor`, with one line of its fstab removed (the separate `product` partition is not used) |
-| `boot.img` | the stock V30 kernel and ramdisk, with the same fstab line removed |
+| `super.img` | the new `system` plus the stock V30 `vendor`, unchanged (no `product` partition: first-stage init skips it, see HARDWARE.md) |
+| `boot.img` | the stock V30 boot image, unchanged |
 | `vbmeta-disabled.img` | turns off verified boot, which the new `system` needs |
 
 ## Quick start
