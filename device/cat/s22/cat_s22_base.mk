@@ -72,12 +72,6 @@ PRODUCT_PACKAGES += \
 PRODUCT_COPY_FILES += \
     device/phh/treble/bluetooth/audio/config/sysbta_audio_policy_configuration.xml:$(TARGET_COPY_OUT_SYSTEM)/etc/sysbta_audio_policy_configuration.xml \
     device/phh/treble/bluetooth/audio/config/sysbta_audio_policy_configuration_7_0.xml:$(TARGET_COPY_OUT_SYSTEM)/etc/sysbta_audio_policy_configuration_7_0.xml
-# TrebleDroid: VNDK detection, vendor property glue (vndk.rc) and the
-# property handler it calls.
-PRODUCT_COPY_FILES += \
-    device/phh/treble/vndk-detect:system/bin/vndk-detect \
-    device/phh/treble/vndk.rc:system/etc/init/vndk.rc \
-    device/phh/treble/phh-prop-handler.sh:system/bin/phh-prop-handler.sh
 # TrebleDroid: offline charging screen.
 PRODUCT_COPY_FILES += device/phh/treble/charger.rc:system/etc/init/charger.rc
 PRODUCT_PACKAGES += product_charger_res_images
