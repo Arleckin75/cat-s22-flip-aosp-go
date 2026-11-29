@@ -8,7 +8,7 @@ include build/make/target/product/aosp_arm.mk
 $(call inherit-product, device/cat/s22/cat_s22_base.mk)
 
 PRODUCT_NAME := aosp_cat_s22
-PRODUCT_DEVICE := tdgsi_a64_ab
+PRODUCT_DEVICE := s22
 PRODUCT_BRAND := Cat
 PRODUCT_SYSTEM_BRAND := Cat
 PRODUCT_MANUFACTURER := Cat

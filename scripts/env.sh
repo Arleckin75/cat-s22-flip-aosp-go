@@ -22,4 +22,4 @@ export CAT_S22_UPSTREAM_REV="ef2fb733eff486c5825ff4017c2b9194320539f2"
 export CAT_S22_UPSTREAM="${CAT_S22_UPSTREAM:-$CAT_S22_STOCK/cat-s22-flip-android15-fixes}"
 
 export CAT_S22_LUNCH="aosp_cat_s22-bp2a-userdebug"
-export CAT_S22_PRODUCT_OUT="$CAT_S22_SOURCE/out/target/product/tdgsi_a64_ab"
+export CAT_S22_PRODUCT_OUT="$CAT_S22_SOURCE/out/target/product/s22"

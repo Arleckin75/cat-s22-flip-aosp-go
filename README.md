@@ -52,7 +52,7 @@ Not done or not tested yet:
 | --- | --- |
 | Android source | [manifest/cat-s22-aosp16.xml](manifest/cat-s22-aosp16.xml): AOSP plus TrebleDroid, every project pinned to an exact commit |
 | Changes to the source | [patches/](patches): 213 patches in 32 projects, applied with `git am`. 204 are the TrebleDroid patches as collected in [ponces/treble_aosp](https://github.com/ponces/treble_aosp); 9 are for this phone |
-| Device configuration | [device/cat/s22](device/cat/s22): product makefiles, init and early boot script, SELinux rules, resource overlays, keypad and backlight services, cover-screen service and app, Qualcomm RIL "ATEL ready" helper |
+| Device configuration | [device/cat/s22](device/cat/s22): product and board makefiles (product device `s22`), system properties, init and early boot script, SELinux rules, resource overlays, keypad and backlight services, cover-screen service and app, Qualcomm RIL "ATEL ready" helper |
 | IMS app (needed for VoLTE) | downloaded at build time from [ajimsjames/cat-s22-flip-android15-fixes](https://github.com/ajimsjames/cat-s22-flip-android15-fixes) at a pinned commit (see [Licenses](#licenses)) |
 | Stock V30 parts | downloaded by each builder from CAT's official update packages and extracted locally |
 
@@ -119,8 +119,5 @@ From `device_phh_treble` the build still takes:
 
 - SELinux rules;
 - the charger (charging while the phone is off);
-- system properties (`system.prop`);
-- the framework manifest;
-- the board configuration (the product device is still named `tdgsi_a64_ab`);
 - build files of the system-side Bluetooth audio HAL (the HAL itself is AOSP
   code, Apache-2.0).
