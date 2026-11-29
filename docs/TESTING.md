@@ -27,6 +27,7 @@ Manual, when the change touches them:
 | Cover screen, lid | close the lid: clock shows and goes dark after the configured time |
 | Cover screen, volume keys | lid closed, screen dark: a volume key lights it |
 | Sleep | unplug USB, lid closed 5–10 min (the phone suspends), then a volume key or an incoming call must light the cover within a second |
+| Offline charging | unplug USB, power off through the menu, reconnect with lid open; battery/percentage should appear after the stock boot screens, a short power press wakes the screen, holding power returns to Android. A full battery does not establish charge-level increase |
 | Incoming call | caller's number or name on the cover; answer by opening the lid |
 | Calls | outgoing and incoming, audio both ways, earpiece and Bluetooth headset |
 | SMS | send (should leave within seconds) and receive; unread count on the cover |
@@ -43,6 +44,7 @@ All on A1 Bulgaria (MCC 284, MNC 01) unless noted.
 
 | Date | Repo commit | Checked |
 | --- | --- | --- |
+| 2026-11-29 | charger replacement, super `8081a4bf…` | Android smoke and PIN unlock passed; after manual power-off and cable insertion, new AOSP battery and 99% shown (photo inspected); user confirmed short-power wake and long-power return to Android, also confirmed by adb. No crashes. Level remained 99%; charge rate, low-battery and failure screens not tested |
 | 2026-11-29 | sysbta property label, super `36e0819b…` | Exact label for ro.hardware.audio.sysbta: smoke passed, user data unlocked, correct property context confirmed; zero sysbta denials or denied property lookups in early boot, root snapshot and playback logs. Pixel Buds A2DP playback confirmed again. Bluetooth binaries and SELinux CIL unchanged; speaker return not repeated |
 | 2026-11-29 | sysbta AOSP replacement, super `2828c9c7…` | sysbta built from AOSP originals: smoke passed, user data unlocked, AIDL and all six HIDL factories registered, new libraries loaded; Pixel Buds 2a A2DP playback (AAC) and speaker playback after disconnecting confirmed by the user. One early sysbta vendor-property read denial recorded (fixed in `36e0819b…`); see HARDWARE.md. No SIM, Bluetooth calls/microphone or LE Audio test |
 | 2026-11-13 | 27584d7 | LTE by default; IMS registers over LTE; VoLTE calls both ways with HD voice, earpiece and Bluetooth; answering by opening the lid; Bluetooth A2DP stereo (Pixel Buds 2a) |

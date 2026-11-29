@@ -89,6 +89,48 @@ Pixel Buds A2DP playback again. The startup denial is fixed. Speaker playback
 after disconnecting was tested on `2828c9c7…` and not repeated for this label
 fix. Other domains can still have unrelated denials.
 
+## Offline charging
+
+[charger/](../device/cat/s22/charger) replaces TrebleDroid's init file and
+Pixel animation resources. The executable is AOSP's `/system/bin/charger`;
+the battery and failure images are unchanged AOSP `system/core/healthd` assets.
+Own animation configuration uses all six 120x186 frames with 750 ms timings,
+three cycles and a percentage below the battery on the 480x640 main display.
+The percentage atlas reuses this project's existing Roboto bitmap glyphs
+(`cover/cover_font.h`, Apache-2.0), enlarged by two; its provenance is in
+`charger/NOTICE`, also installed alongside the resources. It has no images
+or font data from the TrebleDroid charger bundle.
+
+The init service keeps the previous executable, UID, groups, capabilities and
+SELinux domain. V30 has no `/vendor/etc/init/charger` fragment to import;
+the unused MediaTek actions are omitted. A small patch disables the old
+resource bundle for product device `s22` so its animation descriptor cannot
+conflict with the project's own file. Other products retain the old bundle.
+
+Before the change, a manual power-off with USB disconnected followed by cable
+insertion showed the bootloader-unlocked warning and CAT logo, then 100% for
+a short time. The battery level recorded before shutdown was also 100%.
+A short power-key press brought the percentage/battery back. Adb/fastboot were
+initially unavailable; a later read-only adb capture returned
+`ro.bootmode=unknown` without root access, then adb became unavailable again.
+The charging screen was observed visually, without a confirmed charger-mode
+property. The warning and CAT logo precede the charger
+UI; this system-only resource change does not replace the stock boot chain.
+
+The replacement built on 2026-11-29 and passed packaging round-trip and offline
+VINTF checks. Tested super SHA-256:
+`8081a4bf0fcd35b28ec65785babc9580baf6cbf71f10febb435771dc279533eb`.
+The packaged assets match the sources and the old TrebleDroid images are absent.
+The regular Android smoke test and PIN unlock passed. The user powered off
+manually with USB disconnected and reconnected it with the lid open. A photo
+was inspected: the new AOSP battery and readable 99% below it fit the screen.
+The user confirmed wake by a short power press and return to Android by holding
+power; adb also confirmed Android booted again, with SELinux enforcing and no
+crash entries. Battery level was 99% before and after this short test, with the
+health service reporting CHARGING. Charge-level increase/rate, low-battery
+frames and the failure image were not tested on the device. The kernel/vendor
+charging controls are unchanged.
+
 ## Lid (hall sensor)
 
 - The input device `hall_sensor` (`/dev/input/eventN`) advertises `SW_LID`

@@ -1,0 +1,13 @@
+The battery images are taken unchanged from system/core/healthd in AOSP,
+under the Apache License, Version 2.0.
+
+percent_font.png contains Roboto glyphs, licensed under the Apache License,
+Version 2.0. They are taken from this project's existing font_medium bitmap
+in device/cat/s22/cover/cover_font.h, generated from external/roboto-fonts by
+tools/gen_cover_font.py. The percentage atlas retains the original alpha
+samples, enlarged by an integer factor of two. Only digits and '%' are used.
+
+The init file and animation description are written for this project under
+the Apache License, Version 2.0. The full license is in the repository LICENSE
+and the Android distribution's license notices:
+https://www.apache.org/licenses/LICENSE-2.0

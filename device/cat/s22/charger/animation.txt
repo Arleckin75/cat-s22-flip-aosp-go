@@ -1,0 +1,16 @@
+# Copyright (C) 2026 The CAT S22 Flip AOSP Go project
+# SPDX-License-Identifier: Apache-2.0
+
+# The six frames are the original system/core/healthd battery_scale.png.
+animation: 3 2 cat_s22_charger/battery_scale
+fail: cat_s22_charger/battery_fail
+
+# Percentage below the centered 120x186 battery on the 480x640 main display.
+percent_display: c -150 255 255 255 255 cat_s22_charger/percent_font
+
+frame: 750 0 19
+frame: 750 0 39
+frame: 750 0 59
+frame: 750 0 79
+frame: 750 80 95
+frame: 750 0 100

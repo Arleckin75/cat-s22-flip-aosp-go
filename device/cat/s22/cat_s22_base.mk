@@ -72,9 +72,15 @@ PRODUCT_COPY_FILES += \
 SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += device/phh/treble/sepolicy
 
 SELINUX_IGNORE_NEVERALLOWS := true
-# TrebleDroid: offline charging screen.
-PRODUCT_COPY_FILES += device/phh/treble/charger.rc:system/etc/init/charger.rc
-PRODUCT_PACKAGES += product_charger_res_images
+# Offline charging: AOSP executable/images, own init and animation description.
+PRODUCT_PACKAGES += charger charger_res_images
+PRODUCT_COPY_FILES += \
+    device/cat/s22/charger/charger.rc:system/etc/init/charger.rc \
+    device/cat/s22/charger/animation.txt:$(TARGET_COPY_OUT_PRODUCT)/etc/res/values/charger/animation.txt \
+    system/core/healthd/images/battery_scale.png:$(TARGET_COPY_OUT_PRODUCT)/etc/res/images/cat_s22_charger/battery_scale.png \
+    system/core/healthd/images/battery_fail.png:$(TARGET_COPY_OUT_PRODUCT)/etc/res/images/cat_s22_charger/battery_fail.png \
+    device/cat/s22/charger/percent_font.png:$(TARGET_COPY_OUT_PRODUCT)/etc/res/images/cat_s22_charger/percent_font.png \
+    device/cat/s22/charger/NOTICE:$(TARGET_COPY_OUT_PRODUCT)/etc/res/images/cat_s22_charger/NOTICE
 # Volume curves the patched audio policy falls back to.
 PRODUCT_COPY_FILES += device/cat/s22/fake_audio_policy_volume.xml:system/etc/fake_audio_policy_volume.xml
 # Qualcomm telephony "ATEL ready" signal to qcril (own, atel_ready.cpp).

@@ -1,0 +1,11 @@
+# Copyright (C) 2026 The CAT S22 Flip AOSP Go project
+# SPDX-License-Identifier: Apache-2.0
+
+# AOSP charger; keep the existing identity and permissions for stock V30.
+# V30 has no /vendor/etc/init/charger init fragment to import.
+service charger /system/bin/charger
+    class charger
+    user root
+    group system root shell graphics input wakelock
+    capabilities SYS_BOOT
+    seclabel u:r:charger:s0
