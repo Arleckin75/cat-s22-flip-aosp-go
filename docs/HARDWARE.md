@@ -27,7 +27,9 @@ Facts found on the device with stock V30 kernel 4.9.227 and vendor V30.
   answering is on by default, ending off). It listens to the same uevents
   through `UEventObserver`; [cat_cover.te](../device/cat/s22/sepolicy/cat_cover.te)
   lets `platform_app` receive kernel uevents (receive only: app domains may
-  never send them). Not yet tested on a real call.
+  never send them). Answering by opening the lid works on a real call
+  (2026-11-13, see [TESTING.md](TESTING.md)); ending a call by closing the lid
+  is not tested yet.
 
 ## Outer (cover) screen
 
@@ -105,7 +107,11 @@ Facts found on the device with stock V30 kernel 4.9.227 and vendor V30.
   later reject that for an app on `system`, so
   [sepolicy/seapp_contexts](../device/cat/s22/sepolicy/seapp_contexts) maps
   it to `priv_app`. The binder rules toward `rild` are kept narrow.
-- Registration, calls and VoLTE are not tested yet.
+- Tested on A1 Bulgaria (2026-11-13, see [TESTING.md](TESTING.md)): IMS
+  registers over LTE, VoLTE calls work both ways with HD voice, VoWiFi works
+  while on the mobile network (not in airplane mode). SMS go over CS: over
+  IMS the network does not answer for about a minute. Other carriers are not
+  tested.
 
 ## Camera
 
