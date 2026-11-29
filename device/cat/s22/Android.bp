@@ -60,3 +60,11 @@ runtime_resource_overlay {
     manifest: "overlay/tethering/AndroidManifest.xml",
     resource_dirs: ["overlay/tethering/res"],
 }
+
+// Tells qcril the telephony UI is ready (see atel_ready.cpp).
+cc_binary {
+    name: "cat_s22_atel_ready",
+    defaults: ["cat_s22_native_defaults"],
+    srcs: ["atel_ready.cpp"],
+    shared_libs: ["libhidlbase", "libutils", "liblog"],
+}

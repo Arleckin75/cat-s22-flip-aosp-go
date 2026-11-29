@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (C) 2026 The CAT S22 Flip AOSP Go project
+     SPDX-License-Identifier: Apache-2.0
+     HIDL Java libraries used by the QcRilAm in-call audio app. -->
+<permissions>
+    <library name="android.hidl.manager.V1_0"
+        file="/system/framework/android.hidl.manager-V1.0-java.jar" />
+    <library name="vendor.qti.hardware.radio.am.V1_0"
+        file="/system/framework/vendor.qti.hardware.radio.am-V1.0-java.jar" />
+    <library name="vendor.qti.qcril.am.V1_0"
+        file="/system/framework/vendor.qti.qcril.am-V1.0-java.jar" />
+</permissions>

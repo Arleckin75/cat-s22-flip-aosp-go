@@ -52,7 +52,7 @@ Not done or not tested yet:
 | --- | --- |
 | Android source | [manifest/cat-s22-aosp16.xml](manifest/cat-s22-aosp16.xml): AOSP plus TrebleDroid, every project pinned to an exact commit |
 | Changes to the source | [patches/](patches): 213 patches in 32 projects, applied with `git am`. 204 are the TrebleDroid patches as collected in [ponces/treble_aosp](https://github.com/ponces/treble_aosp); 9 are for this phone |
-| Device configuration | [device/cat/s22](device/cat/s22): product settings, init, SELinux rules, keypad and backlight services, cover-screen service and app |
+| Device configuration | [device/cat/s22](device/cat/s22): product makefiles, init and early boot script, SELinux rules, resource overlays, keypad and backlight services, cover-screen service and app, Qualcomm RIL "ATEL ready" helper |
 | IMS app (needed for VoLTE) | downloaded at build time from [ajimsjames/cat-s22-flip-android15-fixes](https://github.com/ajimsjames/cat-s22-flip-android15-fixes) at a pinned commit (see [Licenses](#licenses)) |
 | Stock V30 parts | downloaded by each builder from CAT's official update packages and extracted locally |
 
@@ -104,7 +104,9 @@ Third-party parts:
 | --- | --- | --- |
 | AOSP | Apache-2.0 and others, per project | |
 | TrebleDroid patches (via ponces/treble_aosp) | Apache-2.0 | |
-| TrebleDroid projects in the manifest (`device_phh_treble`, `vendor_hardware_overlay`, `treble_app`, `vendor_interfaces`) and `QcRilAm` | **no license file** | fetched from their repositories, not copied here. `device_phh_treble` also adds prebuilt binaries to `system` (`su`, `busybox`, `dbclient`, `getSPL`) |
+| TrebleDroid `device_phh_treble` | **no license file**; many of its files carry Apache-2.0 headers (AOSP or LineageOS code) | fetched, not copied here. Still used: SELinux rules, a static overlay, `vndk.rc` with its property handler, charger, system properties, framework manifest, board configuration, and the system-side Bluetooth audio HAL (AOSP code, Apache-2.0). Being replaced with files of this project |
+| TrebleDroid `vendor_hardware_overlay`, `treble_app`, `vendor_interfaces` | **no license file** | still in the manifest, but nothing from them is installed any more |
+| `QcRilAm` (in-call audio) | no license file; its sources carry Apache-2.0 headers | fetched, not copied here |
 | IMS app from ajimsjames | **no license**; a modified copy of Qualcomm's stock IMS app | fetched at build time, not copied here |
 | Stock V30 kernel and vendor | CAT / Qualcomm; the kernel is GPL-2.0, but CAT did not publish its source | never stored in this repository; `config/stock-v30-kernel.config` is the configuration of that kernel |
 

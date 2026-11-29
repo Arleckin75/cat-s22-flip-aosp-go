@@ -16,6 +16,26 @@ Facts found on the device with stock V30 kernel 4.9.227 and vendor V30.
   fstabs; that was not needed.
 - `/data` is F2FS.
 
+## Early boot script
+
+[cat-s22-early.sh](../device/cat/s22/cat-s22-early.sh) runs at `post-fs` and
+after boot. It replaces TrebleDroid's generic `rw-system.sh` with the steps
+this phone needs (found by tracing `rw-system.sh` on a real boot):
+
+- **Keymaster.** The V30 keymaster 3 HAL binds keys to the OS version and
+  patch level it reads from `ro.build.version.release/security_patch`. A copy
+  of `android.hardware.keymaster@3.0-impl-qti.so` with those property names
+  replaced by `ro.keymaster.xxx.release/security_patch` (same length; also
+  `ro.product.model/brand` → `ro.keymaster.mod/brn`) is bind-mounted over the
+  original, and the script sets them to the stock boot image's values
+  (Android 11, 2022-06-01). The names and values must not change, or keys made
+  earlier, and with them the data behind the PIN, stop working.
+- Hides the lone `/vendor/etc/audio/audio_policy_configuration.xml` (the full
+  one is `/vendor/etc/audio_policy_configuration.xml`) and
+  `install-recovery.sh`; binds `/persist`; sets graphics, composer and USB
+  properties.
+- After boot: creates the Wi-Fi supplicant configs if missing.
+
 ## Lid (hall sensor)
 
 - The input device `hall_sensor` (`/dev/input/eventN`) advertises `SW_LID`
@@ -182,10 +202,11 @@ Facts found on the device with stock V30 kernel 4.9.227 and vendor V30.
 - Since Android 15, `WebViewUpdateServiceImpl2` takes the first
   `availableByDefault` provider in `config_webview_packages.xml` as the
   default and, unless the user chose another, uses only that one (`isFallback`
-  no longer matters). TrebleDroid's `HighPriorityMisc` overlay lists Google
+  no longer matters). TrebleDroid's `HighPriorityMisc` overlay listed Google
   WebView first, so on an AOSP build without it no WebView loaded at all
-  (`WebViewPackageMissingException`). The `vendor/hardware_overlay` patch lists
-  AOSP WebView first. On an older build, select it by hand:
+  (`WebViewPackageMissingException`). This project's framework overlay
+  (`device/cat/s22/overlay/framework`) lists only the AOSP WebView. On an older
+  build, select it by hand:
   `cmd webviewupdate set-webview-implementation com.android.webview`.
 
 ## Development-build caveats

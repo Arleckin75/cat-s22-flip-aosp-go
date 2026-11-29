@@ -81,14 +81,10 @@ PRODUCT_COPY_FILES += \
 # TrebleDroid: offline charging screen.
 PRODUCT_COPY_FILES += device/phh/treble/charger.rc:system/etc/init/charger.rc
 PRODUCT_PACKAGES += product_charger_res_images
-# TrebleDroid: boot class path for old vendor init.
-PRODUCT_PACKAGES += treble-environ-rc
-# TrebleDroid: audio volume curves the patched audio policy falls back to.
-PRODUCT_COPY_FILES += device/phh/treble/files/fake_audio_policy_volume.xml:system/etc/fake_audio_policy_volume.xml
-# TrebleDroid: adbd init script.
-PRODUCT_COPY_FILES += device/phh/treble/files/adbd.rc:system/etc/init/adbd.rc
-# TrebleDroid: Qualcomm telephony "ATEL ready" signal to qcril.
-PRODUCT_PACKAGES += qcom-atel-ready
+# Volume curves the patched audio policy falls back to.
+PRODUCT_COPY_FILES += device/cat/s22/fake_audio_policy_volume.xml:system/etc/fake_audio_policy_volume.xml
+# Qualcomm telephony "ATEL ready" signal to qcril (own, atel_ready.cpp).
+PRODUCT_PACKAGES += cat_s22_atel_ready
 # TrebleDroid (QcRilAm, step D): in-call audio app and the HIDL Java
 # interfaces it uses, declared in interfaces.xml.
 PRODUCT_PACKAGES += \
@@ -96,8 +92,8 @@ PRODUCT_PACKAGES += \
     android.hidl.manager-V1.0-java \
     vendor.qti.hardware.radio.am-V1.0-java \
     vendor.qti.qcril.am-V1.0-java
-PRODUCT_COPY_FILES += device/phh/treble/interfaces.xml:system/etc/permissions/interfaces.xml
+PRODUCT_COPY_FILES += device/cat/s22/cat-s22-hidl-libraries.xml:system/etc/permissions/cat-s22-hidl-libraries.xml
 # TrebleDroid (LineageOS, Apache-2.0): keep the clock app's alarms in Doze.
 PRODUCT_COPY_FILES += device/phh/treble/files/com.android.deskclock_whitelist.xml:system/etc/sysconfig/com.android.deskclock_whitelist.xml
-# TrebleDroid: android.software.controls feature.
-PRODUCT_COPY_FILES += device/phh/treble/files/android.software.controls.xml:system/etc/permissions/android.software.controls.xml
+# Device controls feature (AOSP file).
+PRODUCT_COPY_FILES += frameworks/native/data/etc/android.software.controls.xml:system/etc/permissions/android.software.controls.xml
