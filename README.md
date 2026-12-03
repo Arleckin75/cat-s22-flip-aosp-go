@@ -38,8 +38,8 @@ data were tested only on A1 Bulgaria. Which build was checked when is in
 
 Not done or not tested yet:
 
-- battery life, a clean install of the current build, going back to stock V30,
-  carriers other than A1;
+- battery life, SIM functions after a clean install (a clean install was
+  checked without a SIM), going back to stock V30, carriers other than A1;
 - this is a development build (userdebug, `adb root` available); the device
   services run in their own SELinux domains without root, the build is signed with the public AOSP test keys, and the kernel is CAT's
   stock 4.9, which gets no security fixes;
