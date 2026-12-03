@@ -86,7 +86,33 @@ or `/bt_firmware`.
 
 `tools/verify_patches.sh <tree>` replays every series in a temporary worktree
 and compares the resulting git tree hash with a reference tree. The current
-set reproduces the reference tree exactly for all 32 projects.
+set reproduces the reference tree exactly for all 31 projects.
+
+## TrebleDroid patches left out
+
+38 of the 204 TrebleDroid patches are not used (2026-12-03). Their code only
+runs on other phones: it looks for Samsung, Xiaomi, MediaTek, Asus, Meizu,
+Motorola, Nubia, Huawei or Unihertz HALs, devices or properties that this
+phone does not have, or it supports under-display fingerprint readers.
+
+- frameworks/av: Asus ZF6 motor camera, Samsung camera IDs, multi-cameras,
+  flash strength, AIDL IDs and camera modes, Unihertz Agold.
+- frameworks/base: Samsung light HAL, touch proximity, Galaxy S9 backlight,
+  sysinput, power HAL, full brightness, radio libraries; MediaTek power
+  hints; Moto conditional features; under-display fingerprint (FOD, UDFPS).
+- frameworks/native: Samsung sensors, sensor permission, miscpower HAL and
+  FOD; MIUI vibrator; MediaTek GED KPI; Meizu 21 touch.
+- frameworks/opt/net/ims: MTK Pie IMS method. frameworks/opt/telephony:
+  Huawei USSD, Samsung ISehRadio(Network).
+- hardware/interfaces: Xiaomi 13 and Samsung S23 sensor payloads.
+  packages/modules/Bluetooth: Samsung SCO sample rate. system/core: Moto
+  Razr firmware path, Nubia init properties.
+
+Kept on purpose although titled for other phones: frameworks/base 0040 and
+0045 (lid switch selection; this phone's headset jack declares
+`SW_MACHINE_COVER`), frameworks/base 0014 (minimum brightness 0), the SMSC
+fixes in frameworks/opt/telephony (on by default), system/netd 0001
+(tethering rpfilter) and the external/selinux policy-conflict workarounds.
 
 ## Output
 

@@ -51,7 +51,7 @@ Not done or not tested yet:
 | Input | Where it comes from |
 | --- | --- |
 | Android source | [manifest/cat-s22-aosp16.xml](manifest/cat-s22-aosp16.xml): AOSP plus TrebleDroid, every project pinned to an exact commit |
-| Changes to the source | [patches/](patches): 218 patches in 32 projects, applied with `git am`. 204 are the TrebleDroid patches as collected in [ponces/treble_aosp](https://github.com/ponces/treble_aosp); 14 are for this phone |
+| Changes to the source | [patches/](patches): 180 patches in 31 projects, applied with `git am`. 166 are TrebleDroid patches as collected in [ponces/treble_aosp](https://github.com/ponces/treble_aosp), without the 38 that only act on other phones' hardware (see [BUILDING.md](docs/BUILDING.md#trebledroid-patches-left-out)); 14 are for this phone |
 | Device configuration | [device/cat/s22](device/cat/s22): product and board makefiles (product device `s22`), system properties, init configuration, SELinux rules, resource overlays, keypad and backlight services, cover-screen service and app, Qualcomm RIL "ATEL ready" helper, own boot and shutdown animations |
 | IMS app (needed for VoLTE and Wi-Fi calling) | the stock V30 IMS app and five libraries it loads, copied unchanged from your own V30 images at build time (see [docs/HARDWARE.md](docs/HARDWARE.md#ims)) |
 | Stock V30 parts | downloaded by each builder from CAT's official update packages and extracted locally |
