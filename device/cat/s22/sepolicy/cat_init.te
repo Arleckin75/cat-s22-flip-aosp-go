@@ -1,0 +1,8 @@
+# Copyright (C) 2026 The CAT S22 Flip AOSP Go project
+# SPDX-License-Identifier: Apache-2.0
+
+# Bind mounts in cat-s22.rc (on post-fs): /mnt/vendor/persist on /persist and
+# empty tmpfs entries over /vendor/etc/audio and install-recovery.sh.
+allow init persist_file:dir mounton;
+allow init vendor_configs_file:dir mounton;
+allow init vendor_install_recovery_exec:file mounton;

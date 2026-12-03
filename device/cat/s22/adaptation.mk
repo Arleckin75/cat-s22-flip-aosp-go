@@ -6,8 +6,7 @@ SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += $(LOCAL_CAT_PATH)/sepolicy
 DEVICE_FRAMEWORK_COMPATIBILITY_MATRIX_FILE += $(LOCAL_CAT_PATH)/compatibility_matrix.device.xml
 PRODUCT_COPY_FILES += \
     $(LOCAL_CAT_PATH)/cat-s22.rc:$(TARGET_COPY_OUT_SYSTEM)/etc/init/cat-s22.rc \
-    $(LOCAL_CAT_PATH)/cat-s22-settings.sh:$(TARGET_COPY_OUT_SYSTEM)/bin/cat-s22-settings.sh \
-    $(LOCAL_CAT_PATH)/cat-s22-early.sh:$(TARGET_COPY_OUT_SYSTEM)/bin/cat-s22-early.sh \
+    $(LOCAL_CAT_PATH)/cat-s22-wifi-conf.sh:$(TARGET_COPY_OUT_SYSTEM)/bin/cat-s22-wifi-conf.sh \
     $(LOCAL_CAT_PATH)/privapp-permissions-cat-ims.xml:$(TARGET_COPY_OUT_SYSTEM)/etc/permissions/privapp-permissions-cat-ims.xml \
     $(LOCAL_CAT_PATH)/default-permissions-cat-cover.xml:$(TARGET_COPY_OUT_PRODUCT)/etc/default-permissions/default-permissions-cat-cover.xml
 

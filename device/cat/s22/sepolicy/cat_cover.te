@@ -4,3 +4,7 @@ allow platform_app self:netlink_kobject_uevent_socket { create bind read setopt 
 # UEventObserver asks for a larger receive buffer (SO_RCVBUFFORCE) and carries
 # on with the default when that is refused.
 dontaudit platform_app self:capability net_admin;
+
+# DeviceDefaults.java reads persist.cat.s22.ui_defaults (set by older builds).
+system_internal_prop(cat_s22_ui_prop)
+get_prop(platform_app, cat_s22_ui_prop)

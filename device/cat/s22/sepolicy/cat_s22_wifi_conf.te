@@ -1,0 +1,20 @@
+# Copyright (C) 2026 The CAT S22 Flip AOSP Go project
+# SPDX-License-Identifier: Apache-2.0
+
+# cat-s22-wifi-conf.sh: copies the vendor supplicant template to
+# /data/misc/wifi on a fresh install. Runs as wifi:system.
+type cat_s22_wifi_conf, domain, coredomain;
+type cat_s22_wifi_conf_exec, system_file_type, exec_type, file_type;
+init_daemon_domain(cat_s22_wifi_conf)
+
+# The script itself, sh and toybox (cp, chmod).
+allow cat_s22_wifi_conf shell_exec:file rx_file_perms;
+allow cat_s22_wifi_conf toolbox_exec:file rx_file_perms;
+allow cat_s22_wifi_conf system_file:dir r_dir_perms;
+
+allow cat_s22_wifi_conf vendor_configs_file:dir r_dir_perms;
+allow cat_s22_wifi_conf vendor_configs_file:file r_file_perms;
+
+allow cat_s22_wifi_conf system_data_file:dir search;
+allow cat_s22_wifi_conf wifi_data_file:dir rw_dir_perms;
+allow cat_s22_wifi_conf wifi_data_file:file create_file_perms;

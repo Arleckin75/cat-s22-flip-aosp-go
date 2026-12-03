@@ -4,3 +4,7 @@
 # The libhardware audio-module lookup uses this name before the default file.
 # Match AOSP's exact labels for ro.hardware.audio.{a2dp,primary,usb}.
 ro.hardware.audio.sysbta u:object_r:exported_default_prop:s0 exact string
+
+# Set to 1 by builds before 2026-12-03 once the UI defaults were applied; the
+# CatS22Cover app reads it so it does not apply them again.
+persist.cat.s22.ui_defaults u:object_r:cat_s22_ui_prop:s0 exact bool

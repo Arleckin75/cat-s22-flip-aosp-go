@@ -16,6 +16,13 @@
     <uses-permission android:name="android.permission.VIBRATE" />
     <!-- LidActions: TelecomManager.acceptRingingCall/endCall (signature|privileged). -->
     <uses-permission android:name="android.permission.MODIFY_PHONE_STATE" />
+    <!-- DeviceDefaults: settings and SMS-app permissions after boot
+         (signature permissions, granted by the platform certificate).
+         BIND_WALLPAPER guards the launcher's grid_control provider. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" />
+    <uses-permission android:name="android.permission.GRANT_RUNTIME_PERMISSIONS" />
+    <uses-permission android:name="android.permission.BIND_WALLPAPER" />
 
     <!-- Persistent and direct-boot aware: the cover screen must work from boot,
          before the first unlock, and must not be killed in the background. -->
@@ -43,5 +50,13 @@
                 android:name="com.android.settings.summary"
                 android:resource="@string/summary" />
         </activity>
+
+        <receiver
+            android:name=".DeviceDefaults"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
     </application>
 </manifest>

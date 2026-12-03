@@ -16,25 +16,32 @@ Facts found on the device with stock V30 kernel 4.9.227 and vendor V30.
   fstabs; that was not needed.
 - `/data` is F2FS.
 
-## Early boot script
+## Early boot steps
 
-[cat-s22-early.sh](../device/cat/s22/cat-s22-early.sh) runs at `post-fs` and
-after boot. It replaces TrebleDroid's generic `rw-system.sh` with the steps
-this phone needs (found by tracing `rw-system.sh` on a real boot):
+[cat-s22.rc](../device/cat/s22/cat-s22.rc) replaces TrebleDroid's generic
+`rw-system.sh` with the steps this phone needs (found by tracing
+`rw-system.sh` on a real boot). Init does them itself; no script runs as
+root:
 
-- **Keymaster.** The V30 keymaster 3 HAL binds keys to the OS version and
-  patch level it reads from `ro.build.version.release/security_patch`. A copy
-  of `android.hardware.keymaster@3.0-impl-qti.so` with those property names
-  replaced by `ro.keymaster.xxx.release/security_patch` (same length; also
-  `ro.product.model/brand` → `ro.keymaster.mod/brn`) is bind-mounted over the
-  original, and the script sets them to the stock boot image's values
-  (Android 11, 2022-06-01). The names and values must not change, or keys made
-  earlier, and with them the data behind the PIN, stop working.
-- Hides the lone `/vendor/etc/audio/audio_policy_configuration.xml` (the full
-  one is `/vendor/etc/audio_policy_configuration.xml`) and
-  `install-recovery.sh`; binds `/persist`; sets graphics, composer and USB
-  properties.
-- After boot: creates the Wi-Fi supplicant configs if missing.
+- At `post-fs`: hides the lone `/vendor/etc/audio/audio_policy_configuration.xml`
+  (the full one is `/vendor/etc/audio_policy_configuration.xml`) and
+  `install-recovery.sh` behind empty tmpfs entries; binds `/persist`; sets
+  graphics, composer and USB properties.
+- After boot: starts `media.swcodec`, stops `storageproxyd`, and
+  [cat-s22-wifi-conf.sh](../device/cat/s22/cat-s22-wifi-conf.sh) creates the
+  Wi-Fi supplicant configs if missing (user `wifi`, group `system`, domain
+  `cat_s22_wifi_conf`).
+- **Keymaster: nothing to do.** Earlier builds, like TrebleDroid, bind-mounted
+  a copy of `android.hardware.keymaster@3.0-impl-qti.so` with
+  `ro.build.version.release/security_patch` renamed to `ro.keymaster.xxx.*`
+  and set those to the boot image's values (Android 11, 2022-06-01). On this
+  phone that had no effect (checked 2026-12-03): only the keymaster 4.0 HAL
+  is registered (`lshal`), no process loads the 3.0 library, and
+  `libqtikeymaster4.so` reads `ro.build.version.*` itself; the bionic
+  redirect to `ro.keymaster.*` applies only to processes named in a
+  `debug.phh.props.*=keymaster` property, and none is set. The keymaster has
+  always seen this build's own Android version and patch level, so dropping
+  the step changes nothing for existing keys.
 
 ## Bluetooth audio
 
@@ -316,8 +323,14 @@ charging controls are unchanged.
   "android" logo is 512 px wide, wider than this panel.
   [scripts/make-bootanimation.py](../scripts/make-bootanimation.py) can still
   rescale any other zip to 480×640.
-- First boot, once (`persist.cat.s22.ui_defaults`): single-line lock-screen
-  clock and a 4×4 home-screen grid ([cat-s22-settings.sh](../device/cat/s22/cat-s22-settings.sh)).
+- After every boot the CatS22Cover app
+  ([DeviceDefaults.java](../device/cat/s22/CoverApp/src/cats22/cover/DeviceDefaults.java))
+  sets the power key to end calls and, if Messaging is the SMS app, grants it
+  `RECEIVE_WAP_PUSH` and `READ_CELL_BROADCASTS` when missing (issue #1). Once:
+  single-line lock-screen clock and a 4×4 home-screen grid; builds before
+  2026-12-03 recorded this in `persist.cat.s22.ui_defaults`, which the app
+  still honours. The platform certificate gives it `WRITE_SECURE_SETTINGS`,
+  `GRANT_RUNTIME_PERMISSIONS` and `BIND_WALLPAPER` (launcher grid provider).
 
 ## WebView
 
@@ -341,9 +354,9 @@ actual interfaces:
 - the system Bluetooth audio HAL retains `hal_audio_sysbta`, its executable
   label and the `/sysbta` service label; HAL setup follows AOSP's public-domain
   `system/sepolicy/vendor/hal_audio_default.te` (see AOSP `system/sepolicy/NOTICE`);
-- V30 Keymaster/TEE retain read access to the unchanged `ro.keymaster.*`
-  compatibility properties; Keymaster/Gatekeeper retain legacy system-property
-  reads, without changing the early script or stored-key identity;
+- V30 Keymaster/TEE retain read access to `default_prop` (kept from the time
+  of the `ro.keymaster.*` properties, which are no longer set);
+  Keymaster/Gatekeeper retain legacy system-property reads;
 - `system_app` (QcRilAm's actual domain on this phone) can reach the V30
   telephony HIDL service and exchange Binder callbacks with `rild`; existing
   IMS `priv_app` rules and `qti.ims.ext` labeling remain;
@@ -391,9 +404,10 @@ offline charging, calls and IMS (no SIM).
   cover backlight node gets its own label (`sysfs_cat_cover_backlight`) by
   `restorecon` on boot. Apps run with MLS categories, so the cover socket is
   an `mlstrustedobject` and the service an `mlstrustedsubject`.
-- Still in the userdebug `su` domain: the three script runs from
-  `cat-s22.rc` (`cat-s22-early.sh post-fs`, `cat-s22-early.sh boot-completed`,
-  `cat-s22-settings.sh`). A release build needs domains for them too.
+- Nothing of this device runs in the `su` domain any more: the boot steps
+  are init commands, the Wi-Fi config script has its own domain
+  (`cat_s22_wifi_conf`, user `wifi`), and the settings defaults moved into
+  the CatS22Cover app.
 - `SELINUX_IGNORE_NEVERALLOWS` retains its existing development setting;
   removing it and auditing release-build constraints are separate work.
 - There are no Google apps.

@@ -47,19 +47,47 @@ on property:sys.boot_completed=1 && property:persist.cat.s22.outer=1
 on property:persist.cat.s22.outer=0
     stop cat_s22_outer
 
+# Settings and permission defaults are applied by the CatS22Cover app
+# (DeviceDefaults.java) after boot.
 on property:sys.boot_completed=1
-    exec_background u:r:su:s0 root root -- /system/bin/sh /system/bin/cat-s22-settings.sh
     # Wi-Fi hotspot config must stay readable by the Wi-Fi service.
     chown wifi system /data/misc/wifi
     chown system wifi /data/misc/wifi/hostapd.conf
-    exec_background u:r:su:s0 root root -- /system/bin/sh /system/bin/cat-s22-early.sh boot-completed
+    start media.swcodec
+    stop storageproxyd
+    # Supplicant configs on a fresh install (sepolicy/cat_s22_wifi_conf.te).
+    exec_background - wifi system -- /system/bin/cat-s22-wifi-conf.sh
 
-# Boot-time adjustments for the stock V30 vendor (replace TrebleDroid's
-# rw-system.sh); must run before the vendor HALs start.
+# Boot-time adjustments for the stock V30 vendor, in place of TrebleDroid's
+# rw-system.sh; before the vendor HALs start. Init does them itself.
 on post-fs
-    exec u:r:su:s0 root root -- /system/bin/sh /system/bin/cat-s22-early.sh post-fs
+    mkdir /mnt/cat-s22 0755 root root
+    mount tmpfs tmpfs /mnt/cat-s22 nodev mode=0755
+    mkdir /mnt/cat-s22/empty_dir 0700 root root
+    write /mnt/cat-s22/empty ""
+    # Fails harmlessly if the link already exists.
+    symlink /dev/block/platform/soc/7824900.sdhci /dev/block/bootdevice
+    # V30 ships a lone audio_policy_configuration.xml in /vendor/etc/audio;
+    # the complete one is /vendor/etc/audio_policy_configuration.xml.
+    mount none /mnt/cat-s22/empty_dir /vendor/etc/audio bind
+    # Never let the vendor rewrite the recovery partition.
+    mount none /mnt/cat-s22/empty /vendor/bin/install-recovery.sh bind
+    # Vendor services expect the persist partition at /persist as well.
+    mount none /mnt/vendor/persist /persist bind
     # USB audio: AOSP's policy file instead of the vendor's.
     mount none /system/etc/usb_audio_policy_configuration.xml /vendor/etc/usb_audio_policy_configuration.xml bind
+    # Graphics: Adreno 308 with the 2021 vendor driver.
+    setprop debug.hwui.renderer opengl
+    setprop ro.skia.ignore_swizzle true
+    setprop ro.surface_flinger.use_color_management false
+    setprop vendor.display.res_switch_en 1
+    # The composer service sees vendor values of the faked properties.
+    setprop debug.phh.props.omposer-service vendor
+    # USB (adb, MTP) on the msm_hsusb controller.
+    setprop sys.usb.ffs.aio_compat true
+    setprop persist.adb.nonblocking_ffs false
+    setprop sys.usb.all_controllers msm_hsusb
+    stop console
 
 # Qualcomm RIL: "ATEL UI ready", resent whenever qcril (re)starts.
 service cat_s22_atel_ready0 /system/bin/cat_s22_atel_ready oemhook0
