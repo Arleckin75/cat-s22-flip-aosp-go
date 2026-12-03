@@ -89,6 +89,15 @@
             android:defaultValue="false" />
     </PreferenceCategory>
 
+    <!-- Not tied to the cover screen switch. -->
+    <PreferenceCategory android:title="@string/cat_calls">
+        <SwitchPreference
+            android:key="vibrate_answer"
+            android:title="@string/pref_vibrate_answer"
+            android:summary="@string/pref_vibrate_answer_summary"
+            android:defaultValue="true" />
+    </PreferenceCategory>
+
     <!-- Works with the lid open or closed; not tied to the cover screen switch. -->
     <PreferenceCategory android:title="@string/cat_key">
         <ListPreference

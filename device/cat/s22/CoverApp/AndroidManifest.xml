@@ -14,6 +14,9 @@
     <uses-permission android:name="android.permission.STATUS_BAR_SERVICE" />
     <uses-permission android:name="android.permission.START_ACTIVITIES_FROM_BACKGROUND" />
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- AnswerVibration: DIALING/ALERTING -> ACTIVE of an outgoing call
+         (signature|privileged, granted by the platform certificate). -->
+    <uses-permission android:name="android.permission.READ_PRECISE_PHONE_STATE" />
     <!-- LidActions: TelecomManager.acceptRingingCall/endCall (signature|privileged). -->
     <uses-permission android:name="android.permission.MODIFY_PHONE_STATE" />
     <!-- DeviceDefaults: settings and SMS-app permissions after boot

@@ -25,6 +25,9 @@
     <string name="pref_lid_answer">Answer by opening the lid</string>
     <string name="pref_lid_end">End the call by closing the lid</string>
     <string name="pref_lid_end_summary">Turn off if you close the lid to talk on a headset or speaker</string>
+    <string name="cat_calls">Calls</string>
+    <string name="pref_vibrate_answer">Vibrate when answered</string>
+    <string name="pref_vibrate_answer_summary">One short vibration when the other side answers your call</string>
     <string name="cat_key">Programmable key</string>
     <string name="pref_key_short">Press</string>
     <string name="pref_key_long">Press and hold</string>

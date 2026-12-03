@@ -25,6 +25,9 @@
     <string name="pref_lid_answer">Отвечать на звонок при открытии</string>
     <string name="pref_lid_end">Завершать разговор при закрытии</string>
     <string name="pref_lid_end_summary">Не включайте, если закрываете крышку, говоря через гарнитуру или громкую связь</string>
+    <string name="cat_calls">Звонки</string>
+    <string name="pref_vibrate_answer">Вибрация при ответе</string>
+    <string name="pref_vibrate_answer_summary">Короткая вибрация, когда собеседник ответил на ваш звонок</string>
     <string name="cat_key">Программируемая кнопка</string>
     <string name="pref_key_short">Нажатие</string>
     <string name="pref_key_long">Нажатие с удержанием</string>

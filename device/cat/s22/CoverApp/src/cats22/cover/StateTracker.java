@@ -48,12 +48,14 @@ final class StateTracker {
     private boolean mInService;
     private Callback mCallback;
     private int mCallbackSubId = Integer.MIN_VALUE;
+    private final AnswerVibration mAnswerVibration;
 
     StateTracker(Context context) {
         mContext = context;
         HandlerThread thread = new HandlerThread("cover-state");
         thread.start();
         mHandler = new Handler(thread.getLooper());
+        mAnswerVibration = new AnswerVibration(context, mHandler);
         mState.put("call", "idle");
         mState.put("seq", "0");
         mState.put("signal", "-1");
@@ -170,6 +172,7 @@ final class StateTracker {
         } catch (SecurityException e) {
             Log.w(TAG, "telephony callback", e);
         }
+        mAnswerVibration.register(tm);
     }
 
     /** Both the callback and the broadcast report calls; repeats are ignored. */

@@ -29,7 +29,7 @@ data were tested only on A1 Bulgaria. Which build was checked when is in
 | Lid | main screen turns off and on with the lid; opening the lid answers a call; closing it can end the call (option) |
 | Outer (cover) screen | clock, date, status, missed calls and SMS; incoming and active call screens with the caller's number; wakes on new events and, with the lid closed, on a volume key; settings in Settings → Display → Cover screen |
 | Small-screen UI | 480×640 at 170 dpi, no on-screen navigation bar (hardware keys), 4×4 home grid |
-| Calls, SMS | incoming and outgoing calls; SMS sent and received (on A1 sent over CS: over IMS the network does not answer) |
+| Calls, SMS | incoming and outgoing calls; a short vibration when the other side answers (option, as on stock); SMS sent and received (on A1 sent over CS: over IMS the network does not answer) |
 | SIM, mobile data, LTE | LTE by default, mobile data works |
 | VoLTE, VoWiFi | VoLTE calls both ways with HD voice; VoWiFi while on the mobile network (not in airplane mode). Other carriers depend on the modem's profiles and on the carrier |
 | Wi-Fi, Bluetooth | Wi-Fi works; Bluetooth pairing and stereo audio (tested with Pixel Buds 2a) |

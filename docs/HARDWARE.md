@@ -261,6 +261,21 @@ charging controls are unchanged.
   IMS the network does not answer for about a minute. Other carriers are not
   tested.
 
+## Call answered vibration
+
+- As on the stock firmware, the phone vibrates once briefly (80 ms) when the
+  other side answers an outgoing call: the cover app
+  ([AnswerVibration.java](../device/cat/s22/CoverApp/src/cats22/cover/AnswerVibration.java))
+  watches the precise call state and vibrates when the foreground call goes
+  from dialing or alerting to active. Incoming calls do not vibrate. A
+  voicemail or answering machine also counts as an answer.
+- Switch: Settings → Display → Cover screen → Calls → Vibrate when answered
+  (on by default). `READ_PRECISE_PHONE_STATE` comes from the platform
+  certificate; the listener is separate from the cover screen's call state,
+  so if it fails only the vibration stops.
+- Tested 2026-12-03 on A1 Bulgaria: one short vibration when an outgoing
+  VoLTE call was answered.
+
 ## Camera
 
 - The camera app is AOSP `Camera2` (open source). The stock CAT camera is no
