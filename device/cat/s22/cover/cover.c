@@ -11,8 +11,12 @@
  * Inputs, all event-driven (no polling while dark):
  *   - lid: /sys/devices/virtual/switch_hall/hall_switch/state via kernel
  *     uevents (the hall_sensor input device never reports SW_LID);
- *   - CatS22Cover app: config.txt and state.txt (key=value) in its
- *     device-protected files directory, watched with inotify;
+ *   - CatS22Cover app: settings and state as key=value text, sent over the
+ *     init socket /dev/socket/cat_s22_cover (SOCK_SEQPACKET, one message per
+ *     update, first line "config" or "state"). The app keeps the connection
+ *     and resends both when it reconnects, so a restarted service gets them
+ *     again. The service runs as the system user and cannot read the app's
+ *     private files;
  *   - volume keys: with the lid closed a press lights the screen for
  *     timeout_s, as on stock. The input devices are read, not grabbed, so
  *     Android still gets the keys.
@@ -43,12 +47,13 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/epoll.h>
-#include <sys/inotify.h>
 #include <sys/ioctl.h>
 #include <sys/mman.h>
 #include <sys/socket.h>
 #include <time.h>
 #include <unistd.h>
+
+#include <cutils/sockets.h>
 
 #include "cover_font.h"
 
@@ -166,6 +171,16 @@ static void config_defaults(void) {
 }
 
 /* Calls fn(key, value) for each key=value line of a small text file. */
+static void parse_text(char *text, void (*fn)(const char *, const char *)) {
+    char *save = NULL;
+    for (char *line = strtok_r(text, "\n", &save); line; line = strtok_r(NULL, "\n", &save)) {
+        char *eq = strchr(line, '=');
+        if (!eq) continue;
+        *eq = 0;
+        fn(line, eq + 1);
+    }
+}
+
 static bool parse_file(const char *path, void (*fn)(const char *, const char *)) {
     char buf[4096];
     int fd = open(path, O_RDONLY | O_CLOEXEC);
@@ -174,12 +189,7 @@ static bool parse_file(const char *path, void (*fn)(const char *, const char *))
     close(fd);
     if (n <= 0) return false;
     buf[n] = 0;
-    for (char *line = strtok(buf, "\n"); line; line = strtok(NULL, "\n")) {
-        char *eq = strchr(line, '=');
-        if (!eq) continue;
-        *eq = 0;
-        fn(line, eq + 1);
-    }
+    parse_text(buf, fn);
     return true;
 }
 
@@ -241,12 +251,28 @@ static void load_config(void) {
     parse_file(path, on_config);
 }
 
-static void load_state(void) {
-    char path[PATH_MAX];
+static void state_defaults(void) {
     memset(&st, 0, sizeof(st));
     st.signal = st.wifi = -1;
+}
+
+static void load_state(void) {
+    char path[PATH_MAX];
+    state_defaults();
     snprintf(path, sizeof(path), "%s/state.txt", app_dir);
     parse_file(path, on_state);
+}
+
+/* Applies one message from the app: "config\n" or "state\n" and key=value
+ * lines. A message replaces the whole config or state, as the files did. */
+static int state_messages;  /* state messages received since start */
+
+static void apply_message(char *msg) {
+    char *body = strchr(msg, '\n');
+    if (!body) return;
+    *body++ = 0;
+    if (!strcmp(msg, "config")) { config_defaults(); parse_text(body, on_config); }
+    else if (!strcmp(msg, "state")) { state_defaults(); parse_text(body, on_state); ++state_messages; }
 }
 
 /* ---------- drawing ---------- */
@@ -666,20 +692,59 @@ static bool drain_volume_keys(int fd) {
     return pressed;
 }
 
-static bool drain_inotify(int fd) {
-    char buf[4096] __attribute__((aligned(__alignof__(struct inotify_event))));
-    bool changed = false;
-    ssize_t n;
-    while ((n = read(fd, buf, sizeof(buf))) > 0) {
-        for (char *p = buf; p < buf + n;) {
-            struct inotify_event *e = (struct inotify_event *)p;
-            if (e->len && (!strcmp(e->name, "config.txt") || !strcmp(e->name, "state.txt")))
-                changed = true;
-            if (e->mask & (IN_DELETE_SELF | IN_IGNORED)) changed = true;
-            p += sizeof(*e) + e->len;
-        }
+#define MAX_CLIENTS 2
+
+/* Accepts the app's connection; the oldest one is dropped when full (the app
+ * reconnects after a crash, the stale socket may not have hung up yet). */
+static void accept_client(int epoll, int listener, int *clients, int *count) {
+    int fd = accept4(listener, NULL, NULL, SOCK_CLOEXEC | SOCK_NONBLOCK);
+    if (fd < 0) return;
+    if (*count == MAX_CLIENTS) {
+        epoll_ctl(epoll, EPOLL_CTL_DEL, clients[0], NULL);
+        close(clients[0]);
+        memmove(clients, clients + 1, (MAX_CLIENTS - 1) * sizeof(int));
+        --*count;
     }
-    return changed;
+    struct epoll_event ev = {.events = EPOLLIN | EPOLLWAKEUP, .data.fd = fd};
+    if (epoll_ctl(epoll, EPOLL_CTL_ADD, fd, &ev) < 0) { close(fd); return; }
+    clients[(*count)++] = fd;
+    note("app_connected", fd);
+}
+
+static bool is_client(const int *clients, int count, int fd) {
+    for (int i = 0; i < count; i++)
+        if (clients[i] == fd) return true;
+    return false;
+}
+
+static void drop_client(int epoll, int *clients, int *count, int fd) {
+    for (int i = 0; i < *count; i++) {
+        if (clients[i] != fd) continue;
+        epoll_ctl(epoll, EPOLL_CTL_DEL, fd, NULL);
+        close(fd);
+        clients[i] = clients[--*count];
+        note("app_disconnected", fd);
+        return;
+    }
+}
+
+/* Reads every pending message. Returns true if config or state changed;
+ * sets *gone when the app hung up. */
+static bool drain_client(int fd, bool *gone) {
+    bool changed = false;
+    char buf[4096];
+    for (;;) {
+        ssize_t n = recv(fd, buf, sizeof(buf) - 1, MSG_DONTWAIT);
+        if (n > 0) {
+            buf[n] = 0;
+            apply_message(buf);
+            changed = true;
+            continue;
+        }
+        if (n == 0 || (errno != EAGAIN && errno != EINTR)) *gone = true;
+        if (n < 0 && errno == EINTR) continue;
+        return changed;
+    }
 }
 
 static void interrupted(int sig) { (void)sig; stopping = 1; }
@@ -713,25 +778,33 @@ int main(int argc, char **argv) {
     signal(SIGPIPE, SIG_IGN);
 
     int uevent = open_uevent();
-    int inotify = inotify_init1(IN_NONBLOCK | IN_CLOEXEC);
-    int watch = -1;
+    int listener = android_get_control_socket("cat_s22_cover");
+    if (listener >= 0 && listen(listener, MAX_CLIENTS) < 0) {
+        note("listen_failed", errno);
+        close(listener);
+        listener = -1;
+    }
+    int clients[MAX_CLIENTS];
+    int client_count = 0;
     int key_fds[MAX_KEY_FDS];
     int key_count = 0;
-    load_config();
-    load_state();
+    /* Defaults until the app sends its settings and state. */
+    config_defaults();
+    state_defaults();
     int lid = read_int(LID_STATE, 1);
     int64_t wake_until = lid == 0 ? now_ms() + cfg.timeout_s * 1000LL : 0;
     int prev_call = st.call;
     long long prev_seq = st.seq;
+    bool synced = false;
     note("start_lid", lid);
 
-    /* EPOLLWAKEUP needs CAP_BLOCK_SUSPEND; the service runs as root. */
+    /* EPOLLWAKEUP needs CAP_BLOCK_SUSPEND, which init grants the service. */
     int epoll = epoll_create1(EPOLL_CLOEXEC);
     struct epoll_event ev = {.events = EPOLLIN | EPOLLWAKEUP};
     ev.data.fd = uevent;
     if (uevent >= 0) epoll_ctl(epoll, EPOLL_CTL_ADD, uevent, &ev);
-    ev.data.fd = inotify;
-    if (inotify >= 0) epoll_ctl(epoll, EPOLL_CTL_ADD, inotify, &ev);
+    ev.data.fd = listener;
+    if (listener >= 0) epoll_ctl(epoll, EPOLL_CTL_ADD, listener, &ev);
     watch_volume_keys(epoll, key_fds, &key_count);
 
     while (!stopping) {
@@ -740,10 +813,6 @@ int main(int argc, char **argv) {
             lid = lid_now;
             note("lid", lid);
             wake_until = lid == 0 ? now_ms() + cfg.timeout_s * 1000LL : 0;
-        }
-        if (watch < 0 && inotify >= 0) {
-            watch = inotify_add_watch(inotify, app_dir, IN_CLOSE_WRITE | IN_MOVED_TO | IN_DELETE_SELF);
-            if (watch >= 0) { load_config(); load_state(); }
         }
         int64_t now = now_ms();
         bool calling = cfg.show_call && st.call != 0;
@@ -757,27 +826,31 @@ int main(int argc, char **argv) {
             timeout = 1000 - (int)(now % 1000);
             if (!calling && wake_until - now < timeout) timeout = (int)(wake_until - now);
             if (timeout < 1) timeout = 1;
-        } else if (watch < 0) {
-            timeout = 30000;  /* app not run yet (first boot): retry the watch */
         }
 
-        struct epoll_event events[2 + MAX_KEY_FDS];
-        int ready = epoll_wait(epoll, events, 2 + MAX_KEY_FDS, timeout);
+        struct epoll_event events[2 + MAX_KEY_FDS + MAX_CLIENTS];
+        int ready = epoll_wait(epoll, events, 2 + MAX_KEY_FDS + MAX_CLIENTS, timeout);
         if (ready < 0 && errno != EINTR) { note("epoll_failed", errno); break; }
         if (ready <= 0) continue;
 
-        bool uevent_ready = false, inotify_ready = false, key_pressed = false;
-        int gone[2 + MAX_KEY_FDS], gone_count = 0;
+        bool uevent_ready = false, app_changed = false, key_pressed = false;
+        int gone[2 + MAX_KEY_FDS + MAX_CLIENTS], gone_count = 0;
+        int app_gone[MAX_CLIENTS], app_gone_count = 0;
         for (int n = 0; n < ready; n++) {
             int fd = events[n].data.fd;
             if (fd == uevent) uevent_ready = true;
-            else if (fd == inotify) inotify_ready = true;
-            else {
+            else if (fd == listener) accept_client(epoll, listener, clients, &client_count);
+            else if (is_client(clients, client_count, fd)) {
+                bool hung_up = false;
+                if (drain_client(fd, &hung_up)) app_changed = true;
+                if (hung_up && app_gone_count < MAX_CLIENTS) app_gone[app_gone_count++] = fd;
+            } else {
                 if (drain_volume_keys(fd)) key_pressed = true;
                 if (events[n].events & (EPOLLERR | EPOLLHUP)) gone[gone_count++] = fd;
             }
         }
         for (int i = 0; i < gone_count; i++) drop_volume_key(epoll, key_fds, &key_count, gone[i]);
+        for (int i = 0; i < app_gone_count; i++) drop_client(epoll, clients, &client_count, app_gone[i]);
         if (uevent_ready) {
             bool input_added = false;
             drain_uevents(uevent, &input_added);  /* lid is re-read at the top */
@@ -788,13 +861,13 @@ int main(int argc, char **argv) {
             note("volume_key", lid);
             if (lid == 0) wake_until = now_ms() + cfg.timeout_s * 1000LL;
         }
-        if (inotify_ready && drain_inotify(inotify)) {
-            if (access(app_dir, F_OK) != 0 && watch >= 0) {
-                inotify_rm_watch(inotify, watch);
-                watch = -1;
-            }
-            load_config();
-            load_state();
+        if (app_changed && !synced && state_messages > 0) {
+            /* First state after start: what is already there is not new. */
+            synced = true;
+            prev_seq = st.seq;
+            prev_call = st.call;
+        }
+        if (app_changed) {
             int64_t t = now_ms();
             if (st.seq > prev_seq && (cfg.show_missed || cfg.show_sms)) {
                 note("new_event", st.seq);

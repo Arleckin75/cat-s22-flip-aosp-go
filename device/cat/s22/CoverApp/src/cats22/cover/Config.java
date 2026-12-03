@@ -11,7 +11,7 @@ import java.text.DateFormatSymbols;
 import java.util.Locale;
 import java.util.Map;
 
-/** Settings shared with cat_s22_cover through config.txt (key=value lines). */
+/** Settings shared with cat_s22_cover as config.txt (key=value lines), see CoverLink. */
 final class Config {
     private static final String TAG = "CatS22Cover";
 
@@ -68,8 +68,12 @@ final class Config {
         return s.length() > 150 ? s.substring(0, 150) : s;
     }
 
-    /** Write-then-rename so the service never reads a half-written file. */
+    /**
+     * Sends the content to cat_s22_cover and keeps a copy in the app's files
+     * (write-then-rename) for debugging and the service's --preview mode.
+     */
     static synchronized void atomicWrite(Context context, String name, String content) {
+        CoverLink.update(name, content);
         File dir = context.createDeviceProtectedStorageContext().getFilesDir();
         File tmp = new File(dir, name + ".tmp");
         try (FileOutputStream stream = new FileOutputStream(tmp)) {

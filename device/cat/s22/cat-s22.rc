@@ -1,27 +1,33 @@
-# Development build: native services use AOSP's userdebug su domain.
-# Do not add upstream's blanket permissive rules for priv_app.
+# Native services run as unprivileged users in their own SELinux domains
+# (sepolicy/cat_s22_*.te), not as root.
+# Keypad: reads the matrix keypad and re-sends it through /dev/uinput.
 service cat_s22_keypad /system/bin/cat_s22_keypad
     class late_start
-    user root
-    group root input
-    seclabel u:r:su:s0
+    user input
+    group input uhid
     disabled
 
 # Cover display: lid, calls, missed calls and SMS. Settings come from the
 # CatS22Cover app; persist.cat.s22.outer=0 stops the service entirely.
+# The app sends settings and state over the socket (any uid may open it;
+# SELinux lets only platform apps connect). BLOCK_SUSPEND: EPOLLWAKEUP.
 service cat_s22_outer /system/bin/cat_s22_cover
     class late_start
-    user root
-    group root graphics input
-    seclabel u:r:su:s0
+    user system
+    group system graphics input wakelock
+    capabilities BLOCK_SUSPEND
+    socket cat_s22_cover seqpacket 0666 system system
     disabled
 
 service cat_s22_keylight /system/bin/cat_s22_keylight
     class late_start
-    user root
-    group root
-    seclabel u:r:su:s0
+    user system
+    group system
     disabled
+
+# The cover backlight node has no label of its own in the V30 vendor policy.
+on boot
+    restorecon /sys/devices/platform/soc/1a00000.qcom,mdss_mdp/1a00000.qcom,mdss_mdp:qcom,mdss_fb_secondary/leds/lcd-backlight2/brightness
 
 on property:sys.boot_completed=1 && property:persist.cat.s22.keylight=1
     start cat_s22_keylight
@@ -61,7 +67,6 @@ service cat_s22_atel_ready0 /system/bin/cat_s22_atel_ready oemhook0
     group radio
     disabled
     oneshot
-    seclabel u:r:su:s0
 
 on property:sys.boot_completed=1 && property:init.svc.vendor.qcrild=running
     restart cat_s22_atel_ready0

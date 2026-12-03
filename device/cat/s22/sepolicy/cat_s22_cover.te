@@ -1,0 +1,48 @@
+# Copyright (C) 2026 The CAT S22 Flip AOSP Go project
+# SPDX-License-Identifier: Apache-2.0
+
+# Cover display service (cover/cover.c): lid uevents, volume keys, the cover
+# panel (/dev/graphics/fb2) and its backlight, battery state, a self-expiring
+# wakelock, and settings/state from the CatS22Cover app over an init socket.
+# Runs as system.
+type cat_s22_cover, domain, coredomain;
+type cat_s22_cover_exec, system_file_type, exec_type, file_type;
+init_daemon_domain(cat_s22_cover)
+
+type cat_s22_cover_socket, file_type, coredomain_socket;
+type sysfs_cat_cover_backlight, fs_type, sysfs_type;
+
+allow cat_s22_cover self:netlink_kobject_uevent_socket { create bind read setopt getopt };
+allow cat_s22_cover self:unix_stream_socket { accept listen read getattr getopt shutdown };
+
+allow cat_s22_cover sysfs:dir search;
+allow cat_s22_cover sysfs:lnk_file read;
+allow cat_s22_cover sysfs_switch:dir search;
+allow cat_s22_cover sysfs_switch:file r_file_perms;
+allow cat_s22_cover sysfs_battery_supply:dir r_dir_perms;
+allow cat_s22_cover sysfs_battery_supply:file r_file_perms;
+allow cat_s22_cover sysfs_cat_cover_backlight:file rw_file_perms;
+
+allow cat_s22_cover graphics_device:dir search;
+allow cat_s22_cover graphics_device:chr_file { rw_file_perms map };
+allow cat_s22_cover input_device:dir r_dir_perms;
+allow cat_s22_cover input_device:chr_file r_file_perms;
+
+# /sys/power/wake_lock and CAP_BLOCK_SUSPEND for EPOLLWAKEUP.
+wakelock_use(cat_s22_cover)
+
+# init labels the backlight node at boot (cat-s22.rc).
+allow init sysfs:file relabelfrom;
+allow init sysfs_cat_cover_backlight:file relabelto;
+
+# The CatS22Cover app (platform_app) sends its settings and state.
+unix_socket_connect(platform_app, cat_s22_cover, cat_s22_cover)
+
+# /sys/class/leds/lcd-backlight2 is reached through /sys/class/leds.
+allow cat_s22_cover sysfs_leds:dir search;
+allow cat_s22_cover sysfs_leds:lnk_file read;
+
+# The app runs with MLS categories (levelFrom=all); the socket file and the
+# service must accept a connection from any level.
+typeattribute cat_s22_cover_socket mlstrustedobject;
+typeattribute cat_s22_cover mlstrustedsubject;

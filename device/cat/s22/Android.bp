@@ -24,7 +24,7 @@ cc_binary {
     name: "cat_s22_cover",
     defaults: ["cat_s22_native_defaults"],
     srcs: ["cover/cover.c"],
-    shared_libs: ["liblog"],
+    shared_libs: ["libcutils", "liblog"],
 }
 // CatS22Ims (stock V30 IMS) is defined in ims/Android.bp.
 
@@ -66,4 +66,43 @@ runtime_resource_overlay {
     product_specific: true,
     manifest: "overlay/systemui/AndroidManifest.xml",
     resource_dirs: ["overlay/systemui/res"],
+}
+
+// Own boot and shutdown animations: the frames in bootanimation/boot and
+// bootanimation/shutdown (drawn by bootanimation/make_bootanimation.py) are
+// packed uncompressed (-L 0), as bootanimation requires, into
+// /product/media.
+genrule {
+    name: "cat_s22_bootanimation_zip",
+    tools: ["soong_zip"],
+    srcs: [
+        "bootanimation/boot/desc.txt",
+        "bootanimation/boot/part*/*.png",
+    ],
+    out: ["bootanimation.zip"],
+    cmd: "DIR=$$(dirname $(location bootanimation/boot/desc.txt)) && " +
+        "$(location soong_zip) -o $(out) -L 0 -C $$DIR -D $$DIR",
+}
+genrule {
+    name: "cat_s22_shutdownanimation_zip",
+    tools: ["soong_zip"],
+    srcs: [
+        "bootanimation/shutdown/desc.txt",
+        "bootanimation/shutdown/part*/*.png",
+    ],
+    out: ["shutdownanimation.zip"],
+    cmd: "DIR=$$(dirname $(location bootanimation/shutdown/desc.txt)) && " +
+        "$(location soong_zip) -o $(out) -L 0 -C $$DIR -D $$DIR",
+}
+prebuilt_media {
+    name: "cat_s22_bootanimation",
+    src: ":cat_s22_bootanimation_zip",
+    filename: "bootanimation.zip",
+    product_specific: true,
+}
+prebuilt_media {
+    name: "cat_s22_shutdownanimation",
+    src: ":cat_s22_shutdownanimation_zip",
+    filename: "shutdownanimation.zip",
+    product_specific: true,
 }

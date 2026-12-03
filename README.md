@@ -40,7 +40,8 @@ Not done or not tested yet:
 
 - battery life, a clean install of the current build, going back to stock V30,
   carriers other than A1;
-- this is a development build: the device services run with root rights, the
+- this is a development build: the device services run in their own SELinux
+  domains without root, but three boot scripts still run as root, the
   build is signed with the public AOSP test keys, and the kernel is CAT's
   stock 4.9, which gets no security fixes;
 - no Google apps; [microG](docs/MICROG.md) can be installed for push
@@ -52,7 +53,7 @@ Not done or not tested yet:
 | --- | --- |
 | Android source | [manifest/cat-s22-aosp16.xml](manifest/cat-s22-aosp16.xml): AOSP plus TrebleDroid, every project pinned to an exact commit |
 | Changes to the source | [patches/](patches): 218 patches in 32 projects, applied with `git am`. 204 are the TrebleDroid patches as collected in [ponces/treble_aosp](https://github.com/ponces/treble_aosp); 14 are for this phone |
-| Device configuration | [device/cat/s22](device/cat/s22): product and board makefiles (product device `s22`), system properties, init and early boot script, SELinux rules, resource overlays, keypad and backlight services, cover-screen service and app, Qualcomm RIL "ATEL ready" helper |
+| Device configuration | [device/cat/s22](device/cat/s22): product and board makefiles (product device `s22`), system properties, init and early boot script, SELinux rules, resource overlays, keypad and backlight services, cover-screen service and app, Qualcomm RIL "ATEL ready" helper, own boot and shutdown animations |
 | IMS app (needed for VoLTE and Wi-Fi calling) | the stock V30 IMS app and five libraries it loads, copied unchanged from your own V30 images at build time (see [docs/HARDWARE.md](docs/HARDWARE.md#ims)) |
 | Stock V30 parts | downloaded by each builder from CAT's official update packages and extracted locally |
 
@@ -62,7 +63,9 @@ compatibility properties, radio IPC, USB-audio policy bind and cover events.
 It passed offline policy/VINTF checks and was tested on the phone (boot, PIN
 unlock, Bluetooth headphone audio, no new SELinux denials compared with the
 previous build; see [docs/TESTING.md](docs/TESTING.md)). Development services
-keep their existing userdebug `su` domain; release hardening is still pending.
+(keypad, keypad backlight, cover screen, "ATEL ready") run without root in
+their own domains (`cat_s22_*.te`). The three boot scripts still run in the
+userdebug `su` domain; release hardening is still pending.
 
 The result (see [docs/FLASHING.md](docs/FLASHING.md)):
 

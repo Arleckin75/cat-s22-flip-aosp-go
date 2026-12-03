@@ -161,8 +161,8 @@ charging controls are unchanged.
 - Drawing over SPI needs the CPU awake: the service holds a self-expiring
   wakelock (`cat_s22_cover`, 3 s, renewed on every frame).
 - `cat_s22_cover` ([cover/cover.c](../device/cat/s22/cover/cover.c)) is a
-  small native service, no polling: it waits on hall uevents, on inotify in
-  the companion app's directory and on the input devices that report the
+  small native service, no polling: it waits on hall uevents, on messages
+  from the companion app and on the input devices that report the
   volume keys (`qpnp_pon` for down, `gpio_keys` for up). With the lid closed a
   volume key press lights the screen for the configured time, as on stock;
   the devices are read, not grabbed, so Android still gets the keys.
@@ -180,8 +180,14 @@ charging controls are unchanged.
   - Brightness follows a day/night schedule.
 - `CatS22Cover` ([CoverApp](../device/cat/s22/CoverApp), package
   `cats22.cover`, system_ext, persistent) reads call state, the call log, SMS
-  and contacts, and writes `config.txt` and `state.txt` to
-  `/data/user_de/0/cats22.cover/files`. It also provides the settings page
+  and contacts, and keeps `config.txt` and `state.txt` in
+  `/data/user_de/0/cats22.cover/files`. It sends both to the service over
+  the init socket `/dev/socket/cat_s22_cover` (`SOCK_SEQPACKET`, one message
+  per update: first line `config` or `state`, then the key=value lines;
+  [CoverLink.java](../device/cat/s22/CoverApp/src/cats22/cover/CoverLink.java)).
+  The connection stays open; when the service restarts, the app reconnects
+  within 2 s and sends both again. The service runs as `system` and cannot
+  read the app's private files. It also provides the settings page
   under Settings → Display → Cover screen (on/off, duration, brightness,
   night hours, what to show). Its permissions are pre-granted through
   `default-permissions-cat-cover.xml`. Nothing leaves the phone.
@@ -189,7 +195,8 @@ charging controls are unchanged.
   - CallLogProvider notifies `content://call_log`, not `.../calls`.
   - The SMS provider notifies when it creates a thread, before the message
     row exists, so the app re-counts 0.5 s after the last notification.
-- Preview without the panel: `cat_s22_cover --dir DIR --preview out.raw`.
+- Preview without the panel: `cat_s22_cover --dir DIR --preview out.raw`
+  (reads `config.txt` and `state.txt` from DIR).
 - Turn the service off completely with `setprop persist.cat.s22.outer 0`.
 
 ## Keypad
@@ -298,12 +305,17 @@ charging controls are unchanged.
     taskbar window (navbar unification, a read-only aconfig flag). The
     Launcher3 patch draws them only when the window manager reports a
     navigation bar.
-- No `bootanimation.zip` is installed: AOSP's built-in animation is drawn in
-  code and fits 480×640 by itself. (TrebleDroid's own zip is a seasonal one.)
-  [scripts/make-bootanimation.py](../scripts/make-bootanimation.py) can rescale
-  any other zip to 480×640 if you want one; its copy rule must come before
-  `aosp_arm.mk` is included, because the first `PRODUCT_COPY_FILES` entry for
-  a path wins.
+- Own boot and shutdown animations, 480×640 at 25 fps
+  ([bootanimation/](../device/cat/s22/bootanimation)): diagonal colour bands
+  with an outlined "AOSP 16 Go", then a looping highlight; the shutdown
+  animation fades to black. The frames (`boot/`, `shutdown/`) are drawn by
+  [make_bootanimation.py](../device/cat/s22/bootanimation/make_bootanimation.py)
+  (Pillow, Roboto); the build packs them into uncompressed zips with
+  `soong_zip` (genrules in `Android.bp`) and installs them to
+  `/product/media`. No zip is kept in the repository. AOSP's built-in
+  "android" logo is 512 px wide, wider than this panel.
+  [scripts/make-bootanimation.py](../scripts/make-bootanimation.py) can still
+  rescale any other zip to 480×640.
 - First boot, once (`persist.cat.s22.ui_defaults`): single-line lock-screen
   clock and a 4×4 home-screen grid ([cat-s22-settings.sh](../device/cat/s22/cat-s22-settings.sh)).
 
@@ -370,8 +382,18 @@ same as with the previous policy; most are stock vendor services touching the
 Qualcomm `diag` device. Not checked with this policy: cover screen by hand,
 offline charging, calls and IMS (no SIM).
 
-- The native helpers run as root in the userdebug `su` domain. A release build
-  needs proper SELinux domains for them.
+- The native services have their own domains and users (2026-12-03):
+  `cat_s22_keypad` (user `input`, groups `input uhid`), `cat_s22_keylight`
+  (`system`), `cat_s22_cover` (`system`, groups `graphics input wakelock`,
+  `BLOCK_SUSPEND`) and `cat_s22_atel_ready` (`radio`). Types that exist only
+  in the V30 vendor policy (`sysfs_kb_light`, `sysfs_battery_supply`,
+  `sysfs_graphics`) are declared by the same name in `cat_vendor.te`. The
+  cover backlight node gets its own label (`sysfs_cat_cover_backlight`) by
+  `restorecon` on boot. Apps run with MLS categories, so the cover socket is
+  an `mlstrustedobject` and the service an `mlstrustedsubject`.
+- Still in the userdebug `su` domain: the three script runs from
+  `cat-s22.rc` (`cat-s22-early.sh post-fs`, `cat-s22-early.sh boot-completed`,
+  `cat-s22-settings.sh`). A release build needs domains for them too.
 - `SELINUX_IGNORE_NEVERALLOWS` retains its existing development setting;
   removing it and auditing release-build constraints are separate work.
 - There are no Google apps.

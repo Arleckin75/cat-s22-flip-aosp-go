@@ -1,0 +1,21 @@
+# Copyright (C) 2026 The CAT S22 Flip AOSP Go project
+# SPDX-License-Identifier: Apache-2.0
+
+# Key backlight service (keylight.c): follows the lid and the main panel's
+# blank state through uevents and writes the keypad LED. Runs as system.
+type cat_s22_keylight, domain, coredomain;
+type cat_s22_keylight_exec, system_file_type, exec_type, file_type;
+init_daemon_domain(cat_s22_keylight)
+
+allow cat_s22_keylight self:netlink_kobject_uevent_socket { create bind read setopt getopt };
+allow cat_s22_keylight sysfs:dir search;
+allow cat_s22_keylight sysfs:lnk_file read;
+allow cat_s22_keylight sysfs_switch:dir search;
+allow cat_s22_keylight sysfs_switch:file r_file_perms;
+allow cat_s22_keylight sysfs_graphics:dir search;
+allow cat_s22_keylight sysfs_graphics:file r_file_perms;
+allow cat_s22_keylight sysfs_kb_light:dir search;
+allow cat_s22_keylight sysfs_kb_light:file rw_file_perms;
+# /sys/class/leds/keyboard_light is reached through /sys/class/leds.
+allow cat_s22_keylight sysfs_leds:dir search;
+allow cat_s22_keylight sysfs_leds:lnk_file read;

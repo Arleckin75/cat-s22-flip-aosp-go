@@ -14,7 +14,9 @@ These were checked on the reference build host:
   stock work directory.
 - Packages: the standard AOSP build dependencies, plus `repo`, `git-lfs`,
   `brotli`, `e2fsprogs` (for `debugfs`), `curl`, `python3` and OpenJDK 17.
-  Pillow is only needed for the optional `scripts/make-bootanimation.py`.
+  Pillow is only needed to regenerate the boot animations
+  (`device/cat/s22/bootanimation/make_bootanimation.py`) or for the optional
+  `scripts/make-bootanimation.py`.
 - Android SDK at `$ANDROID_HOME` with `platforms;android-33` and
   `build-tools;33.0.2`. treble_app's Gradle build needs them.
 

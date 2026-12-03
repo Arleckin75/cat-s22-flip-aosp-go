@@ -1,0 +1,15 @@
+# Copyright (C) 2026 The CAT S22 Flip AOSP Go project
+# SPDX-License-Identifier: Apache-2.0
+
+# Sends "ATEL UI ready" to the Qualcomm RIL's OEM hook (atel_ready.cpp).
+# Runs as radio.
+type cat_s22_atel_ready, domain, coredomain;
+type cat_s22_atel_ready_exec, system_file_type, exec_type, file_type;
+init_daemon_domain(cat_s22_atel_ready)
+
+hwbinder_use(cat_s22_atel_ready)
+# vendor.qti.hardware.radio.qcrilhook::IQtiOemHook in the V30 vendor policy.
+allow cat_s22_atel_ready hal_telephony_hwservice:hwservice_manager find;
+binder_call(cat_s22_atel_ready, rild)
+# libhidl reads hwservicemanager.ready before looking the hook up.
+get_prop(cat_s22_atel_ready, hwservicemanager_prop)

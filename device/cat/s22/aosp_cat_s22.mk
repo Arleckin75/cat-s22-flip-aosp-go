@@ -2,8 +2,7 @@
 # ARM32 userspace with 64-bit binder (TrebleDroid "a64"), stock V30 vendor and
 # kernel. Mirrors TrebleDroid's generated treble_a64_bvN product.
 TARGET_GAPPS_ARCH := arm
-# No bootanimation.zip: AOSP's built-in animation is drawn in code and fits
-# the 480x640 panel by itself.
+# Own boot and shutdown animations: see cat_s22_base.mk and bootanimation/.
 include build/make/target/product/aosp_arm.mk
 $(call inherit-product, device/cat/s22/cat_s22_base.mk)
 

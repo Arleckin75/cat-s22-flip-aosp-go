@@ -1,0 +1,13 @@
+The boot and shutdown animations (bootanimation.zip, shutdownanimation.zip,
+built from the boot/ and shutdown/ frames) are drawn for this project by
+make_bootanimation.py and are licensed under the Apache License, Version 2.0.
+
+The letters in the frames are rendered from Roboto as shipped by AOSP
+(external/roboto-fonts, /system/fonts/Roboto-Regular.ttf, width 75,
+weight 900), licensed under the Apache License, Version 2.0. Only the
+rendered shapes are in the frames; no font file is included.
+
+To regenerate (needs Pillow):
+  make_bootanimation.py <path to Roboto-Regular.ttf> <output directory>
+
+https://www.apache.org/licenses/LICENSE-2.0

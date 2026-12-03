@@ -79,6 +79,12 @@ PRODUCT_COPY_FILES += \
     system/core/healthd/images/battery_fail.png:$(TARGET_COPY_OUT_PRODUCT)/etc/res/images/cat_s22_charger/battery_fail.png \
     device/cat/s22/charger/percent_font.png:$(TARGET_COPY_OUT_PRODUCT)/etc/res/images/cat_s22_charger/percent_font.png \
     device/cat/s22/charger/NOTICE:$(TARGET_COPY_OUT_PRODUCT)/etc/res/images/cat_s22_charger/NOTICE
+# Own 480x640 boot and shutdown animations (bootanimation/make_bootanimation.py),
+# zipped at build time from the frames (Android.bp). AOSP's built-in "android"
+# logo is 512 px wide, wider than this 480 px panel.
+PRODUCT_PACKAGES += cat_s22_bootanimation cat_s22_shutdownanimation
+PRODUCT_COPY_FILES += \
+    device/cat/s22/bootanimation/NOTICE:$(TARGET_COPY_OUT_PRODUCT)/media/NOTICE.bootanimation
 # Volume curves the patched audio policy falls back to.
 PRODUCT_COPY_FILES += device/cat/s22/fake_audio_policy_volume.xml:system/etc/fake_audio_policy_volume.xml
 # Qualcomm telephony "ATEL ready" signal to qcril (own, atel_ready.cpp).
