@@ -1,5 +1,7 @@
 # AOSP 16 Go for the CAT S22 Flip
 
+**English** | [Русский](README.ru.md)
+
 A reproducible build of AOSP 16 (`android-16.0.0_r2`, `BP2A.250605.031.A3`)
 with TrebleDroid and the Android Go profile for the CAT S22 Flip. It runs on
 the phone's own stock V30 kernel and vendor partition. Only `system` is built
