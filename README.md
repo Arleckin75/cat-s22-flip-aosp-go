@@ -26,13 +26,13 @@ adb, encrypted `/data` (FBE with the AOSP software KeyMint, keys not in TrustZon
 (running, no crashes), loudspeaker, earpiece (mixer path checked by hand),
 main microphone, Bluetooth audio (A2DP),
 charging, the cover screen (clock, date, battery; lid and volume key wake it),
-the lid turning the main screen off and on, the S22's own overlays and boot
+the lid turning the main screen off and on, the keypad (speaker and
+programmable keys, key backlight), the lock screen PIN, the S22's own overlays and boot
 and shutdown animations.
 
 Not working or not tested yet: mobile network, calls and SMS (no SIM in the
 test phone; calls run without ACDB calibration), calls and messages on the
-cover screen, the lock screen PIN, camera (the app crashes), the keypad
-services (speaker and programmable keys, key backlight: installed, not tested), sensors, SELinux enforcing. The S22 has no wired headset jack. Details: [docs/S22A64.md](docs/S22A64.md).
+cover screen, camera (the app crashes), sensors, SELinux enforcing. The S22 has no wired headset jack. Details: [docs/S22A64.md](docs/S22A64.md).
 
 ## How it is built
 
