@@ -174,6 +174,18 @@ PRODUCT_COPY_FILES += \
     device/cat/s22a64/audio/audio_platform_info_intcodec.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio_platform_info_intcodec.xml \
     $(S22A64_STOCK_AUDIO)/firmware/aw881xx_acf.bin:$(TARGET_COPY_OUT_VENDOR)/firmware/aw881xx_acf.bin
 
+# S22 camera: AOSP's 32-bit HIDL camera provider (camera/manifest.xml) with
+# the stock V30 camera HAL, mm-camera stack and the S22's sensor libraries and
+# tuning (gc5035 rear, gc02m2 front). These are CAT's and Qualcomm's files,
+# copied from the builder's own V30 vendor by
+# scripts/s22a64/s22a64_install_stock_camera.sh; not in the repository.
+# Without them there is no camera (the common tree's Lineage provider is not
+# used here).
+PRODUCT_PACKAGES += \
+    android.hardware.camera.provider@2.4-service \
+    android.hardware.camera.provider@2.4-impl:32
+-include device/cat/s22a64/camera-stock/camera-stock.mk
+
 # Bluetooth
 MITHORIUM_PRODUCT_PACKAGES += \
     android.hardware.bluetooth@1.0.vendor \
@@ -229,6 +241,11 @@ ifeq ($(TARGET_KERNEL_VERSION),4.19)
 MITHORIUM_PRODUCT_PACKAGES += \
     disable_configstore
 endif
+
+# S22: disable_configstore is not installable, so its overrides do not reach
+# make; this module removes the crash-looping ConfigStore service instead
+# (Android.mk).
+PRODUCT_PACKAGES += s22a64_no_configstore
 
 # Consumer IR
 ifneq ($(TARGET_HAS_NO_CONSUMERIR),true)
@@ -723,3 +740,32 @@ PRODUCT_SYSTEM_PROPERTIES += \
     persist.cat.s22.keypad=1 \
     persist.cat.s22.keylight=1 \
     persist.cat.s22.outer=1
+
+# S22: the memory settings of the 32-bit ROM's Go profile
+# (device/cat/s22/go_profile.mk) for this 1.9 GB phone: low-RAM mode (fewer
+# cached processes, smaller caches, no picture in picture or secondary-display
+# activities), lmkd on pressure-stall information (PSI is in the 4.19
+# kernel), lighter dexopt for shared and inactive code, the Go launcher and
+# the removal of apps a flip phone does not use (CatS22RemovePackages). The
+# Java heap stays as set in aosp_cat_s22a64.mk. The Go build flags that only
+# make the image smaller (PRODUCT_MINIMIZE_JAVA_DEBUG_INFO, no debug ART) are
+# left out: they would rebuild every Java module.
+PRODUCT_VENDOR_PROPERTIES += \
+    ro.config.low_ram=true \
+    ro.lmk.use_psi=true \
+    ro.lmk.critical_upgrade=true \
+    ro.lmk.upgrade_pressure=40 \
+    ro.lmk.downgrade_pressure=60 \
+    ro.lmk.kill_heaviest_task=false
+
+PRODUCT_PRODUCT_PROPERTIES += \
+    dalvik.vm.madvise-random=true \
+    pm.dexopt.downgrade_after_inactive_days=10 \
+    pm.dexopt.shared=verify
+
+PRODUCT_PACKAGES += \
+    CatS22RemovePackages \
+    Launcher3QuickStepGo
+
+PRODUCT_COPY_FILES += \
+    device/cat/s22/cat-s22-low-ram.xml:$(TARGET_COPY_OUT_PRODUCT)/etc/permissions/cat-s22-low-ram.xml

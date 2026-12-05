@@ -13,8 +13,8 @@ product `aosp_cat_s22a64` (`device/cat/s22a64`), the way to Android 17. The
 | Part | 64-bit ROM |
 | --- | --- |
 | Android | AOSP 16 (`android-16.0.0_r2`), 64-bit (arm64 + arm), lunch `aosp_cat_s22a64-bp2a-userdebug` |
-| Kernel | our 4.19, [cat-s22-flip-kernel](https://github.com/Arleckin75/cat-s22-flip-kernel) (branch `main`; the loudspeaker needs `d15040184` or later, the tag `s22a64-kernel-2026-12-05` is older) |
-| `vendor` | built from the Mi-Thorium msm8937 trees (their Qualcomm/Xiaomi binaries), plus the AOSP software KeyMint and Gatekeeper, our own mixer paths and audio platform info (made from the BSD-licensed Mi-Thorium files), and one stock V30 file: the speaker amplifier profile `aw881xx_acf.bin` (Awinic DSP program and speaker tuning) |
+| Kernel | our 4.19, [cat-s22-flip-kernel](https://github.com/Arleckin75/cat-s22-flip-kernel) (branch `main`; the loudspeaker needs `d15040184` or later, CPU frequency scaling, GPU bus scaling and the camera flash `75c12069b` or later; the tag `s22a64-kernel-2026-12-05` is older) |
+| `vendor` | built from the Mi-Thorium msm8937 trees (their Qualcomm/Xiaomi binaries), plus the AOSP software KeyMint and Gatekeeper, our own mixer paths and audio platform info (made from the BSD-licensed Mi-Thorium files), the AOSP 32-bit HIDL camera provider, and stock V30 files: the speaker amplifier profile `aw881xx_acf.bin` (Awinic DSP program and speaker tuning) and the 32-bit camera stack (camera HAL, mm-camera, the S22 sensor libraries and tuning) |
 | Images built | `boot`, `recovery`, `super` (`system` + `vendor`) |
 | Left on the phone | bootloader, TrustZone, RPM, SBL, modem firmware, DSP, `persist` (stock V30) |
 
@@ -25,14 +25,16 @@ adb, encrypted `/data` (FBE with the AOSP software KeyMint, keys not in TrustZon
 (2.4 GHz WPA2), the radio stack and the Qualcomm telephony and IMS apps
 (running, no crashes), loudspeaker, earpiece (mixer path checked by hand),
 main microphone, Bluetooth audio (A2DP),
-charging, the cover screen (clock, date, battery; lid and volume key wake it),
+charging, both cameras (photos, flash and torch), CPU frequency scaling
+(960–1305.6 MHz) and the Android Go memory settings (low-RAM mode, lmkd on
+PSI, one 64-bit zygote), the cover screen (clock, date, battery; lid and volume key wake it),
 the lid turning the main screen off and on, the keypad (speaker and
 programmable keys, key backlight), the lock screen PIN, the S22's own overlays and boot
 and shutdown animations.
 
 Not working or not tested yet: mobile network, calls and SMS (no SIM in the
 test phone; calls run without ACDB calibration), calls and messages on the
-cover screen, camera (the app crashes), sensors, SELinux enforcing. The S22 has no wired headset jack. Details: [docs/S22A64.md](docs/S22A64.md).
+cover screen, video recording and autofocus, sensors, SELinux enforcing. The S22 has no wired headset jack. Details: [docs/S22A64.md](docs/S22A64.md).
 
 ## How it is built
 
@@ -42,8 +44,8 @@ On a Linux build host, in an AOSP 16 tree synced from `manifest/` with
 1. the kernel is built from [cat-s22-flip-kernel](https://github.com/Arleckin75/cat-s22-flip-kernel)
    (`build_cats22.sh`) and put into `device/cat/s22a64/prebuilt/`;
 2. the scripts in `scripts/s22a64/` put the Mi-Thorium and LineageOS
-   dependencies and the builder's own stock V30 speaker amplifier profile into the
-   tree (none of them is stored here; list and sources in
+   dependencies and the builder's own stock V30 speaker amplifier profile and
+   camera stack into the tree (none of them is stored here; list and sources in
    [docs/S22A64.md](docs/S22A64.md));
 3. `scripts/s22a64/build_s22a64_full.sh` builds `boot.img`, `recovery.img`
    and `super.img`.
@@ -68,6 +70,7 @@ Mi-Thorium's ulysse audio files (BSD-3-Clause, The Linux Foundation; header
 kept) by `scripts/s22a64/s22a64_gen_audio.py`. The kernel is GPL-2.0 and can be shared
 (source: [cat-s22-flip-kernel](https://github.com/Arleckin75/cat-s22-flip-kernel)).
 
-The `vendor` side needs Qualcomm/Xiaomi binaries from Mi-Thorium and the
-stock V30 speaker amplifier profile (CAT/Awinic), which are never stored here; because of
+The `vendor` side needs Qualcomm/Xiaomi binaries from Mi-Thorium, the stock
+V30 speaker amplifier profile (CAT/Awinic) and the stock V30 camera stack
+(CAT/Qualcomm), which are never stored here; because of
 them, the built `super.img` must not be shared publicly.

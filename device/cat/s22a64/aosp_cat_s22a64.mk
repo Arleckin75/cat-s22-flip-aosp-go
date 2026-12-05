@@ -11,6 +11,11 @@
 # from the kernel repo); it is never committed. The Mi-Thorium trees and
 # blobs are put into the source tree on the build host only.
 
+# One 64-bit zygote: no app in the image is 32-bit only, and a second
+# (32-bit) zygote costs about 170 MB on this 2 GB phone. Apps with only 32-bit
+# native code cannot be installed; 32-bit native services and HALs still run.
+# Read by core_64_bit.mk, so set before it.
+ZYGOTE_FORCE_64 := true
 $(call inherit-product, $(SRC_TARGET_DIR)/product/core_64_bit.mk)
 $(call inherit-product, $(SRC_TARGET_DIR)/product/full_base_telephony.mk)
 

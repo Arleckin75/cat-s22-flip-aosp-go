@@ -110,6 +110,9 @@ LIBION_HEADER_PATH_WRAPPER := vendor/cat/lineage-compat/libion_path.mk
 # (device.mk); the common framework matrix already lists it as optional.
 DEVICE_MANIFEST_FILE += device/cat/s22a64/radio/manifest.xml
 
+# The 32-bit HIDL camera provider (device.mk)
+DEVICE_MANIFEST_FILE += device/cat/s22a64/camera/manifest.xml
+
 # device/cat/s22 (the 32-bit ROM) is parsed for every product; its IMS module
 # requires 32-bit JNI libraries. The flag also hides missing PRODUCT_PACKAGES:
 # check them after each build (comm of product_packages.txt and
