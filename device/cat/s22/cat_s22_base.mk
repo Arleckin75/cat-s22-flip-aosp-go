@@ -3,9 +3,7 @@
 #
 # Product base for the CAT S22 Flip, in place of TrebleDroid's generic
 # device/phh/treble/base.mk (which serves hundreds of phones). It keeps only
-# what this phone uses. Items still taken from device/phh/treble are marked
-# "TrebleDroid:"; they are to be replaced or kept with their own license
-# headers (AOSP/LineageOS code under Apache-2.0).
+# what this phone uses; device/phh/treble itself is no longer fetched.
 
 # --- AOSP products -----------------------------------------------------------
 $(call inherit-product, $(SRC_TARGET_DIR)/product/aosp_base_telephony.mk)
@@ -89,7 +87,7 @@ PRODUCT_COPY_FILES += \
 PRODUCT_COPY_FILES += device/cat/s22/fake_audio_policy_volume.xml:system/etc/fake_audio_policy_volume.xml
 # Qualcomm telephony "ATEL ready" signal to qcril (own, atel_ready.cpp).
 PRODUCT_PACKAGES += cat_s22_atel_ready
-# TrebleDroid (QcRilAm, step D): in-call audio app and the HIDL Java
+# QcRilAm (AndyCGYan, fetched by the manifest): in-call audio app and the HIDL Java
 # interfaces it uses, declared in interfaces.xml.
 PRODUCT_PACKAGES += \
     QcRilAm \
@@ -97,7 +95,8 @@ PRODUCT_PACKAGES += \
     vendor.qti.hardware.radio.am-V1.0-java \
     vendor.qti.qcril.am-V1.0-java
 PRODUCT_COPY_FILES += device/cat/s22/cat-s22-hidl-libraries.xml:system/etc/permissions/cat-s22-hidl-libraries.xml
-# TrebleDroid (LineageOS, Apache-2.0): keep the clock app's alarms in Doze.
-PRODUCT_COPY_FILES += device/phh/treble/files/com.android.deskclock_whitelist.xml:system/etc/sysconfig/com.android.deskclock_whitelist.xml
+# LineageOS file (Apache-2.0, header kept), first taken from TrebleDroid;
+# keep the clock app's alarms in Doze.
+PRODUCT_COPY_FILES += device/cat/s22/com.android.deskclock_whitelist.xml:system/etc/sysconfig/com.android.deskclock_whitelist.xml
 # Device controls feature (AOSP file).
 PRODUCT_COPY_FILES += frameworks/native/data/etc/android.software.controls.xml:system/etc/permissions/android.software.controls.xml

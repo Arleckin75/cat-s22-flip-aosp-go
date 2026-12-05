@@ -52,8 +52,8 @@ Not done or not tested yet:
 
 | Input | Where it comes from |
 | --- | --- |
-| Android source | [manifest/cat-s22-aosp16.xml](manifest/cat-s22-aosp16.xml): AOSP plus TrebleDroid, every project pinned to an exact commit |
-| Changes to the source | [patches/](patches): 180 patches in 31 projects, applied with `git am`. 166 are TrebleDroid patches as collected in [ponces/treble_aosp](https://github.com/ponces/treble_aosp), without the 38 that only act on other phones' hardware (see [BUILDING.md](docs/BUILDING.md#trebledroid-patches-left-out)); 14 are for this phone |
+| Android source | [manifest/cat-s22-aosp16.xml](manifest/cat-s22-aosp16.xml): AOSP plus QcRilAm (in-call audio), every project pinned to an exact commit |
+| Changes to the source | [patches/](patches): 176 patches in 29 projects, applied with `git am`. 165 are TrebleDroid patches as collected in [ponces/treble_aosp](https://github.com/ponces/treble_aosp), without the 38 that only act on other phones' hardware (see [BUILDING.md](docs/BUILDING.md#trebledroid-patches-left-out)); 11 are for this phone |
 | Device configuration | [device/cat/s22](device/cat/s22): product and board makefiles (product device `s22`), system properties, init configuration, SELinux rules, resource overlays, keypad and backlight services, cover-screen service and app, Qualcomm RIL "ATEL ready" helper, own boot and shutdown animations |
 | IMS app (needed for VoLTE and Wi-Fi calling) | the stock V30 IMS app and five libraries it loads, copied unchanged from your own V30 images at build time (see [docs/HARDWARE.md](docs/HARDWARE.md#ims)) |
 | Stock V30 parts | downloaded by each builder from CAT's official update packages and extracted locally |
@@ -109,7 +109,7 @@ docs/       building, flashing, hardware notes, testing, maintenance
 ## Licenses
 
 Files written for this project (`device/`, `scripts/`, `tools/`, `docs/` and
-the 14 patches for this phone) are under the [Apache License 2.0](LICENSE).
+the 11 patches for this phone) are under the [Apache License 2.0](LICENSE).
 
 Third-party parts:
 
@@ -117,21 +117,19 @@ Third-party parts:
 | --- | --- | --- |
 | AOSP | Apache-2.0 and others, per project | |
 | TrebleDroid patches (via ponces/treble_aosp) | Apache-2.0 | |
-| TrebleDroid `device_phh_treble` | **no license file**; many of its files carry Apache-2.0 headers (AOSP or LineageOS code) | fetched, not copied here; what is still used is listed [below](#still-used-from-trebledroid). Being replaced with files of this project |
-| TrebleDroid `vendor_hardware_overlay`, `treble_app`, `vendor_interfaces` | **no license file** | still in the manifest, but nothing from them is installed any more |
-| `QcRilAm` (in-call audio) | no license file; its sources carry Apache-2.0 headers | fetched, not copied here |
+| `QcRilAm` (in-call audio, by Andy Yan after phh) | **no license file**; only its two Kotlin source files carry an Apache-2.0 header, the other 18 files (build files, manifest, HAL interface descriptions) carry none | fetched, not copied here, but built into the system image |
 | Stock V30 IMS app and libraries | CAT / Qualcomm (the two `qti-telephony` library declarations carry a CodeAurora BSD notice) | taken from each builder's own V30 images, never stored here; a small framework patch (this project's code) provides the one CAT framework class the app calls |
 | Stock V30 kernel and vendor | CAT / Qualcomm; the kernel is GPL-2.0, but CAT did not publish its source | never stored in this repository; `config/stock-v30-kernel.config` is the configuration of that kernel |
 
 Because of the parts marked in bold and the stock V30 files, built images
 should not be shared publicly. Removing these dependencies is work in progress.
 
-### Still used from TrebleDroid
+### Replaced TrebleDroid parts
 
-From `device_phh_treble` the build still takes only the DeskClock
-power-whitelist file (`files/com.android.deskclock_whitelist.xml`, LineageOS,
-Apache-2.0 header). Its SELinux rules were replaced by this project's policy in
-`device/cat/s22/sepolicy`.
+No TrebleDroid project is fetched any more; only TrebleDroid patches (Apache-2.0)
+remain. The DeskClock power-whitelist file (LineageOS, Apache-2.0 header) is
+kept in `device/cat/s22`, and the SELinux rules were replaced by this
+project's policy in `device/cat/s22/sepolicy`.
 
 Offline charging uses the AOSP charger and battery images, this project's
 init/animation configuration, and Roboto percentage glyphs reused from the

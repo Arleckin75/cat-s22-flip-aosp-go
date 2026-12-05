@@ -1,5 +1,3 @@
-device/phh/treble 3
-vendor/hardware_overlay 1
 bionic 2
 bootable/recovery 1
 build/make 3

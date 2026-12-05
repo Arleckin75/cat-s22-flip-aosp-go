@@ -39,6 +39,12 @@ To move to newer AOSP or TrebleDroid revisions, follow these steps:
   vendor/hardware_overlay, QcRilAm, VNDK v28/v29 prebuilts) and the project
   removals from [ponces/treble_aosp](https://github.com/ponces/treble_aosp)
   `android-16.0` (Apache-2.0) at `a908967f`.
+- 2026-12-03: device/phh/treble, vendor/interfaces, treble_app and
+  vendor/hardware_overlay were removed from the manifest (no license file,
+  nothing of them installed any more), with this project's four patches to
+  them. The DeskClock power-whitelist file moved to `device/cat/s22`; AOSP
+  WebView stays the default through this project's framework overlay. The
+  current set is 176 patches in 29 projects, 11 of them this project's.
 - Patches: ponces/treble_aosp `patches/trebledroid` at the same commit
   (203 patches; only the Launcher3 one needed a manual merge; they include the old-kernel
   support this 4.9 phone needs), plus nine CAT S22 patches: Soong memory

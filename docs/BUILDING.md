@@ -17,8 +17,6 @@ These were checked on the reference build host:
   Pillow is only needed to regenerate the boot animations
   (`device/cat/s22/bootanimation/make_bootanimation.py`) or for the optional
   `scripts/make-bootanimation.py`.
-- Android SDK at `$ANDROID_HOME` with `platforms;android-33` and
-  `build-tools;33.0.2`. treble_app's Gradle build needs them.
 
 ## Settings
 
@@ -30,7 +28,6 @@ it before running a script:
 | `CAT_S22_SOURCE` | `~/aosp16` | Android tree |
 | `CAT_S22_STOCK` | `~/cat-s22-stock` | OTA downloads and rebuilt V30 images |
 | `CAT_S22_OUT` | `$CAT_S22_SOURCE/out/cat-s22-package` | flashable output |
-| `ANDROID_HOME` | `~/android-sdk` | SDK for treble_app |
 | `CAT_S22_JOBS` | `nproc` | build parallelism |
 | `CAT_S22_SYNC_JOBS` | `4` | `repo sync` parallelism |
 | `CAT_S22_ADB_KEY` | unset | **private debugging only**: an adb public key to trust without a prompt |
@@ -56,7 +53,7 @@ it before running a script:
    `device/cat/s22/ims/`. It also generates the VINTF matrices and the IMS
    privileged-permission allowlist from your V30 images. Nothing is downloaded
    from third-party repositories.
-5. **build**: builds treble_app (Gradle), then `m systemimage` for
+5. **build**: `m systemimage` for
    `aosp_cat_s22-bp2a-userdebug`, plus the host tools that `package` and
    `vintf` use (`lpmake`, `lpdump`, `lpunpack`, `simg2img`, `checkvintf`).
 6. **package**: copies `boot.img` and `vendor.img` from your V30 unchanged,
@@ -86,7 +83,7 @@ or `/bt_firmware`.
 
 `tools/verify_patches.sh <tree>` replays every series in a temporary worktree
 and compares the resulting git tree hash with a reference tree. The current
-set reproduces the reference tree exactly for all 31 projects.
+set reproduces the reference tree exactly for all 29 projects.
 
 ## TrebleDroid patches left out
 

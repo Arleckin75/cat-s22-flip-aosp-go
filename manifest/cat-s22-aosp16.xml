@@ -6,10 +6,6 @@
   <default remote="aosp" revision="refs/tags/android-16.0.0_r2" sync-j="4"/>
   
   <project name="AndyCGYan/android_packages_apps_QcRilAm" path="packages/apps/QcRilAm" remote="github" revision="dc599b67cc1e7e9a62ca15eef605e3b2546d0d42" upstream="master" dest-branch="master" groups="local::treble"/>
-  <project name="TrebleDroid/device_phh_treble" path="device/phh/treble" remote="github" revision="ad694645eb591f00b3acced10b546397812435ec" upstream="android-16.0" dest-branch="android-16.0" groups="local::treble"/>
-  <project name="TrebleDroid/treble_app" path="treble_app" remote="github" revision="96acf04e74d42a08cc841688686ad3c5d8bd5790" upstream="master" dest-branch="master" groups="local::treble"/>
-  <project name="TrebleDroid/vendor_hardware_overlay" path="vendor/hardware_overlay" remote="github" revision="bb0bbb9e1314e5312f718ca1d3ea320137d14370" upstream="pie" dest-branch="pie" groups="local::treble"/>
-  <project name="TrebleDroid/vendor_interfaces" path="vendor/interfaces" remote="github" revision="a2271d260e226e8de5cb1e8c15a229dc90c007dd" upstream="android-16.0" dest-branch="android-16.0" groups="local::treble"/>
   <project name="device/common" revision="ae6921651e468bad7be7b1c8ad7bfd3a9caceb30" upstream="refs/tags/android-16.0.0_r2" dest-branch="refs/tags/android-16.0.0_r2" groups="pdk,pdk-cw-fs"/>
   <project name="device/generic/arm64" revision="71380158d818de918338e34a9cb72316fe3cfa4e" upstream="refs/tags/android-16.0.0_r2" dest-branch="refs/tags/android-16.0.0_r2" groups="pdk"/>
   <project name="device/generic/armv7-a-neon" revision="5be6c1b1d84a1f046329176d5da3368cb6547703" upstream="refs/tags/android-16.0.0_r2" dest-branch="refs/tags/android-16.0.0_r2" groups="pdk"/>

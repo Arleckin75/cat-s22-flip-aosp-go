@@ -1,13 +1,9 @@
 #!/usr/bin/env bash
-# Build TrebleApp and the system image. Run after sync, apply-patches and
-# install-device (or use scripts/run.sh).
+# Build the system image. Run after sync, apply-patches and install-device
+# (or use scripts/run.sh).
 set -eo pipefail
 source "$(dirname "$0")/env.sh"
 export USE_CCACHE="${USE_CCACHE:-1}" CCACHE_COMPRESS=1
-
-cd "$CAT_S22_SOURCE/treble_app"
-./build.sh release
-test -s TrebleApp.apk
 
 cd "$CAT_S22_SOURCE"
 source build/envsetup.sh

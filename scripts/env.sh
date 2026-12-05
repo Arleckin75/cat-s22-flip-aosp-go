@@ -10,8 +10,6 @@ export CAT_S22_SOURCE="${CAT_S22_SOURCE:-$HOME/aosp16}"
 export CAT_S22_STOCK="${CAT_S22_STOCK:-$HOME/cat-s22-stock}"
 # Where the flashable set is written.
 export CAT_S22_OUT="${CAT_S22_OUT:-$CAT_S22_SOURCE/out/cat-s22-package}"
-# Android SDK used by treble_app's Gradle build (platform 33, build-tools 33).
-export ANDROID_HOME="${ANDROID_HOME:-$HOME/android-sdk}"
 # Parallel jobs for the Android build.
 export CAT_S22_JOBS="${CAT_S22_JOBS:-$(nproc)}"
 
