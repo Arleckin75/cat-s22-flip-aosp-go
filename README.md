@@ -1,29 +1,28 @@
-# AOSP 16 Go for the CAT S22 Flip
+# AOSP 16 for the CAT S22 Flip
 
 **English** | [Русский](README.ru.md)
 
-Android 16 (AOSP `android-16.0.0_r2`, `BP2A.250605.031.A3`) with TrebleDroid
-and the Android Go profile, built for the CAT S22 Flip.
+Android 16 (AOSP `android-16.0.0_r2`, `BP2A.250605.031.A3`) for the CAT S22
+Flip. This repository holds two ROMs:
 
-- **What is built here:** the `system` partition (Android itself, the device
-  configuration and the cover-screen software).
-- **What comes from the phone's stock firmware V30:** the kernel, the
-  `vendor` partition (Qualcomm drivers and services) and the modem firmware. This repository contains none of them: each build extracts
-  them from CAT's official V30 update package.
+| | 32-bit Go ROM (`device/cat/s22`) | 64-bit ROM (`device/cat/s22a64`) |
+| --- | --- | --- |
+| State | in use; what the rest of this README describes | in progress, not for users yet ([docs/S22A64.md](docs/S22A64.md)) |
+| Android | AOSP 16 with TrebleDroid patches and the Android Go profile, 32-bit | AOSP 16, 64-bit (arm64 + arm), no Go profile |
+| Built here | the `system` partition (Android, device configuration, cover-screen software) | `boot`, `recovery` and `super` (`system` + `vendor`) |
+| Kernel | stock V30 4.9, from CAT's V30 update package | our 4.19, [cat-s22-flip-kernel](https://github.com/Arleckin75/cat-s22-flip-kernel) |
+| `vendor` | stock V30, from CAT's V30 update package | built here from the Mi-Thorium msm8937 trees: their Qualcomm/Xiaomi binaries, plus the stock V30 keymaster and gatekeeper (taken from the builder's own V30 images) |
+| Modem, bootloader, TrustZone | stock V30, left on the phone | stock V30, left on the phone |
+
+Neither ROM's repository contents include stock or Qualcomm/Xiaomi files:
+each build takes them from the builder's own V30 package or the Mi-Thorium
+sources. The 64-bit ROM is the way to Android 17. Branches:
+`cat-s22-flip-aosp-go-32` (default) is the 32-bit Go ROM line (it was `main`
+until 2026-12-05); `develop` is the work branch, with both.
 
 > **Experimental.** A userdebug development build for people who can recover a
 > phone over fastboot. Installing it needs an unlocked bootloader and erases
 > all data. Read [docs/FLASHING.md](docs/FLASHING.md) first.
-
-**64-bit ROM in progress (`device/cat/s22a64`).** The goal is a 64-bit ROM:
-arm64 AOSP 16 on our own kernel 4.19 ([cat-s22-flip-kernel](https://github.com/Arleckin75/cat-s22-flip-kernel)) with its
-own `vendor` built from the Mi-Thorium msm8937 trees, the way to Android 17.
-It boots to the lock screen; Wi-Fi works, the telephony stack runs; audio,
-camera, Bluetooth and SELinux enforcing are not done. Not for users yet; see
-[docs/S22A64.md](docs/S22A64.md).
-
-Branches: `cat-s22-flip-aosp-go-32` (default) is the 32-bit Go ROM line (it was
-`main` until 2026-12-05); `develop` is the work branch, with s22a64.
 
 ## What works
 
