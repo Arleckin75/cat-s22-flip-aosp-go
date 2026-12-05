@@ -22,6 +22,9 @@ It boots to the lock screen; Wi-Fi works, the telephony stack runs; audio,
 camera, Bluetooth and SELinux enforcing are not done. Not for users yet; see
 [docs/S22A64.md](docs/S22A64.md).
 
+Branches: `cat-s22-flip-aosp-go-32` (default) is the 32-bit Go ROM line (it was
+`main` until 2026-12-05); `develop` is the work branch, with s22a64.
+
 ## What works
 
 Checked on a real phone (Android 16, SELinux enforcing). Calls and mobile
