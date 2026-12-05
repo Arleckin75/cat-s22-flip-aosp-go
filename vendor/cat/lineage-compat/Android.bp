@@ -1,0 +1,56 @@
+//
+// Copyright (C) 2026 The CAT S22 Flip AOSP Go project
+//
+// SPDX-License-Identifier: Apache-2.0
+//
+// What the LineageOS-based Qualcomm repositories used by the arm64 vendor
+// (aosp_cat_s22a64, Mi-Thorium base) expect from vendor/lineage, for plain
+// AOSP 16: the "mkdir" module type (mkdir/, mkdir.mk: from LineageOS
+// vendor/lineage lineage-23.0, Apache-2.0) and the kernel header modules.
+//
+
+bootstrap_go_package {
+    name: "soong-cat-lineage-compat-mkdir",
+    pkgPath: "cat/soong/mkdir",
+    deps: [
+        "blueprint",
+        "blueprint-pathtools",
+        "soong",
+        "soong-android",
+    ],
+    srcs: [
+        "mkdir/init.go",
+        "mkdir/mkdir.go",
+    ],
+    pluginFor: ["soong_build"],
+}
+
+// UAPI headers of the S22 kernel 4.19 (Arleckin75/cat-s22-flip-kernel,
+// branch develop: headers_install, then bionic's clean_header.py -u on
+// asm/signal.h and asm-generic/signal.h as LineageOS clean_headers.sh does,
+// and the legacy ion_user_handle_t typedef in linux/ion.h that libion still
+// uses; ~/scripts/s22a64_kernel_headers.sh), put in kernel-headers/ on the build
+// host. LineageOS generates them from the kernel source at build time; this
+// tree uses a prebuilt kernel.
+cc_library_headers {
+    name: "cat_s22_kernel_uapi_headers",
+    export_include_dirs: [
+        "kernel-headers/usr/include",
+        "kernel-headers/usr/techpack/audio/include",
+    ],
+    vendor_available: true,
+    recovery_available: true,
+}
+
+cc_defaults {
+    name: "generated_kernel_header_defaults",
+    header_libs: ["cat_s22_kernel_uapi_headers"],
+    export_header_lib_headers: ["cat_s22_kernel_uapi_headers"],
+    vendor_available: true,
+    recovery_available: true,
+}
+
+cc_library_headers {
+    name: "generated_kernel_headers",
+    defaults: ["generated_kernel_header_defaults"],
+}

@@ -1,0 +1,18 @@
+<!--
+    Copyright (C) 2026 The CAT S22 Flip AOSP Go project
+    SPDX-License-Identifier: Apache-2.0
+
+    The stock V30 keymaster 4.0 and gatekeeper HALs (see Android.bp).
+-->
+<manifest version="2.0" type="device">
+    <hal format="hidl">
+        <name>android.hardware.gatekeeper</name>
+        <transport>hwbinder</transport>
+        <fqname>@1.0::IGatekeeper/default</fqname>
+    </hal>
+    <hal format="hidl">
+        <name>android.hardware.keymaster</name>
+        <transport>hwbinder</transport>
+        <fqname>@4.0::IKeymasterDevice/default</fqname>
+    </hal>
+</manifest>

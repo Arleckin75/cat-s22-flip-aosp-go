@@ -16,6 +16,13 @@ Android 16 (AOSP `android-16.0.0_r2`, `BP2A.250605.031.A3`) с TrebleDroid
 > разблокированный загрузчик, все данные стираются. Сначала прочитайте
 > [docs/FLASHING.md](docs/FLASHING.md) (на английском).
 
+**64-битная прошивка в работе (`device/cat/s22a64`).** Цель — 64-битная
+прошивка: arm64 AOSP 16 на нашем ядре 4.19 ([cat-s22-flip-kernel](https://github.com/Arleckin75/cat-s22-flip-kernel)) со
+своим `vendor`, собранным из деревьев Mi-Thorium для msm8937, — путь к
+Android 17. Загружается до экрана блокировки; Wi-Fi работает, стек телефонии
+запускается; звук, камера, Bluetooth и SELinux enforcing ещё не готовы. Для
+пользователей пока не предназначена; см. [docs/S22A64.ru.md](docs/S22A64.ru.md).
+
 Подробная документация в `docs/` — на английском; этот файл — перевод
 [README.md](README.md). Если они расходятся, верен английский.
 
@@ -105,18 +112,28 @@ scripts/run.sh
 ```
 manifest/   закреплённый манифест repo
 patches/    наборы патчей по проектам (в SERIES — проекты и количество)
-device/     device/cat/s22, копируется в дерево скриптом install-device.py
+device/     device/cat/s22, копируется в дерево скриптом install-device.py;
+            device/cat/s22a64 — 64-битная прошивка в работе
+vendor/     vendor/cat/lineage-compat (только для s22a64)
 config/     конфигурация стокового ядра V30 для офлайн-проверки совместимости
-scripts/    шаги сборки (точка входа — run.sh)
+scripts/    шаги сборки (точка входа — run.sh); scripts/s22a64 — скрипты сервера сборки s22a64
 tools/      инструменты сопровождения (export_patches.py, verify_patches.sh)
 docs/       сборка, прошивка, заметки о железе, тестирование, сопровождение
 ```
 
 ## Лицензии
 
-Файлы, написанные для этого проекта (`device/`, `scripts/`, `tools/`,
-`docs/` и 11 патчей для этого телефона), распространяются по
-[Apache License 2.0](LICENSE).
+Файлы, написанные для этого проекта (`device/`, `vendor/cat/`, `scripts/`,
+`tools/`, `docs/` и 11 патчей для этого телефона), распространяются по
+[Apache License 2.0](LICENSE). `device/cat/s22a64/device.mk` и
+`vendor/cat/lineage-compat/mkdir*` адаптированы из LineageOS / Mi-Thorium
+(Apache-2.0, их заголовки сохранены).
+
+Для s22a64 нужны и другие части, которые здесь никогда не хранятся (блобы
+`vendor` Qualcomm/Xiaomi из Mi-Thorium, библиотеки LineageOS, стоковый
+keymaster V30; перечислены в [docs/S22A64.ru.md](docs/S22A64.ru.md)), поэтому
+её образы тоже нельзя распространять публично. Её ядро под GPL-2.0, его
+распространять можно: [cat-s22-flip-kernel](https://github.com/Arleckin75/cat-s22-flip-kernel).
 
 Сторонние части:
 

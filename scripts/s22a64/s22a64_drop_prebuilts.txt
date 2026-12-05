@@ -1,0 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# Prebuilt modules removed from vendor/xiaomi/mithorium-common-4.19/Android.bp
+# by s22a64_deps_fixups.sh: the same module is built from source in this tree
+# (packages/apps/QcRilAm, TrebleDroid), and the prefer:true prebuilt clashes.
+vendor.qti.hardware.radio.am@1.0
+# libimscamera_jni / libimsmedia_jni: renamed, not dropped (s22a64_ims_jni.py)

@@ -1,0 +1,6 @@
+# What device/lineage/sepolicy (used by the arm64 vendor of aosp_cat_s22a64)
+# expects from LineageOS system/sepolicy, which this AOSP tree does not
+# carry. From LineageOS system/sepolicy efd060f4f7 (Apache-2.0).
+
+# All types used for sdcard_posix context= mounts.
+attribute sdcard_posix_contextmount_type;

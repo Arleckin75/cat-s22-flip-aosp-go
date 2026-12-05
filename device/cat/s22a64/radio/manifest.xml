@@ -1,0 +1,15 @@
+<!--
+    Copyright (C) 2026 The CAT S22 Flip AOSP Go project
+    SPDX-License-Identifier: Apache-2.0
+
+    qcrild (with the c_shim libraries) registers the backend radio config
+    service; the radio config wrapper looks it up, which needs it declared.
+    The same entry as in the Mi8937 device manifest.
+-->
+<manifest version="2.0" type="device">
+    <hal format="hidl">
+        <name>lineage.hardware.radio.config</name>
+        <transport>hwbinder</transport>
+        <fqname>@1.0::IRadioConfig/default</fqname>
+    </hal>
+</manifest>

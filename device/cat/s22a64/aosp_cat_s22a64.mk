@@ -1,0 +1,60 @@
+#
+# Copyright (C) 2026 The CAT S22 Flip AOSP Go project
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+# Experimental 64-bit target for the CAT S22 Flip on kernel 4.19, with an own
+# arm64 vendor from the Mi-Thorium msm8937 common tree (stage 2: full Android
+# boot). Stage 1 used this product for recovery.img only.
+#
+# device/cat/s22a64/prebuilt/ is filled on the build host (kernel, DTB, dtbo
+# from the kernel repo); it is never committed. The Mi-Thorium trees and
+# blobs are put into the source tree on the build host only.
+
+$(call inherit-product, $(SRC_TARGET_DIR)/product/core_64_bit.mk)
+$(call inherit-product, $(SRC_TARGET_DIR)/product/full_base_telephony.mk)
+
+# Java heap for a 2 GB phone, as the Mi8937 device tree. Without dalvik.vm.heap*
+# ART caps every app at 16 MB and system_server dies of OutOfMemoryError
+# after boot (black screen).
+$(call inherit-product, frameworks/native/build/phone-xhdpi-2048-dalvik-heap.mk)
+
+# Common tree settings read by device.mk
+TARGET_KERNEL_VERSION := 4.19
+TARGET_BOARD_PLATFORM := msm8937
+TARGET_HAS_NO_CONSUMERIR := true
+# Stock V30 keymaster 4.0 and gatekeeper instead of the AOSP ones (device.mk)
+TARGET_USES_DEVICE_SPECIFIC_KEYMASTER := true
+TARGET_USES_DEVICE_SPECIFIC_GATEKEEPER := true
+# Mi-Thorium's mithorium.mk adapted to AOSP 16 (see the file)
+$(call inherit-product, device/cat/s22a64/device.mk)
+
+# Dynamic partitions (super: system, vendor)
+PRODUCT_USE_DYNAMIC_PARTITIONS := true
+PRODUCT_BUILD_SUPER_PARTITION := true
+
+# Screen
+TARGET_SCREEN_HEIGHT := 640
+TARGET_SCREEN_WIDTH := 480
+
+PRODUCT_SOONG_NAMESPACES += device/cat/s22a64
+
+# AOSP's libwifi_hal asks for libwifi-hal-qcom (BOARD_WLAN_DEVICE qcwcn),
+# which hardware/qcom-caf/wlan keeps in its namespace
+PRODUCT_SOONG_NAMESPACES += hardware/qcom-caf/wlan
+
+# Kernel, first-stage fstab
+PRODUCT_COPY_FILES += \
+    device/cat/s22a64/prebuilt/Image.gz-dtb:kernel \
+    device/cat/s22a64/fstab.qcom:$(TARGET_COPY_OUT_RAMDISK)/fstab.qcom
+
+PRODUCT_NAME := aosp_cat_s22a64
+PRODUCT_DEVICE := s22a64
+PRODUCT_BRAND := Cat
+PRODUCT_MANUFACTURER := Cat
+PRODUCT_MODEL := S22 FLIP
+
+# As the Mi-Thorium products (product_launched_with_n_mr1): the vendor blobs
+# and their property names predate the API 30 rules (e.g. the vendor
+# property prefix check); the stock S22 launched with 30.
+PRODUCT_SHIPPING_API_LEVEL := 25

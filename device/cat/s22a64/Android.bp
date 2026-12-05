@@ -1,0 +1,17 @@
+//
+// Copyright (C) 2026 The CAT S22 Flip AOSP Go project
+//
+// SPDX-License-Identifier: Apache-2.0
+//
+
+soong_namespace {
+}
+
+// The vendor fstab; the common tree (mithorium.mk) asks for this module name.
+// The same file goes into the boot ramdisk for first-stage mount
+// (PRODUCT_COPY_FILES in aosp_cat_s22a64.mk).
+prebuilt_etc {
+    name: "fstab.qcom",
+    src: "fstab.qcom",
+    vendor: true,
+}

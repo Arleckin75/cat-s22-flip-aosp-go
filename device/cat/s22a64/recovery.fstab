@@ -1,0 +1,5 @@
+# Recovery for the 4.19 bring-up: only what recovery itself uses. userdata is
+# left out on purpose, so this recovery can neither mount nor wipe it.
+# <src>                              <mnt_point>  <type>  <mnt_flags>                  <fs_mgr_flags>
+/dev/block/bootdevice/by-name/misc   /misc        emmc    defaults                     defaults
+/dev/block/bootdevice/by-name/cache  /cache       ext4    noatime,nosuid,nodev,ro      wait

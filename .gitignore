@@ -9,3 +9,8 @@ __pycache__/
 # Stock V30 IMS files copied by scripts/install-device.py (CAT/Qualcomm).
 device/cat/s22/ims/*
 !device/cat/s22/ims/Android.bp
+device/cat/s22a64/keymaster/*
+!device/cat/s22a64/keymaster/Android.bp
+!device/cat/s22a64/keymaster/manifest.xml
+# Kernel images of s22a64 are built from Arleckin75/cat-s22-flip-kernel, not stored.
+device/cat/s22a64/prebuilt/

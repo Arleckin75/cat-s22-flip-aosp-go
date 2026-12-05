@@ -1,0 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# Directories of the Mi-Thorium / LineageOS dependencies hidden from Soong
+# (.find-ignore) by s22a64_deps_fixups.sh: not built for the S22 and they
+# need LineageOS-only modules.
+device/xiaomi/mithorium-common/parts
+device/xiaomi/mithorium-common/libshim

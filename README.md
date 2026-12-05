@@ -15,6 +15,13 @@ and the Android Go profile, built for the CAT S22 Flip.
 > phone over fastboot. Installing it needs an unlocked bootloader and erases
 > all data. Read [docs/FLASHING.md](docs/FLASHING.md) first.
 
+**64-bit ROM in progress (`device/cat/s22a64`).** The goal is a 64-bit ROM:
+arm64 AOSP 16 on our own kernel 4.19 ([cat-s22-flip-kernel](https://github.com/Arleckin75/cat-s22-flip-kernel)) with its
+own `vendor` built from the Mi-Thorium msm8937 trees, the way to Android 17.
+It boots to the lock screen; Wi-Fi works, the telephony stack runs; audio,
+camera, Bluetooth and SELinux enforcing are not done. Not for users yet; see
+[docs/S22A64.md](docs/S22A64.md).
+
 ## What works
 
 Checked on a real phone (Android 16, SELinux enforcing). Calls and mobile
@@ -99,17 +106,27 @@ on 10 cores.
 ```
 manifest/   pinned repo manifest
 patches/    per-project patch series (SERIES lists projects and counts)
-device/     device/cat/s22, copied into the tree by install-device.py
+device/     device/cat/s22, copied into the tree by install-device.py;
+            device/cat/s22a64, the 64-bit ROM in progress
+vendor/     vendor/cat/lineage-compat (s22a64 only)
 config/     stock V30 kernel config, used for the offline compatibility check
-scripts/    build steps (run.sh is the entry point)
+scripts/    build steps (run.sh is the entry point); scripts/s22a64: s22a64 build host scripts
 tools/      maintainer tools (export_patches.py, verify_patches.sh)
 docs/       building, flashing, hardware notes, testing, maintenance
 ```
 
 ## Licenses
 
-Files written for this project (`device/`, `scripts/`, `tools/`, `docs/` and
-the 11 patches for this phone) are under the [Apache License 2.0](LICENSE).
+Files written for this project (`device/`, `vendor/cat/`, `scripts/`,
+`tools/`, `docs/` and the 11 patches for this phone) are under the
+[Apache License 2.0](LICENSE). `device/cat/s22a64/device.mk` and
+`vendor/cat/lineage-compat/mkdir*` are adapted from LineageOS / Mi-Thorium
+(Apache-2.0, their headers kept).
+
+s22a64 needs further parts that are never stored here (Mi-Thorium
+Qualcomm/Xiaomi `vendor` blobs, LineageOS libraries, the stock V30 keymaster;
+listed in [docs/S22A64.md](docs/S22A64.md)), so its images must not be shared
+publicly either. Its kernel is GPL-2.0 and can be shared: [cat-s22-flip-kernel](https://github.com/Arleckin75/cat-s22-flip-kernel).
 
 Third-party parts:
 
