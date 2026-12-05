@@ -1,5 +1,9 @@
 # Copyright (C) 2026 The CAT S22 Flip AOSP Go project
 # SPDX-License-Identifier: Apache-2.0
+# Keypad and keypad light services (device/cat/s22/keypad.c, keylight.c).
+/system/bin/cat_s22_keypad u:object_r:cat_s22_keypad_exec:s0
+/system/bin/cat_s22_keylight u:object_r:cat_s22_keylight_exec:s0
+/sys/devices/platform/soc/soc:keyboard_light/leds/keyboard_light/brightness u:object_r:sysfs_cat_kb_light:s0
 # Cover display service (device/cat/s22/cover) and its socket and backlight.
 /system/bin/cat_s22_cover u:object_r:cat_s22_cover_exec:s0
 /dev/socket/cat_s22_cover u:object_r:cat_s22_cover_socket:s0

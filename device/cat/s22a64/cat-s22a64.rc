@@ -3,6 +3,24 @@
 #
 # S22 services of s22a64 (sepolicy/).
 
+# Keypad (device/cat/s22/keypad.c): the kernel debounces the matrix keypad;
+# the service grabs it and re-sends it through /dev/uinput as
+# Cat_Keypad_Clean, with the speaker key as Tab/Menu and the programmable
+# key as MACRO1/MACRO2 (short/long press) for the cover app.
+service cat_s22_keypad /system/bin/cat_s22_keypad
+    class late_start
+    user input
+    group input uhid
+    disabled
+
+# Keypad light (device/cat/s22/keylight.c): on only while the lid is open and
+# the main panel is on.
+service cat_s22_keylight /system/bin/cat_s22_keylight
+    class late_start
+    user system
+    group system
+    disabled
+
 # Cover display: lid, calls, missed calls and SMS (device/cat/s22/cover).
 # Settings come from the CatS22Cover app over the socket (any uid may open
 # it; SELinux lets only platform apps connect); persist.cat.s22.outer=0
@@ -20,6 +38,21 @@ service cat_s22_outer /system/bin/cat_s22_cover
 on boot
     chown system system /sys/devices/platform/soc/1a00000.qcom,mdss_mdp/1a00000.qcom,mdss_mdp:qcom,mdss_fb_secondary/leds/lcd-backlight2/brightness
     restorecon /sys/devices/platform/soc/1a00000.qcom,mdss_mdp/1a00000.qcom,mdss_mdp:qcom,mdss_fb_secondary/leds/lcd-backlight2/brightness
+    # The keypad LED, likewise root-owned and unlabelled.
+    chown system system /sys/devices/platform/soc/soc:keyboard_light/leds/keyboard_light/brightness
+    restorecon /sys/devices/platform/soc/soc:keyboard_light/leds/keyboard_light/brightness
+
+on property:sys.boot_completed=1 && property:persist.cat.s22.keypad=1
+    start cat_s22_keypad
+
+on property:persist.cat.s22.keypad=0
+    stop cat_s22_keypad
+
+on property:sys.boot_completed=1 && property:persist.cat.s22.keylight=1
+    start cat_s22_keylight
+
+on property:persist.cat.s22.keylight=0
+    stop cat_s22_keylight
 
 on property:sys.boot_completed=1 && property:persist.cat.s22.outer=1
     start cat_s22_outer

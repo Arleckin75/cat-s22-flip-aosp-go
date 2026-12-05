@@ -21,8 +21,8 @@ BOARD_SYSTEMIMAGE_FILE_SYSTEM_TYPE := erofs
 BOARD_VENDORIMAGE_FILE_SYSTEM_TYPE := erofs
 TARGET_COPY_OUT_VENDOR := vendor
 
-# Stock V30 keymaster 4.0 and gatekeeper (device/cat/s22a64/keymaster): the
-# common tree leaves out its own manifest entries for them. Set before the
+# AOSP software KeyMint and Gatekeeper (device.mk): the common tree leaves
+# out its own keymaster 3.0 and gatekeeper manifest entries. Set before the
 # include, which reads them.
 TARGET_USES_DEVICE_SPECIFIC_KEYMASTER := true
 TARGET_USES_DEVICE_SPECIFIC_GATEKEEPER := true
@@ -106,11 +106,6 @@ TARGET_EXCLUDES_MULTI_DISPLAY := true
 # Legacy ION headers for the display and media HALs (see the file)
 LIBION_HEADER_PATH_WRAPPER := vendor/cat/lineage-compat/libion_path.mk
 
-# Vendor manifest: the stock V30 keymaster 4.0 and gatekeeper
-# (device/cat/s22a64/keymaster) replace the common tree's keymaster 3.0 and
-# gatekeeper entries (TARGET_USES_DEVICE_SPECIFIC_* above the include); the
-# other common manifests are used as they are.
-DEVICE_MANIFEST_FILE += device/cat/s22a64/keymaster/manifest.xml
 # The backend radio config service of qcrild, for the radio config wrapper
 # (device.mk); the common framework matrix already lists it as optional.
 DEVICE_MANIFEST_FILE += device/cat/s22a64/radio/manifest.xml

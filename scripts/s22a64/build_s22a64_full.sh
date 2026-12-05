@@ -17,9 +17,11 @@ cd "$HOME/aosp16"
 for f in Image.gz-dtb dtb/qm215-cats22-base.dtb dtbo.img; do
 	test -s "device/cat/s22a64/prebuilt/$f"
 done
-# stock V30 audio files (s22a64_install_stock_audio.sh); without them no sound
-for f in etc/mixer_paths.xml etc/audio_platform_info_intcodec.xml firmware/aw881xx_acf.bin; do
-	test -s "device/cat/s22a64/audio-stock/$f"
+# stock V30 amplifier profile (s22a64_install_stock_audio.sh); without it the
+# speaker stays silent. Mixer paths and platform info are our own (audio/).
+test -s device/cat/s22a64/audio-stock/firmware/aw881xx_acf.bin
+for f in mixer_paths.xml audio_platform_info_intcodec.xml; do
+	test -s "device/cat/s22a64/audio/$f"
 done
 bash "$HOME/scripts/s22a64_deps_fixups.sh"
 source build/envsetup.sh

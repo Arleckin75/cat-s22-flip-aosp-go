@@ -161,12 +161,17 @@ PRODUCT_COPY_FILES += \
     frameworks/av/services/audiopolicy/config/r_submix_audio_policy_configuration.xml:$(TARGET_COPY_OUT_VENDOR)/etc/r_submix_audio_policy_configuration.xml \
     frameworks/av/services/audiopolicy/config/usb_audio_policy_configuration.xml:$(TARGET_COPY_OUT_VENDOR)/etc/usb_audio_policy_configuration.xml
 
-# S22: mixer paths, platform info and ACDB calibration of the S22 codec and
-# the aw881xx speaker amplifier profiles, from the builder's own stock V30
-# vendor (scripts/s22a64/s22a64_install_stock_audio.sh; not in the repository).
+# S22: mixer_paths.xml and audio_platform_info_intcodec.xml are our own, in
+# device/cat/s22a64/audio (made from the BSD-licensed Mi-Thorium ulysse files by
+# scripts/s22a64/s22a64_gen_audio.py). No ACDB calibration: the HAL plays
+# without it. Only the aw881xx speaker amplifier profile is still CAT's, from
+# the builder's own stock V30 vendor (scripts/s22a64/s22a64_install_stock_audio.sh;
+# not in the repository): the kernel driver does not start the amplifier
+# without it.
 S22A64_STOCK_AUDIO := device/cat/s22a64/audio-stock
 PRODUCT_COPY_FILES += \
-    $(call find-copy-subdir-files,*,$(S22A64_STOCK_AUDIO)/etc,$(TARGET_COPY_OUT_VENDOR)/etc) \
+    device/cat/s22a64/audio/mixer_paths.xml:$(TARGET_COPY_OUT_VENDOR)/etc/mixer_paths.xml \
+    device/cat/s22a64/audio/audio_platform_info_intcodec.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio_platform_info_intcodec.xml \
     $(S22A64_STOCK_AUDIO)/firmware/aw881xx_acf.bin:$(TARGET_COPY_OUT_VENDOR)/firmware/aw881xx_acf.bin
 
 # Bluetooth
@@ -364,18 +369,17 @@ MITHORIUM_PRODUCT_PACKAGES += \
     android.hardware.keymaster@3.0.vendor
 endif
 
-# S22: keymaster 4.0 and gatekeeper are the stock V30 32-bit HALs
-# (device/cat/s22a64/keymaster); TARGET_USES_DEVICE_SPECIFIC_KEYMASTER and
-# _GATEKEEPER (aosp_cat_s22a64.mk) leave out the AOSP keymaster 3.0 and
-# gatekeeper above. The Mi8937 gatekeeper.msm8937 / keystore.msm8937 modules
-# do not work with the S22 trusted OS: the keystore one rebooted the phone
-# before adbd, the gatekeeper one failed with "Loading keymaster app failed".
+# S22: KeyMint and Gatekeeper are the AOSP software implementations
+# (hardware/interfaces, Apache-2.0): keys are kept by Android itself, not by
+# the trusted OS. TARGET_USES_DEVICE_SPECIFIC_KEYMASTER and _GATEKEEPER
+# (aosp_cat_s22a64.mk) leave out the keymaster 3.0 and gatekeeper above. The
+# Mi8937 gatekeeper.msm8937 / keystore.msm8937 modules do not work with the
+# S22 trusted OS (the keystore one rebooted the phone before adbd, the
+# gatekeeper one failed with "Loading keymaster app failed"), and the stock
+# V30 HALs that do are CAT files.
 PRODUCT_PACKAGES += \
-    s22a64_stock_keymaster4_service \
-    s22a64_stock_gatekeeper_service \
-    android.hardware.keymaster@4.0.vendor:32 \
-    android.hardware.keymaster@4.1.vendor:32 \
-    android.hardware.gatekeeper@1.0.vendor:32
+    android.hardware.security.keymint-service \
+    com.android.hardware.gatekeeper.nonsecure
 
 # S22: the Adreno 308 microcode, from Mi-Thorium's per-device blobs
 # (proprietary_vendor_xiaomi_Mi8937, put into vendor/xiaomi/Mi8937 on the
@@ -692,14 +696,17 @@ $(call inherit-product, vendor/xiaomi/mithorium-common-graphics/mithorium-common
 # Extra
 EXTRA_DEVICE_BRACKET := low-end
 
-# S22: the cover screen, overlays and boot animation of the 32-bit ROM's
-# device/cat/s22 (its modules are parsed for every product). The cover
-# service draws on fb2 (cover/cover.c, 32-bit); CatS22Cover is its
+# S22: the keypad and keypad light services, the cover screen, overlays and
+# boot animation of the 32-bit ROM's device/cat/s22 (its modules are parsed
+# for every product). The keypad service turns the speaker and programmable
+# keys into Tab/Menu and MACRO1/MACRO2 (cat-s22a64.rc). The cover service draws on fb2 (cover/cover.c, 32-bit); CatS22Cover is its
 # settings and data app (clock, missed calls and SMS, call screens) and
 # sets the device defaults on first boot. The telephony, Wi-Fi and
 # tethering overlays of device/cat/s22 are for the stock V30 vendor and
 # its IMS app, so they are not used here.
 PRODUCT_PACKAGES += \
+    cat_s22_keypad \
+    cat_s22_keylight \
     cat_s22_cover \
     CatS22Cover \
     CatS22FrameworkOverlay \
@@ -713,4 +720,6 @@ PRODUCT_COPY_FILES += \
     device/cat/s22/bootanimation/NOTICE:$(TARGET_COPY_OUT_PRODUCT)/media/NOTICE.bootanimation
 
 PRODUCT_SYSTEM_PROPERTIES += \
+    persist.cat.s22.keypad=1 \
+    persist.cat.s22.keylight=1 \
     persist.cat.s22.outer=1
