@@ -1,0 +1,4 @@
+# Copyright (C) 2026 The CAT S22 Flip AOSP Go project
+# SPDX-License-Identifier: Apache-2.0
+# Read by CatS22Cover (DeviceDefaults.java), set by older 32-bit builds.
+persist.cat.s22.ui_defaults u:object_r:cat_s22_ui_prop:s0 exact bool

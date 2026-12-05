@@ -1,0 +1,6 @@
+# Copyright (C) 2026 The CAT S22 Flip AOSP Go project
+# SPDX-License-Identifier: Apache-2.0
+# Cover display service (device/cat/s22/cover) and its socket and backlight.
+/system/bin/cat_s22_cover u:object_r:cat_s22_cover_exec:s0
+/dev/socket/cat_s22_cover u:object_r:cat_s22_cover_socket:s0
+/sys/devices/platform/soc/1a00000\.qcom,mdss_mdp/1a00000\.qcom,mdss_mdp:qcom,mdss_fb_secondary/leds/lcd-backlight2/brightness u:object_r:sysfs_cat_cover_backlight:s0

@@ -1,0 +1,28 @@
+# Copyright (C) 2026 The CAT S22 Flip AOSP Go project
+# SPDX-License-Identifier: Apache-2.0
+#
+# S22 services of s22a64 (sepolicy/).
+
+# Cover display: lid, calls, missed calls and SMS (device/cat/s22/cover).
+# Settings come from the CatS22Cover app over the socket (any uid may open
+# it; SELinux lets only platform apps connect); persist.cat.s22.outer=0
+# stops the service. BLOCK_SUSPEND: EPOLLWAKEUP.
+service cat_s22_outer /system/bin/cat_s22_cover
+    class late_start
+    user system
+    group system graphics input wakelock
+    capabilities BLOCK_SUSPEND
+    socket cat_s22_cover seqpacket 0666 system system
+    disabled
+
+# The cover backlight node has no label of its own in the vendor policy and
+# belongs to root (the stock V30 vendor gave it to system; Mi-Thorium does not).
+on boot
+    chown system system /sys/devices/platform/soc/1a00000.qcom,mdss_mdp/1a00000.qcom,mdss_mdp:qcom,mdss_fb_secondary/leds/lcd-backlight2/brightness
+    restorecon /sys/devices/platform/soc/1a00000.qcom,mdss_mdp/1a00000.qcom,mdss_mdp:qcom,mdss_fb_secondary/leds/lcd-backlight2/brightness
+
+on property:sys.boot_completed=1 && property:persist.cat.s22.outer=1
+    start cat_s22_outer
+
+on property:persist.cat.s22.outer=0
+    stop cat_s22_outer

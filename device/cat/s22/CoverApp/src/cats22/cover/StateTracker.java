@@ -132,8 +132,10 @@ final class StateTracker {
         };
         ContentResolver resolver = mContext.getContentResolver();
         // CallLogProvider notifies content://call_log, not content://call_log/calls.
-        resolver.registerContentObserver(CallLog.CONTENT_URI, true, observer);
-        resolver.registerContentObserver(Telephony.Sms.CONTENT_URI, true, observer);
+        // Without READ_CALL_LOG or READ_SMS (see SelfPermissions) the counts stay
+        // empty instead of the persistent process crashing in a loop.
+        registerObserver(resolver, CallLog.CONTENT_URI, observer);
+        registerObserver(resolver, Telephony.Sms.CONTENT_URI, observer);
 
         ConnectivityManager cm = mContext.getSystemService(ConnectivityManager.class);
         NetworkRequest wifi = new NetworkRequest.Builder()
@@ -155,6 +157,15 @@ final class StateTracker {
 
         refreshCounts();
         updateSignal();
+    }
+
+    private static void registerObserver(ContentResolver resolver, Uri uri,
+            ContentObserver observer) {
+        try {
+            resolver.registerContentObserver(uri, true, observer);
+        } catch (SecurityException e) {
+            Log.w(TAG, "no permission to observe " + uri + ": " + e.getMessage());
+        }
     }
 
     private void registerTelephonyCallback() {

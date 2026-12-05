@@ -1,17 +1,20 @@
 package cats22.cover;
 
 import android.app.Activity;
+import android.content.res.TypedArray;
 import android.graphics.Insets;
 import android.os.Bundle;
 import android.preference.PreferenceFragment;
 import android.view.View;
 import android.view.WindowInsets;
+import android.view.WindowInsetsController;
 
 /** "Cover screen" settings, reachable from Settings > Display. */
 public class SettingsActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        useDarkBarIconsOnLightTheme();
         // Android 15+ draws apps edge to edge, and the framework action bar does
         // not push the content down: the list started under the status bar and
         // the title, hiding the first preference. Pad the content down to the
@@ -33,6 +36,22 @@ public class SettingsActivity extends Activity {
     }
 
     private Insets mBars = Insets.NONE;
+
+    /**
+     * Theme.DeviceDefault.DayNight does not ask for dark status bar icons in
+     * the light theme, so the white clock and icons were hardly visible on the
+     * light title bar. Follow the theme: dark icons when it is light.
+     */
+    private void useDarkBarIconsOnLightTheme() {
+        TypedArray a = getTheme().obtainStyledAttributes(new int[] {android.R.attr.isLightTheme});
+        boolean light = a.getBoolean(0, false);
+        a.recycle();
+        int mask = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+        // Window.getInsetsController() is null until the decor view exists.
+        getWindow().getDecorView().getWindowInsetsController()
+                .setSystemBarsAppearance(light ? mask : 0, mask);
+    }
 
     private void applyPadding(View content) {
         int top = mBars.top;

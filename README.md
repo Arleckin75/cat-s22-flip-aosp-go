@@ -24,11 +24,13 @@ Works on the phone: boot to the lock screen (about 67 s), display, touch,
 adb, encrypted `/data` (FBE with the hardware keymaster), Wi-Fi
 (2.4 GHz WPA2), the radio stack and the Qualcomm telephony and IMS apps
 (running, no crashes), loudspeaker, main microphone, Bluetooth audio (A2DP),
-charging.
+charging, the cover screen (clock, date, battery; lid and volume key wake it),
+the lid turning the main screen off and on, the S22's own overlays and boot
+and shutdown animations.
 
 Not working or not tested yet: mobile network, calls and SMS (no SIM in the
-test phone), earpiece, camera (the app crashes), keypad layout, sensors, the
-cover screen app, SELinux enforcing. The S22 has no wired headset jack. Details: [docs/S22A64.md](docs/S22A64.md).
+test phone), calls and messages on the cover screen, earpiece, camera (the
+app crashes), keypad layout, sensors, SELinux enforcing. The S22 has no wired headset jack. Details: [docs/S22A64.md](docs/S22A64.md).
 
 ## How it is built
 

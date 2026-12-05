@@ -28,6 +28,7 @@ public class CoverApp extends Application {
                 Config.write(CoverApp.this);  // day/month names and labels follow the locale
             }
         }, new IntentFilter(Intent.ACTION_LOCALE_CHANGED));
+        SelfPermissions.grantMissing(this);
         mTracker = new StateTracker(this);
         mTracker.start();
         new KeyActions(this).start();

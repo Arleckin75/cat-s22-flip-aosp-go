@@ -21,8 +21,7 @@ $(call inherit-product, $(SRC_TARGET_DIR)/product/userspace_reboot.mk)
 # Add common definitions for Qualcomm
 $(call inherit-product, hardware/qcom-caf/common/common.mk)
 
-# Bootanimation
-TARGET_BOOTANIMATION_HALF_RES := true
+# S22: no LineageOS bootanimation in AOSP; the S22's own one is at the end.
 
 # DebugFS
 ifeq ($(TARGET_KERNEL_VERSION),4.19)
@@ -692,3 +691,26 @@ $(call inherit-product, vendor/xiaomi/mithorium-common-graphics/mithorium-common
 
 # Extra
 EXTRA_DEVICE_BRACKET := low-end
+
+# S22: the cover screen, overlays and boot animation of the 32-bit ROM's
+# device/cat/s22 (its modules are parsed for every product). The cover
+# service draws on fb2 (cover/cover.c, 32-bit); CatS22Cover is its
+# settings and data app (clock, missed calls and SMS, call screens) and
+# sets the device defaults on first boot. The telephony, Wi-Fi and
+# tethering overlays of device/cat/s22 are for the stock V30 vendor and
+# its IMS app, so they are not used here.
+PRODUCT_PACKAGES += \
+    cat_s22_cover \
+    CatS22Cover \
+    CatS22FrameworkOverlay \
+    CatS22SystemUIOverlay \
+    cat_s22_bootanimation \
+    cat_s22_shutdownanimation
+
+PRODUCT_COPY_FILES += \
+    device/cat/s22a64/cat-s22a64.rc:$(TARGET_COPY_OUT_SYSTEM)/etc/init/cat-s22a64.rc \
+    device/cat/s22/default-permissions-cat-cover.xml:$(TARGET_COPY_OUT_PRODUCT)/etc/default-permissions/default-permissions-cat-cover.xml \
+    device/cat/s22/bootanimation/NOTICE:$(TARGET_COPY_OUT_PRODUCT)/media/NOTICE.bootanimation
+
+PRODUCT_SYSTEM_PROPERTIES += \
+    persist.cat.s22.outer=1

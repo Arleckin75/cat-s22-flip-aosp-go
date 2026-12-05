@@ -126,6 +126,9 @@ BUILD_BROKEN_MISSING_REQUIRED_MODULES := true
 # AOSP tree lacks is in vendor/cat/lineage-compat/sepolicy.
 SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += vendor/cat/lineage-compat/sepolicy/private
 
+# Domains of the S22 services (cat-s22a64.rc): the cover service.
+SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += device/cat/s22a64/sepolicy
+
 # system/sepolicy carries the ROM patch for kernels < 5.10 (03bfe53), which
 # breaks a bpfloader neverallow; the ROM sets the same (cat_s22_base.mk).
 SELINUX_IGNORE_NEVERALLOWS := true
