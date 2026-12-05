@@ -162,6 +162,14 @@ PRODUCT_COPY_FILES += \
     frameworks/av/services/audiopolicy/config/r_submix_audio_policy_configuration.xml:$(TARGET_COPY_OUT_VENDOR)/etc/r_submix_audio_policy_configuration.xml \
     frameworks/av/services/audiopolicy/config/usb_audio_policy_configuration.xml:$(TARGET_COPY_OUT_VENDOR)/etc/usb_audio_policy_configuration.xml
 
+# S22: mixer paths, platform info and ACDB calibration of the S22 codec and
+# the aw881xx speaker amplifier profiles, from the builder's own stock V30
+# vendor (scripts/s22a64/s22a64_install_stock_audio.sh; not in the repository).
+S22A64_STOCK_AUDIO := device/cat/s22a64/audio-stock
+PRODUCT_COPY_FILES += \
+    $(call find-copy-subdir-files,*,$(S22A64_STOCK_AUDIO)/etc,$(TARGET_COPY_OUT_VENDOR)/etc) \
+    $(S22A64_STOCK_AUDIO)/firmware/aw881xx_acf.bin:$(TARGET_COPY_OUT_VENDOR)/firmware/aw881xx_acf.bin
+
 # Bluetooth
 MITHORIUM_PRODUCT_PACKAGES += \
     android.hardware.bluetooth@1.0.vendor \

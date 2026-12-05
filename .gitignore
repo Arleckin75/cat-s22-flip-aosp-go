@@ -12,5 +12,7 @@ device/cat/s22/ims/*
 device/cat/s22a64/keymaster/*
 !device/cat/s22a64/keymaster/Android.bp
 !device/cat/s22a64/keymaster/manifest.xml
+# Stock V30 audio files of s22a64, copied on the build host (s22a64_install_stock_audio.sh).
+device/cat/s22a64/audio-stock/
 # Kernel images of s22a64 are built from Arleckin75/cat-s22-flip-kernel, not stored.
 device/cat/s22a64/prebuilt/
