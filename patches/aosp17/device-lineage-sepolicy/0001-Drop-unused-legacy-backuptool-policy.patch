@@ -1,0 +1,50 @@
+From: CAT S22 build <builder@localhost>
+Subject: [PATCH] Drop unused legacy backuptool policy for AOSP 17
+
+The S22 AOSP product does not install LineageOS backuptool. Android 17
+removed otapreopt_chroot_exec, which the inherited LineageOS policy used
+for those scripts. Drop the unused transition, file labels and domain
+instead of reintroducing a removed platform executable type.
+
+diff --git a/common/private/backuptool.te b/common/private/backuptool.te
+deleted file mode 100644
+--- a/common/private/backuptool.te
++++ /dev/null
+@@ -1,11 +0,0 @@
+-type backuptool, domain, coredomain;
+-
+-neverallow {
+-    domain
+-    -recovery
+-    -update_engine
+-} backuptool:process transition;
+-
+-userdebug_or_eng(`
+-    permissive backuptool;
+-')
+diff --git a/common/private/file_contexts b/common/private/file_contexts
+--- a/common/private/file_contexts
++++ b/common/private/file_contexts
+@@ -7,11 +7,6 @@
+ # OTA packages
+ /data/lineageos_updates(/.*)?           u:object_r:ota_package_file:s0
+ 
+-# Postinstall
+-/system/bin/backuptool_ab\.functions              u:object_r:otapreopt_chroot_exec:s0
+-/system/bin/backuptool_ab\.sh                     u:object_r:otapreopt_chroot_exec:s0
+-/system/bin/backuptool_postinstall\.sh            u:object_r:otapreopt_chroot_exec:s0
+-
+ # ADB Root
+ /(system_ext|system/system_ext)/bin/adb_root      u:object_r:adbroot_exec:s0
+ /data/adbroot(/.*)?        u:object_r:adbroot_data_file:s0
+diff --git a/common/private/update_engine.te b/common/private/update_engine.te
+--- a/common/private/update_engine.te
++++ b/common/private/update_engine.te
+@@ -7,7 +7,3 @@
+ 
+ # Allow mount and unmount of system partition
+ allow update_engine labeledfs:filesystem { mount unmount };
+-
+-# Allow transition to backuptool domain
+-allow update_engine self:process setexec;
+-domain_trans(update_engine, otapreopt_chroot_exec, backuptool)

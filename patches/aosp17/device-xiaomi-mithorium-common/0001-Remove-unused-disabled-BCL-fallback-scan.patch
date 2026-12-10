@@ -1,0 +1,40 @@
+From: CAT S22 build <builder@localhost>
+Subject: [PATCH] Remove unused scan for disabled BCL fallback
+
+The BCL fallback insertion is already commented out in the inherited
+thermal configuration. Its flag is set but never read, which Clang in
+AOSP 17 rejects. Remove the dead scan and commented insertion, preserving
+the active SoC configuration and battery sensor insertion.
+
+diff --git a/thermal/thermalConfig.cpp b/thermal/thermalConfig.cpp
+index 9a63beb..eb6d541 100644
+--- a/thermal/thermalConfig.cpp
++++ b/thermal/thermalConfig.cpp
+@@ -1273,8 +1273,6 @@ namespace implementation {
+ 	ThermalConfig::ThermalConfig():cmnInst()
+ 	{
+ 		std::unordered_map<int, std::vector<struct target_therm_cfg>>::const_iterator it;
+-		std::vector<struct target_therm_cfg>::iterator it_vec;
+-		bool bcl_defined = false;
+ 		std::string soc_val;
+ 
+ 		if (cmnInst.readFromFile(socIDPath, soc_val) <= 0) {
+@@ -1292,18 +1290,7 @@ namespace implementation {
+ 			return;
+ 		}
+ 		thermalConfig = add_target_config(soc_id, it->second);
+-		for (it_vec = thermalConfig.begin();
+-				it_vec != thermalConfig.end(); it_vec++) {
+-			if (it_vec->type == TemperatureType::BCL_PERCENTAGE)
+-				bcl_defined = true;
+-		}
+-
+ 		thermalConfig.push_back(bat_conf);
+-/*
+-		if (!bcl_defined)
+-			thermalConfig.insert(thermalConfig.end(),
+-				bcl_conf.begin(), bcl_conf.end());
+-*/
+ 		LOG(DEBUG) << "Total sensors:" << thermalConfig.size();
+ 	}
+ }  // namespace implementation

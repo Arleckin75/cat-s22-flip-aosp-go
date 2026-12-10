@@ -1,0 +1,12 @@
+# Additional A17 port patches, in order. Columns: tree root, patch path.
+# Paths below are relative to this directory. Use git apply at the listed
+# root. This is not the A16 git-am SERIES format; see docs/AOSP17.md.
+build/make build-make/0001-Allow-late-Qcom-product-variables.patch
+build/soong build-soong/0001-Export-CFLAGS.patch
+platform_testing platform-testing/0001-Skip-full-test-bundles.patch
+. device-cat-s22a64/0001-Select-CAF-WLAN-Make-configuration.patch
+device/lineage/sepolicy device-lineage-sepolicy/0001-Drop-unused-legacy-backuptool-policy.patch
+device/xiaomi/mithorium-common device-xiaomi-mithorium-common/0001-Remove-unused-disabled-BCL-fallback-scan.patch
+device/xiaomi/mithorium-common device-xiaomi-mithorium-common/0002-Drop-duplicate-AOSP-proc-dirty-genfs-label.patch
+system/tools/hidl system-tools-hidl/0001-Restore-displayservice-1.0-for-legacy-camera.patch
+system/memory/libion system-memory-libion/0001-Restore-working-legacy-ION.patch

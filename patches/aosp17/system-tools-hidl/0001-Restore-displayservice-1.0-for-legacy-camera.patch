@@ -1,0 +1,19 @@
+From: CAT S22 build <builder@localhost>
+Subject: [PATCH] Restore the legacy displayservice 1.0 allowlist entry
+
+The S22 camera HAL needs the AOSP 16 displayservice HIDL client library.
+Its source is restored alongside the A17 interfaces. Keep the existing
+interface name allowed without changing the general ban on new HIDL APIs.
+
+diff --git a/build/hidl_interface.go b/build/hidl_interface.go
+index b517e84..47c4432 100644
+--- a/build/hidl_interface.go
++++ b/build/hidl_interface.go
+@@ -898,6 +898,7 @@ var allAospHidlInterfaces = map[string]bool{
+ 	"android.frameworks.cameraservice.service@2.0": true,
+ 	"android.frameworks.cameraservice.service@2.1": true,
+ 	"android.frameworks.cameraservice.service@2.2": true,
++	"android.frameworks.displayservice@1.0":        true,
+ 	"android.frameworks.sensorservice@1.0":         true,
+ 	"android.frameworks.stats@1.0":                 true,
+ 	"android.frameworks.vr.composer@1.0":           true,

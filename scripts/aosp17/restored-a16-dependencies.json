@@ -1,0 +1,240 @@
+[
+  {
+    "source": "~/aosp16/frameworks/hardware/interfaces/displayservice",
+    "destination": "~/aosp17/frameworks/hardware/interfaces/displayservice",
+    "source_commit": "1fbcd8ad465856725dd004a282d5be142fe8fccc",
+    "files": [
+      {
+        "path": "1.0/Android.bp",
+        "sha256": "facb3b634def726c6f4f3af4f5023b757cb25ecf290dbed66fb49febd6ff57b1",
+        "bytes": 444,
+        "source_sha256": "facb3b634def726c6f4f3af4f5023b757cb25ecf290dbed66fb49febd6ff57b1"
+      },
+      {
+        "path": "1.0/IDisplayEventReceiver.hal",
+        "sha256": "6061e127a7e6b09d5b241485f2b37d0ea51d6fbfcc9cb905ef708db50100d0d2",
+        "bytes": 2405,
+        "source_sha256": "6061e127a7e6b09d5b241485f2b37d0ea51d6fbfcc9cb905ef708db50100d0d2"
+      },
+      {
+        "path": "1.0/IDisplayService.hal",
+        "sha256": "a5dab2e6528095ccf4e9ae7e54e6e36ffe3dc0e1133fa3f9197f0b36216e09eb",
+        "bytes": 893,
+        "source_sha256": "a5dab2e6528095ccf4e9ae7e54e6e36ffe3dc0e1133fa3f9197f0b36216e09eb"
+      },
+      {
+        "path": "1.0/IEventCallback.hal",
+        "sha256": "5d4901c7f86a9e198b8d14e6e1de2fd819804db482b881dcf6230050f1dfdf34",
+        "bytes": 1024,
+        "source_sha256": "5d4901c7f86a9e198b8d14e6e1de2fd819804db482b881dcf6230050f1dfdf34"
+      },
+      {
+        "path": "1.0/types.hal",
+        "sha256": "d80cdd518a48e1ff49f4776c7ea407b9be8d451510ff2cb8e57b2286f623496e",
+        "bytes": 737,
+        "source_sha256": "d80cdd518a48e1ff49f4776c7ea407b9be8d451510ff2cb8e57b2286f623496e"
+      },
+      {
+        "path": "1.0/vts/functional/Android.bp",
+        "sha256": "774e5c1bc1637210455bd7bfc26eb0280c512154eb4347e0f13b7f483c212dbb",
+        "bytes": 1096,
+        "source_sha256": "774e5c1bc1637210455bd7bfc26eb0280c512154eb4347e0f13b7f483c212dbb"
+      },
+      {
+        "path": "1.0/vts/functional/VtsFwkDisplayServiceV1_0TargetTest.cpp",
+        "sha256": "a313bac21cb229ca7694d6bbbbd98615437e334bd05868f7389b51d8d293cf44",
+        "bytes": 5296,
+        "source_sha256": "a313bac21cb229ca7694d6bbbbd98615437e334bd05868f7389b51d8d293cf44"
+      },
+      {
+        "path": "OWNERS",
+        "sha256": "bdbd7c76b73928e90406efbf86ccddd3dafe50872a95b3da7b60398b10806c2c",
+        "bytes": 23,
+        "source_sha256": "bdbd7c76b73928e90406efbf86ccddd3dafe50872a95b3da7b60398b10806c2c"
+      }
+    ]
+  },
+  {
+    "source": "~/aosp16/packages/apps/QcRilAm",
+    "destination": "~/aosp17/packages/apps/QcRilAm",
+    "source_commit": "dc599b67cc1e7e9a62ca15eef605e3b2546d0d42",
+    "files": [
+      {
+        "path": "Android.bp",
+        "sha256": "24dcca4d769b5d28a8f1f5289a71428d28a8cefba19988360e269af167c6a8b6",
+        "bytes": 544,
+        "source_sha256": "24dcca4d769b5d28a8f1f5289a71428d28a8cefba19988360e269af167c6a8b6"
+      },
+      {
+        "path": "AndroidManifest.xml",
+        "sha256": "ae9239990f7a71b0a9dbfc22e4368bbec6bb22081d0ebcd0d80f84f172754d48",
+        "bytes": 1136,
+        "source_sha256": "ae9239990f7a71b0a9dbfc22e4368bbec6bb22081d0ebcd0d80f84f172754d48"
+      },
+      {
+        "path": "README.md",
+        "sha256": "1ef07ec0ab1786953669e67f58d5a85bb47a7be73944a41c399d29c56264486b",
+        "bytes": 302,
+        "source_sha256": "1ef07ec0ab1786953669e67f58d5a85bb47a7be73944a41c399d29c56264486b"
+      },
+      {
+        "path": "interface/aidl/Android.bp",
+        "sha256": "5666caacd226c1b4ebeccc8443906ad98ffe01a8d06f813df7e2cfddaa84700c",
+        "bytes": 370,
+        "source_sha256": "5666caacd226c1b4ebeccc8443906ad98ffe01a8d06f813df7e2cfddaa84700c"
+      },
+      {
+        "path": "interface/aidl/aidl_api/vendor.qti.hardware.radio.am/current/vendor/qti/hardware/radio/am/AudioError.aidl",
+        "sha256": "0176a306475b9fd61e7551599fc694ec76269705f39a47930cb9ba295239725e",
+        "bytes": 1226,
+        "source_sha256": "0176a306475b9fd61e7551599fc694ec76269705f39a47930cb9ba295239725e"
+      },
+      {
+        "path": "interface/aidl/aidl_api/vendor.qti.hardware.radio.am/current/vendor/qti/hardware/radio/am/IQcRilAudio.aidl",
+        "sha256": "2a9e1e9317d0151a80c700a9cd271d5dc631c943dd269350ebe58723b6d05c81",
+        "bytes": 1377,
+        "source_sha256": "2a9e1e9317d0151a80c700a9cd271d5dc631c943dd269350ebe58723b6d05c81"
+      },
+      {
+        "path": "interface/aidl/aidl_api/vendor.qti.hardware.radio.am/current/vendor/qti/hardware/radio/am/IQcRilAudioRequest.aidl",
+        "sha256": "3272ae44d14b1b096238a769d4554bcb7e9e35129c41d795f22ee20daf8a38eb",
+        "bytes": 1297,
+        "source_sha256": "3272ae44d14b1b096238a769d4554bcb7e9e35129c41d795f22ee20daf8a38eb"
+      },
+      {
+        "path": "interface/aidl/aidl_api/vendor.qti.hardware.radio.am/current/vendor/qti/hardware/radio/am/IQcRilAudioResponse.aidl",
+        "sha256": "863d934631b6de6d7c6996020189bd9343db36e92ff313f7d8d54d4ecb2db608",
+        "bytes": 1350,
+        "source_sha256": "863d934631b6de6d7c6996020189bd9343db36e92ff313f7d8d54d4ecb2db608"
+      },
+      {
+        "path": "interface/aidl/vendor/qti/hardware/radio/am/AudioError.aidl",
+        "sha256": "c6753b7d021555f713ec53b455e259f458e4a08146001493c9b79092ae3f9714",
+        "bytes": 147,
+        "source_sha256": "c6753b7d021555f713ec53b455e259f458e4a08146001493c9b79092ae3f9714"
+      },
+      {
+        "path": "interface/aidl/vendor/qti/hardware/radio/am/IQcRilAudio.aidl",
+        "sha256": "a28e82c435ee7c794339d1e595feab44c9fd6013ce338e2bad0b92a31bcca493",
+        "bytes": 371,
+        "source_sha256": "a28e82c435ee7c794339d1e595feab44c9fd6013ce338e2bad0b92a31bcca493"
+      },
+      {
+        "path": "interface/aidl/vendor/qti/hardware/radio/am/IQcRilAudioRequest.aidl",
+        "sha256": "fb1532ab0e72df520ac1987e46a77849bcee6a8348ad1e3e7633993ceace35a2",
+        "bytes": 216,
+        "source_sha256": "fb1532ab0e72df520ac1987e46a77849bcee6a8348ad1e3e7633993ceace35a2"
+      },
+      {
+        "path": "interface/aidl/vendor/qti/hardware/radio/am/IQcRilAudioResponse.aidl",
+        "sha256": "b7363cb3c70a7d2519e3d8dca1b8156ee70c33a86e12014286c8bb42302e77be",
+        "bytes": 289,
+        "source_sha256": "b7363cb3c70a7d2519e3d8dca1b8156ee70c33a86e12014286c8bb42302e77be"
+      },
+      {
+        "path": "interface/hidl/vendor/qti/hardware/radio/am/1.0/Android.bp",
+        "sha256": "ec6f760f7eb3907f107b5c00cff267bea7e7eaa660739d369dafde621ee99715",
+        "bytes": 320,
+        "source_sha256": "ec6f760f7eb3907f107b5c00cff267bea7e7eaa660739d369dafde621ee99715"
+      },
+      {
+        "path": "interface/hidl/vendor/qti/hardware/radio/am/1.0/IQcRilAudio.hal",
+        "sha256": "23d4653d53a5f51476bfd969fd56597a351c052b5456e1792e0521cf6867590d",
+        "bytes": 228,
+        "source_sha256": "23d4653d53a5f51476bfd969fd56597a351c052b5456e1792e0521cf6867590d"
+      },
+      {
+        "path": "interface/hidl/vendor/qti/hardware/radio/am/1.0/IQcRilAudioCallback.hal",
+        "sha256": "cc6c860ce981f1a79bd7f8da43c9e78156e5a2cfbba65d593df46612e73d102f",
+        "bytes": 188,
+        "source_sha256": "cc6c860ce981f1a79bd7f8da43c9e78156e5a2cfbba65d593df46612e73d102f"
+      },
+      {
+        "path": "interface/hidl/vendor/qti/qcril/am/1.0/Android.bp",
+        "sha256": "dc72f5b9d25df36d737572948af9a2e53e39e250a2430e2d36e3fb8ca9054d02",
+        "bytes": 302,
+        "source_sha256": "dc72f5b9d25df36d737572948af9a2e53e39e250a2430e2d36e3fb8ca9054d02"
+      },
+      {
+        "path": "interface/hidl/vendor/qti/qcril/am/1.0/IQcRilAudio.hal",
+        "sha256": "527c4913d9b7691b861a151ce1618335b2f01f53b5b6f5bff7f8ab4c7c8cb3f7",
+        "bytes": 210,
+        "source_sha256": "527c4913d9b7691b861a151ce1618335b2f01f53b5b6f5bff7f8ab4c7c8cb3f7"
+      },
+      {
+        "path": "interface/hidl/vendor/qti/qcril/am/1.0/IQcRilAudioCallback.hal",
+        "sha256": "1647a851d393abea3571a9baf65ff8433de9242b6129287a80ab6cdf0465889f",
+        "bytes": 179,
+        "source_sha256": "1647a851d393abea3571a9baf65ff8433de9242b6129287a80ab6cdf0465889f"
+      },
+      {
+        "path": "src/me/phh/qcrilam/BootReceiver.kt",
+        "sha256": "11d5c13504008c9a70a130dc4cb91263d51876e253ab631c2c640b9c7167cd3b",
+        "bytes": 1113,
+        "source_sha256": "11d5c13504008c9a70a130dc4cb91263d51876e253ab631c2c640b9c7167cd3b"
+      },
+      {
+        "path": "src/me/phh/qcrilam/QcRilAmService.kt",
+        "sha256": "a973a2a8a06c724ac30517e4007c73d4b91e976e61b4fdfeb4f070c62b188384",
+        "bytes": 5704,
+        "source_sha256": "a973a2a8a06c724ac30517e4007c73d4b91e976e61b4fdfeb4f070c62b188384"
+      }
+    ]
+  },
+  {
+    "source": "~/aosp16/prebuilts/misc/protobuf_vendorcompat",
+    "destination": "~/aosp17/prebuilts/misc/protobuf_vendorcompat_3_9_1",
+    "source_commit": "6e84ee6ddafe39d475876c511a516dbc9f2f19a6",
+    "files": [
+      {
+        "path": "Android.bp",
+        "sha256": "29e3718815601db02beee9886060ff20d26eda42fbd7b0f5b17f95fdba489d85",
+        "bytes": 1410,
+        "source_sha256": "23fef3e934a9ad73e66515f66478be3ea7e97a7d65a879334bcc1a916b5ff35c"
+      },
+      {
+        "path": "LICENSE",
+        "sha256": "6e5e117324afd944dcf67f36cf329843bc1a92229a8cd9bb573d7a83130fea7d",
+        "bytes": 1732,
+        "source_sha256": "6e5e117324afd944dcf67f36cf329843bc1a92229a8cd9bb573d7a83130fea7d"
+      },
+      {
+        "path": "arm/PREBUILT",
+        "sha256": "21a125989cc5bd1856cff5330e2d0d0f579865eb446de3a0c87cdb8e691d4637",
+        "bytes": 439,
+        "source_sha256": "21a125989cc5bd1856cff5330e2d0d0f579865eb446de3a0c87cdb8e691d4637"
+      },
+      {
+        "path": "arm/libprotobuf-cpp-full-3.9.1.so",
+        "sha256": "6c42df8c4b1e4beabfb9257e3b723c650ea5c063580c3c79e78638cbb19b0846",
+        "bytes": 1592012,
+        "source_sha256": "6c42df8c4b1e4beabfb9257e3b723c650ea5c063580c3c79e78638cbb19b0846"
+      },
+      {
+        "path": "arm/libprotobuf-cpp-lite-3.9.1.so",
+        "sha256": "4d7b2d8f1ef44a8aad2e4941d2b9df64053573e02f1202bcda0083b980bd98fd",
+        "bytes": 351072,
+        "source_sha256": "4d7b2d8f1ef44a8aad2e4941d2b9df64053573e02f1202bcda0083b980bd98fd"
+      },
+      {
+        "path": "arm64/PREBUILT",
+        "sha256": "937bc0195dfe34dde5150274ec0b339a796bfb951d16d606dac3a9d2aafcc27a",
+        "bytes": 447,
+        "source_sha256": "937bc0195dfe34dde5150274ec0b339a796bfb951d16d606dac3a9d2aafcc27a"
+      },
+      {
+        "path": "arm64/libprotobuf-cpp-full-3.9.1.so",
+        "sha256": "7175cf5a993cf40a4258f6a08a70e0420214ecb5951e9d1a46fb32721bd5d248",
+        "bytes": 2286440,
+        "source_sha256": "7175cf5a993cf40a4258f6a08a70e0420214ecb5951e9d1a46fb32721bd5d248"
+      },
+      {
+        "path": "arm64/libprotobuf-cpp-lite-3.9.1.so",
+        "sha256": "4c44dcae1c8855473cdc26dceb57cf1d802682dbc26e8642e0d28cd8fef34a7e",
+        "bytes": 498928,
+        "source_sha256": "4c44dcae1c8855473cdc26dceb57cf1d802682dbc26e8642e0d28cd8fef34a7e"
+      }
+    ],
+    "transformation": "Android.bp license module identifier renamed to cat_s22_protobuf_3_9_1_vendorcompat_license; source binaries unchanged."
+  }
+]

@@ -1,0 +1,30 @@
+[
+  {
+    "path": "build/make",
+    "head": "5ce6f787337d0223710bf7d4a16dbe6d2a35f777"
+  },
+  {
+    "path": "build/soong",
+    "head": "6722dd8833db7482df1a2543ca3fcf67ddf0f7b1"
+  },
+  {
+    "path": "platform_testing",
+    "head": "6abefd291d50dee240ed2b22572d273175f070da"
+  },
+  {
+    "path": "system/tools/hidl",
+    "head": "5d0e05e6535fea94a674a359102bdd42944714f4"
+  },
+  {
+    "path": "system/memory/libion",
+    "head": "2f9196be89b3851049b565b6c338f707e50440ba"
+  },
+  {
+    "path": "device/lineage/sepolicy",
+    "head": "1e7f50717e6512c7bd8a76c614baea04b0d7c8de"
+  },
+  {
+    "path": "device/xiaomi/mithorium-common",
+    "head": "5e2bf38b709b1f296dfd225f500045bff1e896b7"
+  }
+]

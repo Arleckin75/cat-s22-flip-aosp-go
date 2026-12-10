@@ -1,0 +1,67 @@
+diff --git a/Android.bp b/Android.bp
+index decbd99..1266717 100644
+--- a/Android.bp
++++ b/Android.bp
+@@ -19,6 +19,8 @@ package {
+ }
+ 
+ test_package {
++    // CAT S22: full test bundles are unavailable in this reduced source tree.
++    enabled: false,
+     name: "platform_tests",
+     tests: [
+         "ActivityManagerPerfTests",
+@@ -253,6 +255,8 @@ test_package {
+ }
+ 
+ test_package {
++    // CAT S22: full test bundles are unavailable in this reduced source tree.
++    enabled: false,
+     name: "continuous_native_tests",
+     device_first_tests: [
+         "adbd_test",
+@@ -523,6 +527,8 @@ test_package {
+ }
+ 
+ test_package {
++    // CAT S22: full test bundles are unavailable in this reduced source tree.
++    enabled: false,
+     name: "continuous_native_metric_tests",
+     device_first_tests: [
+     ] + select(soong_config_variable("perf", "board_perfsetup_script"), {
+@@ -586,6 +592,8 @@ test_package {
+ }
+ 
+ test_package {
++    // CAT S22: full test bundles are unavailable in this reduced source tree.
++    enabled: false,
+     name: "continuous_instrumentation_tests",
+ 
+     tests: [
+@@ -725,6 +733,8 @@ test_package {
+ }
+ 
+ test_package {
++    // CAT S22: full test bundles are unavailable in this reduced source tree.
++    enabled: false,
+     name: "continuous_instrumentation_metric_tests",
+ 
+     tests: [
+@@ -867,6 +877,8 @@ test_package {
+ }
+ 
+ test_package {
++    // CAT S22: full test bundles are unavailable in this reduced source tree.
++    enabled: false,
+     name: "cw_continuous_native_tests",
+     tests: [
+         "PermissionUtils",
+@@ -880,6 +892,8 @@ test_package {
+ }
+ 
+ test_package {
++    // CAT S22: full test bundles are unavailable in this reduced source tree.
++    enabled: false,
+     name: "emulator_tests",
+     tests: [
+         "mediaframeworktest",

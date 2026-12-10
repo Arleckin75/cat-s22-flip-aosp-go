@@ -1,0 +1,13 @@
+--- a/device/cat/s22a64/BoardConfig.mk
++++ b/device/cat/s22a64/BoardConfig.mk
+@@ -29,6 +29,10 @@
+ 
+ # Common tree: arm64 + arm, Qualcomm HALs, SELinux, Wi-Fi, audio flags
+ include device/xiaomi/mithorium-common/BoardConfigCommon.mk
++
++# A17 also has the standard Qualcomm WLAN Make configuration. The common
++# tree selects hardware/qcom-caf/wlan; avoid installing its configuration twice.
++TARGET_USES_HARDWARE_QCOM_WLAN := false
+ 
+ TARGET_BOOTLOADER_BOARD_NAME := QM215
+ TARGET_NO_BOOTLOADER := true
