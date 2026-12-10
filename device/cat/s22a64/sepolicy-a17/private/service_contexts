@@ -1,0 +1,4 @@
+# Copyright (C) 2026 The CAT S22 Flip AOSP Go project
+# SPDX-License-Identifier: Apache-2.0
+
+android.hardware.security.sharedsecret.ISharedSecret/gatekeeper u:object_r:cat_s22_gatekeeper_secret_service:s0

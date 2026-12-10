@@ -1,0 +1,132 @@
+From: CAT S22 build <builder@localhost>
+Subject: [PATCH] Bridge single-SIM IMEI queries to legacy HIDL identity
+
+diff --git a/radio/aidl/compat/libradiocompat/DriverContext.cpp b/radio/aidl/compat/libradiocompat/DriverContext.cpp
+index a07173e..c2ae959 100644
+--- a/radio/aidl/compat/libradiocompat/DriverContext.cpp
++++ b/radio/aidl/compat/libradiocompat/DriverContext.cpp
+@@ -34,4 +34,22 @@ aidl::data::DataProfileInfo DriverContext::getDataProfile(const std::string& apn
+     };
+ }
+ 
++void DriverContext::expectImeiResponse(int32_t serial) {
++    std::lock_guard lock(mImeiRequestsMutex);
++    mImeiRequests.insert(serial);
++}
++
++bool DriverContext::matchImeiResponse(int32_t serial, bool complete) {
++    std::lock_guard lock(mImeiRequestsMutex);
++    const auto it = mImeiRequests.find(serial);
++    if (it == mImeiRequests.end()) return false;
++    if (complete) mImeiRequests.erase(it);
++    return true;
++}
++
++void DriverContext::clearImeiRequests() {
++    std::lock_guard lock(mImeiRequestsMutex);
++    mImeiRequests.clear();
++}
++
+ }  // namespace android::hardware::radio::compat
+diff --git a/radio/aidl/compat/libradiocompat/include/libradiocompat/DriverContext.h b/radio/aidl/compat/libradiocompat/include/libradiocompat/DriverContext.h
+index 6833aca..33bfae4 100644
+--- a/radio/aidl/compat/libradiocompat/include/libradiocompat/DriverContext.h
++++ b/radio/aidl/compat/libradiocompat/include/libradiocompat/DriverContext.h
+@@ -18,13 +18,22 @@
+ #include <aidl/android/hardware/radio/data/DataProfileInfo.h>
+ 
+ #include <map>
++#include <mutex>
++#include <set>
+ 
+ namespace android::hardware::radio::compat {
+ 
+ class DriverContext {
+     std::map<std::string, ::aidl::android::hardware::radio::data::DataProfileInfo> mDataProfiles;
+ 
++    std::mutex mImeiRequestsMutex;
++    std::set<int32_t> mImeiRequests;
++
+   public:
++    void expectImeiResponse(int32_t serial);
++    bool matchImeiResponse(int32_t serial, bool complete);
++    void clearImeiRequests();
++
+     void addDataProfile(const ::aidl::android::hardware::radio::data::DataProfileInfo& profile);
+     ::aidl::android::hardware::radio::data::DataProfileInfo getDataProfile(const std::string& apn);
+ };
+diff --git a/radio/aidl/compat/libradiocompat/modem/RadioModem.cpp b/radio/aidl/compat/libradiocompat/modem/RadioModem.cpp
+index f088b10..d66264b 100644
+--- a/radio/aidl/compat/libradiocompat/modem/RadioModem.cpp
++++ b/radio/aidl/compat/libradiocompat/modem/RadioModem.cpp
+@@ -15,6 +15,7 @@
+  */
+ 
+ #include <libradiocompat/RadioModem.h>
++#include <android-base/properties.h>
+ #include "commonStructs.h"
+ #include "debug.h"
+ #include "structs.h"
+@@ -51,8 +52,19 @@ ScopedAStatus RadioModem::getDeviceIdentity(int32_t serial) {
+ 
+ ScopedAStatus RadioModem::getImei(int32_t serial) {
+     LOG_CALL << serial;
+-    LOG(ERROR) << " getImei is unsupported by HIDL HALs";
+-    respond()->getImeiResponse(notSupported(serial), {});
++    // A legacy HIDL HAL cannot identify the primary IMEI on a multi-SIM device.
++    // S22 uses the stock single-SIM configuration, where the only IMEI is primary.
++    if (::android::base::GetProperty("persist.radio.multisim.config", "") != "ssss") {
++        respond()->getImeiResponse(notSupported(serial), {});
++        return ok();
++    }
++    mContext->expectImeiResponse(serial);
++    const auto status = mHal1_5->getDeviceIdentity(serial);
++    if (!status.isOk() && mContext->matchImeiResponse(serial, true)) {
++        auto info = notSupported(serial);
++        info.error = ::aidl::android::hardware::radio::RadioError::RADIO_NOT_AVAILABLE;
++        respond()->getImeiResponse(info, {});
++    }
+     return ok();
+ }
+ 
+@@ -143,6 +155,7 @@ ScopedAStatus RadioModem::setResponseFunctions(
+         const std::shared_ptr<aidl::IRadioModemResponse>& response,
+         const std::shared_ptr<aidl::IRadioModemIndication>& indication) {
+     LOG_CALL << response << ' ' << indication;
++    mContext->clearImeiRequests();
+     mCallbackManager->setResponseFunctions(response, indication);
+     return ok();
+ }
+diff --git a/radio/aidl/compat/libradiocompat/modem/RadioResponse-modem.cpp b/radio/aidl/compat/libradiocompat/modem/RadioResponse-modem.cpp
+index 6e1a962..15814fb 100644
+--- a/radio/aidl/compat/libradiocompat/modem/RadioResponse-modem.cpp
++++ b/radio/aidl/compat/libradiocompat/modem/RadioResponse-modem.cpp
+@@ -15,6 +15,8 @@
+  */
+ 
+ #include <libradiocompat/RadioResponse.h>
++#include <aidl/android/hardware/radio/modem/ImeiInfo.h>
++#include <optional>
+ 
+ #include "commonStructs.h"
+ #include "debug.h"
+@@ -53,6 +55,19 @@ Return<void> RadioResponse::getDeviceIdentityResponse(  //
+         const V1_0::RadioResponseInfo& info, const hidl_string& imei, const hidl_string& imeisv,
+         const hidl_string& esn, const hidl_string& meid) {
+     LOG_CALL << info.serial;
++    const bool complete = info.type != V1_0::RadioResponseType::SOLICITED_ACK;
++    if (mContext->matchImeiResponse(info.serial, complete)) {
++        std::optional<aidl::ImeiInfo> identity;
++        if (info.error == V1_0::RadioError::NONE && imei.size() != 0) {
++            identity = aidl::ImeiInfo{
++                    .type = aidl::ImeiInfo::ImeiType::PRIMARY,
++                    .imei = imei.c_str(),
++                    .svn = imeisv.c_str(),
++            };
++        }
++        modemCb()->getImeiResponse(toAidl(info), identity);
++        return {};
++    }
+     modemCb()->getDeviceIdentityResponse(toAidl(info), imei, imeisv, esn, meid);
+     return {};
+ }

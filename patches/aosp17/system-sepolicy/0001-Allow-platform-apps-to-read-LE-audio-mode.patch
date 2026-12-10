@@ -1,0 +1,18 @@
+From: CAT S22 build <builder@localhost>
+Subject: [PATCH] Allow platform apps to read LE Audio mode
+
+SettingsLib in SystemUI reads the mode while probing Audio Sharing support.
+Keep the existing private property type and grant read-only access.
+
+diff --git a/private/platform_app.te b/private/platform_app.te
+index 0b36a66..88bba6f 100644
+--- a/private/platform_app.te
++++ b/private/platform_app.te
+@@ -11,4 +11,7 @@ net_domain(platform_app)
+ # Access bluetooth.
+ bluetooth_domain(platform_app)
+ 
++# SettingsLib in SystemUI probes LE Audio sharing even with Bluetooth off.
++get_prop(platform_app, bluetooth_lea_prop)
++
+ platform_app_domain(platform_app)

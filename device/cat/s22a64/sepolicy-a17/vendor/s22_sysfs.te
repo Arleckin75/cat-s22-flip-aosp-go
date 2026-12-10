@@ -1,0 +1,44 @@
+# Copyright (C) 2026 The CAT S22 Flip AOSP Go project
+# SPDX-License-Identifier: Apache-2.0
+
+# The Mi-Thorium vendor policy owns these types. The system_ext service
+# domains are exported; their private implementation types stay private.
+r_dir_file(cat_s22_cover, sysfs_battery_supply)
+allow cat_s22_keylight sysfs_graphics:dir search;
+allow cat_s22_keylight sysfs_graphics:file r_file_perms;
+
+# The old kernel exposes the eMMC queue attributes below the MMC host node.
+allow fsck sysfs_mmc_host:dir search;
+allow fsck sysfs_mmc_host:file r_file_perms;
+
+# ThermalConfig listens for kernel uevents; it does not send them.
+allow hal_thermal_default self:netlink_kobject_uevent_socket { create bind read getattr getopt setopt };
+
+# The Qualcomm TEE client is an existing legacy ION consumer.
+allow tee ion_device:chr_file r_file_perms;
+
+# A17 removed hal_drm's ION rule. The legacy Widevine QSEE client still
+# opens /dev/ion for its shared-memory allocation; keep the grant scoped
+# to that vendor domain, without write access to the ION control device.
+allow hal_drm_widevine ion_device:chr_file { getattr open read ioctl lock map };
+
+# The old OMX service domain is declared by the vendor policy, not AOSP 17.
+allow mediacodec ion_device:chr_file rw_file_perms;
+
+# Only traverse the mount parent; child labels still control audio data.
+allow hal_audio_default mnt_vendor_file:dir search;
+
+# Keep WCNSS configuration and dynamic-NV bookkeeping in vendor-owned types.
+vendor_internal_prop(vendor_cat_s22_wifi_config_prop)
+vendor_internal_prop(vendor_cat_s22_wifi_nv_prop)
+set_prop(wcnss_service, vendor_cat_s22_wifi_config_prop)
+set_prop(wcnss_service, vendor_cat_s22_wifi_nv_prop)
+
+# The legacy supplicant starts as root and drops to wifi before retaining
+# only NET_ADMIN/NET_RAW. Denying the ID change leaves it root without DAC
+# override, unable to open its wifi-owned configuration. Later UID changes
+# remain bounded by the Linux capabilities it drops during initialization.
+allow hal_wifi_supplicant_default self:capability { setgid setuid };
+
+# The QTI USB HAL queries the controller state; no control writes are added.
+r_dir_file(hal_usb_qti, sysfs_udc)

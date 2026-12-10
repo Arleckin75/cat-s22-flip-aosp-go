@@ -19,6 +19,9 @@ ZYGOTE_FORCE_64 := true
 $(call inherit-product, $(SRC_TARGET_DIR)/product/core_64_bit.mk)
 $(call inherit-product, $(SRC_TARGET_DIR)/product/full_base_telephony.mk)
 
+# full_base_telephony.mk supplies the telephony stack, but not its SMS client.
+PRODUCT_PACKAGES += messaging
+
 # Java heap for a 2 GB phone, as the Mi8937 device tree. Without dalvik.vm.heap*
 # ART caps every app at 16 MB and system_server dies of OutOfMemoryError
 # after boot (black screen).
@@ -34,6 +37,14 @@ TARGET_USES_DEVICE_SPECIFIC_KEYMASTER := true
 TARGET_USES_DEVICE_SPECIFIC_GATEKEEPER := true
 # Mi-Thorium's mithorium.mk adapted to AOSP 16 (see the file)
 $(call inherit-product, device/cat/s22a64/device.mk)
+
+# One physical SIM slot, as in stock V30. The common radio property file uses
+# optional defaults through the A17 patch series.
+ifeq ($(PLATFORM_VERSION),17)
+PRODUCT_VENDOR_PROPERTIES += \
+    persist.radio.multisim.config=ssss \
+    ro.telephony.default_network=33
+endif
 
 # Dynamic partitions (super: system, vendor)
 PRODUCT_USE_DYNAMIC_PARTITIONS := true

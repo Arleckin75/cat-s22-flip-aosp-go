@@ -9,7 +9,7 @@ experimental A17 port that booted on 2026-12-10. The
 [`cat-s22-flip-aosp-go-32`](https://github.com/Arleckin75/cat-s22-flip-aosp-go/tree/cat-s22-flip-aosp-go-32).
 
 > **Not for users yet.** A userdebug development build with SELinux
-> permissive, tested on one phone. There are no release images.
+> Enforcing (debug `su` remains permissive), tested on one phone. There are no release images.
 
 | Part | 64-bit ROM |
 | --- | --- |
@@ -21,15 +21,37 @@ experimental A17 port that booted on 2026-12-10. The
 
 ## A17 state (2026-12-10)
 
+The A17 single-SIM/IMEI follow-up is flashed and tested. Android sees one
+active phone, returns a nonempty 15-digit IMEI, and exposes no second IMEI.
+The owner confirmed both Settings and *#06#. Smoke, real Messaging launch
+and connected Wi-Fi checks pass in Enforcing. Calls/SMS/IMS remain untested
+without a SIM; details are in [AOSP17.md](docs/AOSP17.md).
+
 A17 boots after restoring working ION support: Android 17 / API 37,
 `zygote64`, `arm64-v8a`, user 0 unlocked, stable SurfaceFlinger and
 system_server during checks. Cover/keypad/keylight services, the cover app,
 WebView and the Gallery removal/restore check pass. **The full smoke test
-fails:** SELinux remains Permissive with AVCs; the SMS app is absent. HAL-only
+passes on the Messaging follow-up:** the AOSP SMS client, automatic SMS role,
+both permissions and its 64-bit process/launch are verified. Visual Messaging
+UI verification is pending; actual SMS delivery is untested without a SIM.
+SystemUI's LE Audio property denials are fixed.
+SELinux is now Enforcing; Wi-Fi enable/disable and the supplicant's UID/GID
+drop pass; Wi-Fi reconnects to a saved network and Android reports it validated. HAL-only
 VINTF passes, but strict kernel VINTF fails as on A16 (FCM 7 needs >=5.10.107,
-actual kernel 4.19.325). Camera, audio, connectivity and manual hardware
-checks have not been repeated on A17; there was no SIM. The old “16 Go”
+actual kernel 4.19.325). The owner confirmed the desktop, keypad/backlight
+and outer-screen checks on the previous policy follow-up. Camera and audio have not been
+retested on A17; there was no SIM. The old “16 Go”
 boot graphic remains. See [A17 build work and validation](docs/AOSP17.md).
+The Enforcing follow-ups fixed Wi-Fi startup and charger/USB/SystemUI policy denials.
+See [SELinux work](docs/AOSP17.md#selinux-enforcing-work).
+The missing Messaging client is now selected in the product and phone-tested.
+See [SMS packaging](docs/AOSP17.md#sms-client-packaging-work).
+The Widevine/xtra follow-up is flashed and the smoke test passes. Xtra-daemon
+stays running, its libjson linker failures are gone, and the captured crash
+buffer is empty. Widevine's ION denial is fixed; L1 initialization still fails
+at the SCM secure-app load and falls back to L3. Protected playback and GNSS
+fix are untested; other diagnostic/vendor AVCs remain. See
+[the follow-up](docs/AOSP17.md#widevine-ion-and-location-loader-work).
 
 ## A16 baseline state (2026-12-05)
 

@@ -1,0 +1,46 @@
+From: CAT S22 build <builder@localhost>
+Subject: [PATCH] Enforce S22 A17 policy without inherited sandbox exceptions
+
+--- a/legacy/vendor/common/net.te
++++ b/legacy/vendor/common/net.te
+@@ -25,4 +25,6 @@
+ # OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN
+ # IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ 
+-allow netdomain self:icmp_socket create_socket_perms;
++# Platform network sandboxes are owned by AOSP. Keep this legacy grant
++# on the vendor side; in particular, do not grant sockets to PCC components.
++allow { netdomain -coredomain } self:icmp_socket create_socket_perms;
+--- a/legacy/vendor/test/vendor-qti-testscripts.te
++++ b/legacy/vendor/test/vendor-qti-testscripts.te
+@@ -28,7 +28,7 @@
+ userdebug_or_eng(`
+   type vendor-qti-testscripts, domain, mlstrustedsubject;
+   type vendor-qti-testscripts_exec, exec_type, file_type, vendor_file_type;
+-  permissive vendor-qti-testscripts;
++  # Enforce this domain as well; no permissive test-domain exception.
+ 
+   domain_trans(init, vendor_shell_exec, vendor-qti-testscripts)
+ 
+--- a/legacy/vendor/test/pdt_app.te
++++ b/legacy/vendor/test/pdt_app.te
+@@ -32,7 +32,7 @@
+ type pdt_app, domain;
+ app_domain(pdt_app);
+ net_domain(pdt_app)
+-permissive pdt_app;
++# Enforce this domain as well; no permissive test-domain exception.
+ # r_dir_file(pdt_app, domain)
+ dontaudit pdt_app service_manager_type:service_manager *;
+ dontaudit pdt_app hwservice_manager_type:hwservice_manager *;
+--- a/generic/private/qti-testscripts.te
++++ b/generic/private/qti-testscripts.te
+@@ -31,7 +31,7 @@
+ 
+ userdebug_or_eng(`
+   typeattribute  qti-testscripts coredomain;
+-  permissive qti-testscripts;
++  # Enforce this domain as well; no permissive test-domain exception.
+   init_daemon_domain(qti-testscripts)
+ 
+   #this is shell scripts and need /system/bin/sh

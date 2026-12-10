@@ -1,0 +1,9 @@
+# Copyright (C) 2026 The CAT S22 Flip AOSP Go project
+# SPDX-License-Identifier: Apache-2.0
+
+# The AOSP software Gatekeeper exports a second, shared-secret instance.
+# Give that exact instance its own label, instead of default_android_service.
+type cat_s22_gatekeeper_secret_service, service_manager_type, hal_service_type, protected_service;
+add_service(hal_gatekeeper_server, cat_s22_gatekeeper_secret_service)
+allow keystore cat_s22_gatekeeper_secret_service:service_manager find;
+binder_call(keystore, hal_gatekeeper_server)

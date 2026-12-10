@@ -1,0 +1,15 @@
+# Copyright (C) 2026 The CAT S22 Flip AOSP Go project
+# SPDX-License-Identifier: Apache-2.0
+
+# A17 removed the AOSP ION access rules. These consumers still load the
+# S22 legacy Adreno/media stack. Restore the A16 read-only-device model;
+# allocation buffer FDs, not the ION control device, carry mapped buffers.
+allow {
+    surfaceflinger system_server zygote mediaserver mediaswcodec
+    gpuservice dumpstate
+} ion_device:chr_file r_file_perms;
+allow bootanim ion_device:chr_file rw_file_perms;
+allow { appdomain -isolated_app_all -pcc_component } ion_device:chr_file r_file_perms;
+allow { hal_graphics_allocator hal_graphics_composer hal_audio } ion_device:chr_file r_file_perms;
+allow { hal_camera hal_omx_server } ion_device:chr_file rw_file_perms;
+allow { hal_codec2_server hal_codec2_client } ion_device:chr_file r_file_perms;

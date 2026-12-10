@@ -1,0 +1,7 @@
+# Copyright (C) 2026 The CAT S22 Flip AOSP Go project
+# SPDX-License-Identifier: Apache-2.0
+
+# Canonical path used by the 4.19 MDSS writeback connector.
+genfscon sysfs /devices/platform/soc/soc:qcom,mdss_wb_panel/extcon u:object_r:sysfs_extcon:s0
+# PM8916 charger cable notifications use the same extcon interface.
+genfscon sysfs /devices/platform/soc/200f000.qcom,spmi/spmi-0/spmi0-00/200f000.qcom,spmi:pm8916@0:qcom,charger/extcon u:object_r:sysfs_extcon:s0

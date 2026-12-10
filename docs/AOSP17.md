@@ -12,13 +12,46 @@ port, with AOSP Camera2. Kernel sources belong in
 
 ## Phone result, 2026-12-10
 
+**Single-SIM/IMEI follow-up tested, 2026-12-10:** the image now uses stock
+V30's `ssss` configuration and one default-network entry. The HIDL adapter
+translates the newer `getImei` request to legacy `getDeviceIdentity` only for
+explicit single-SIM `ssss`, tracks its request serials separately, preserves
+ACK/final/error behavior, and returns the modem's unchanged IMEI/SVN as its
+single primary identity. It does not write or generate any modem identifier.
+
+The owner-approved update flashed super only, preserving userdata and the
+existing arm64 boot. Its saved `persist.radio.multisim.config` was migrated
+once from `dsds` to `ssss`; the new default alone would not replace the old
+value in existing userdata. Android now reports only Phone Id 0, returns a
+nonempty 15-digit primary IMEI and no secondary IMEI. The owner confirmed
+that the IMEI is visible and the second SIM slot is gone in Settings/*#06#.
+Identifier values are not published.
+
+Host bridge/context tests, native compilation, package comparison and strict
+policy checks passed. Only two radio adapter binaries, the SIM/network
+defaults and build dates changed; APK/APEX contents and SELinux policy are
+unchanged. The required smoke, separate real Messaging launch and three
+connected/validated Wi-Fi observations passed with Enforcing and unlocked
+user 0. No Java/native crashes were captured; other vendor/diagnostic AVCs
+remain. Real calls, SMS and IMS remain untested without a SIM. The prepared
+Widevine SMC32 boot is a separate, unflashed kernel experiment; L1 is not fixed.
+
+The earlier Messaging follow-up boots in Enforcing in about 57 seconds with
+user 0 unlocked. The required smoke test passes. Messaging's SMS role and
+both permissions were assigned automatically; a separate real activity-start
+check confirms its arm64 process stays running. Wi-Fi reconnects to a saved
+network and Android reports it validated. Messaging's visual UI check is
+pending the owner's screen wake; no SIM is present for real SMS delivery.
+Known xtra-daemon/libjson failures and other vendor/diagnostic AVCs remain.
+These are limited bring-up checks, not a complete hardware qualification.
+
 The second A17 candidate booted after restoring the working ION library.
 The first candidate's `libion` had the A17 stub implementation: every
 allocation/open request failed, and SurfaceFlinger restarted at EGL setup.
 The fix restores the Apache-2.0 implementation and header from the tested
 A16 input, plus its `liblog` dependency.
 
-Observed on the phone:
+Observed on the earlier ION-only image:
 
 - `sys.boot_completed=1` about 81 seconds after reboot, Android 17 / API 37,
   `arm64-v8a`, `zygote64`, and `/system/bin/app_process64`;
@@ -28,27 +61,241 @@ Observed on the phone:
 - WebView present; removing and restoring Gallery did not restart
   system_server.
 
-**The full smoke test failed.** SELinux is still Permissive and the legacy
-test reported 14 AVC matches. `com.android.messaging` is absent, so there is
+**The ION image's full smoke test failed.** SELinux was Permissive and the legacy
+test reported 14 AVC matches. The later Enforcing result is below. `com.android.messaging` is absent, so there is
 no SMS role holder or corresponding app permissions. The test's claim that
 Messaging opened is invalid: it ignored the failed activity start. No new
 SurfaceFlinger abort or Java fatal exception was observed; the pre-existing
 `xtra-daemon` linker failures for missing `libjson.so` remain. The complete
 crash log is not clean.
 
-There was no SIM. Calls, SMS, IMS, camera operation, audio, Bluetooth,
-Wi-Fi and manual cover/keypad behavior have not been retested on A17.
+There was no SIM. Calls, SMS, IMS, camera operation, audio and Bluetooth
+have not been retested on A17. The later manual cover/keypad result is below. Wi-Fi startup
+was tested on the Enforcing image and failed as described below.
 The A16 hardware results in S22A64.md do not establish A17 results.
 The boot animation still says “16 Go”; it is an inherited graphic.
 Post-boot screenshots were taken while the main screen was Dozing, so a
 visual desktop check is still outstanding. The owner later confirmed that
 the USB disappearance was a manual disconnection, not an observed crash.
-Work on SELinux Enforcing was stopped before any changes were made.
+Work on SELinux Enforcing was initially stopped before changes and resumed
+after preserving the booted port; the first Enforcing image has now booted.
+
+## SELinux Enforcing work
+
+The A17-only policy is in `device/cat/s22a64/sepolicy-a17/`, selected by
+the second A17 BoardConfig patch. The A16 policy is kept separately because
+A17 removed ION policy that remains in A16. The candidate removes the
+permissive boot argument and sets `SELINUX_IGNORE_NEVERALLOWS=false`.
+
+The policy restores the exact `/dev/ion` label and access for the legacy
+graphics/media clients; exports the cover/keylight domains so vendor policy
+can grant access to vendor battery/display labels; and labels the software
+Gatekeeper shared-secret instance for keystore. It also covers early-boot
+device creation with a block-device type transition, thermal uevents,
+eMMC metadata reads and the SecureElement app's own data label. WCNSS dynamic
+NV bookkeeping moves to a vendor property and vendor Wi-Fi directory;
+its configuration properties receive exact vendor-owned labels and grants.
+Diagnostic property probes do not receive blanket
+property access.
+
+An isolated strict compilation of the previous policy found three inherited
+neverallow violations. The dependency patches remove `CAP_SYS_ADMIN` from
+untrusted fsck, remove vold's context-mount grant to `sdcard_posix`, and scope
+the Qualcomm ICMP grant to non-core domains. Three Qualcomm test domains and
+the inherited recovery domain no longer have permissive exceptions. Recovery's
+old vsock, mknod and rootfs-file-write grants are removed as well. External ext4/f2fs context-mount behavior
+is not validated by these changes. The debug `su` domain remains a separate
+userdebug exception; this is not a production `user` build.
+
+The full source neverallow checks pass for both Android and recovery in
+isolated output directories with the real M4 inputs/flags. The initial candidate was
+rejected for kernel block-node creation with the generic `device` label;
+the corrected policy assigns `block_device` through a type transition.
+The complete image build passed. Boot has the unchanged kernel and no
+permissive argument; the packaged policy equals a fresh strict CIL link.
+All ten input CIL files match the packaged files, and the three precompiled
+policy hash stamps agree with system/system_ext/product. Android and recovery
+policy have only the debug `su` permissive exception. APK/APEX contents are
+unchanged; other changes are policy metadata, WCNSS and build dates. HAL-only
+VINTF passes; the previously documented strict kernel failure remains.
+With explicit approval, boot and super were flashed without a wipe. The phone
+booted in about 59 seconds with `Enforcing`, `/sys/fs/selinux/enforce=1` and
+user 0 `RUNNING_UNLOCKED`. SurfaceFlinger and system_server stayed running;
+S22 services ran, SecureElement's data label was corrected automatically,
+and keystore shared-secret negotiation succeeded. Decompiling the runtime
+and packaged binary policies gives identical policy statements; only debug
+`su` is permissive. No runtime `setenforce` was used.
+
+The first Enforcing image's required smoke test failed: two charger-extcon read denials and
+the previously absent Messaging app. Existing xtra-daemon linker failures
+remain. A Wi-Fi enable test exposed a supplicant startup regression: SELinux
+blocks its initial UID/GID drop, after which it retains only NET_ADMIN/RAW
+and cannot access its own wifi-owned configuration. The test requested Wi-Fi
+disabled again, matching its initial state; no configuration was replaced.
+
+The follow-up grants only SETUID/SETGID to the supplicant domain (the daemon
+drops these Linux capabilities after initialization), labels the PM8916
+charger extcon with `sysfs_extcon`, and allows the USB HAL to read `sysfs_udc`.
+Both full source neverallow checks pass for these changes. The follow-up
+image built successfully in 2:17 and was flashed, super only, with fresh
+explicit approval and no wipe. Compared with the first Enforcing image,
+only five policy/CIL/hash-stamp files changed;
+boot, apps and libraries are unchanged. Strict relinking matches the packaged
+policy, all ten packaged CIL inputs and three hash stamps match, and HAL-only
+VINTF passes. The existing strict kernel VINTF failure remains.
+
+The follow-up booted in about 56 seconds in Enforcing with user 0 unlocked.
+Wi-Fi reached enabled and stayed enabled for the ten-second observation;
+supplicant ran as UID/GID 1010 with NET_ADMIN/RAW only (`CapEff=0x3000`).
+Wi-Fi was then returned to its initial disabled state. The earlier configuration
+access errors are absent. Captured boot and post-test logs contain no supplicant,
+USB-HAL or system_server AVC denials. Charger cable nodes have `sysfs_extcon`.
+SurfaceFlinger and system_server kept the same PIDs across smoke and Wi-Fi tests.
+
+The full smoke test still fails for two SystemUI LE Audio property-read audit
+events and the absent Messaging app; the known xtra-daemon linker failures remain.
+No new Java fatal exception or native fatal signal was found in the capture.
+Network association, traffic, Bluetooth/LE Audio and calls are not established
+by this test. The owner subsequently confirmed the requested desktop,
+keypad/backlight and outer-screen checks. Any further flash needs fresh approval.
+
+The remaining SystemUI denial is traced to SettingsLib's
+`BluetoothUtils.isAudioSharingSupported()`, which reads
+`BluetoothProperties.le_audio_dynamic_switcher_mode()` even with Bluetooth off.
+SystemUI's `android.uid.systemui` uses the normal `platform_app` domain.
+The additional A17 `system/sepolicy` patch grants that domain read-only access
+to the existing private `bluetooth_lea_prop` type; it does not change the
+property values or permit writes. Patch replay and both full source neverallow
+checks pass. The follow-up image built in 2:26 and was flashed super-only
+with fresh approval and no wipe.
+Unpacking it and comparing effective binary policies confirms exactly one
+added rule: `platform_app` may `read/getattr/map/open` `bluetooth_lea_prop`.
+Only four policy/CIL/hash-stamp files changed from the tested Wi-Fi follow-up;
+boot, kernel, apps, libraries and build properties are unchanged. Strict
+relinking, all ten packaged CIL inputs and all three policy stamps pass;
+HAL-only VINTF passes, with the same existing strict kernel VINTF failure.
+
+It booted in about 57 seconds in Enforcing with user 0 unlocked. Boot and
+post-test captures have no SystemUI/platform_app, system_server, supplicant
+or USB-HAL AVC denials. SurfaceFlinger and system_server kept the same PIDs
+through the required smoke and Wi-Fi checks. Wi-Fi was already enabled and
+reconnected to a saved network; three read-only observations over ten seconds
+confirmed connection, supplicant COMPLETED and Android network VALIDATED.
+The supplicant uses UID/GID 1010 with `CapEff=0x3000`. Wi-Fi settings were
+left unchanged; no separate web or throughput test was performed.
+
+The full smoke test now fails only its absent-Messaging role/permission
+checks. Its unexpected-AVC filter passes. This does not mean all logs are
+clean: other diagnostic AVCs and the six known xtra-daemon/libjson linker
+failures remain. No new Java fatal exception or native fatal signal was
+found. SIM was absent. The owner's manual desktop/keypad/outer-screen check
+was on the previous policy follow-up and was not repeated for this rule-only
+change. Camera/audio/Bluetooth/calls remain untested on A17.
 
 The first A17 install used a data/metadata wipe with the owner's explicit
 consent. The ION follow-up replaced only `super`. No general claim about
 preserving data or rolling back to A16 is made: the OS/security-patch
 version change can upgrade software KeyMint blobs.
+
+## SMS client packaging work
+
+The missing SMS app is a product-selection omission: the s22a64 product
+inherits `full_base_telephony.mk`, which supplies the stack without the
+`messaging` client. The shared s22a64 product now selects the existing AOSP
+`messaging` module explicitly. This also corrects the A16 product source,
+but no new A16 image has been built or tested for it.
+
+A17 SERIES reuses the existing A16 Messaging manifest patch, rather than
+copying it: the two requested permissions, RECEIVE_WAP_PUSH and
+READ_CELL_BROADCASTS, back the default SMS app ops. Patch replay against
+the recorded A17 Messaging HEAD passes; both permissions occur once.
+The platform already names `com.android.messaging` as the default SMS app.
+No role selection or permission grant has been forced over ADB.
+The image with Messaging built successfully in 10:31, including 7:25 of
+Soong graph analysis. The packaged APK is `com.android.messaging`, with its
+launcher activity, both permissions and a valid APK v3 signature matching
+the platform certificate. Its preoptimized code is arm64. Both required JNI
+libraries have arm64 builds; AOSP also installs their arm32 variants and a
+byte-identical copy of the already installed arm32 C++ runtime. This does not
+add a second zygote or a 32-bit app.
+
+Unpacked-image comparison confirms that all existing APK/APEX contents and
+the entire SELinux policy are unchanged. Other changes are the new Messaging
+files, its native dependencies, seven NOTICE filename mappings (license texts
+unchanged), and build dates. Boot and kernel are unchanged. HAL-only VINTF
+passes; the existing strict kernel failure remains.
+
+The owner approved a super-only flash without a wipe. It booted in about
+57 seconds in Enforcing. The SMS role and both permissions were assigned
+automatically (`GRANTED_BY_ROLE`), without ADB role or permission commands.
+The required smoke test passes. A separate `am start -W` returned `Status: ok`,
+and the live app process uses `app_process64`; no Messaging crash or system
+process restart was observed. Wi-Fi connection and Android VALIDATED remain
+stable. Visual Messaging UI verification awaits screen wake; actual SMS
+delivery is untested without a SIM. The latest boot also exposed a Widevine
+ION read denial; DRM playback remains untested and no fix is claimed.
+
+## Widevine ION and location-loader work
+
+The legacy Widevine QSEE client still opens `/dev/ion`, while A17 removed
+the old platform `hal_drm` ION grant. The follow-up grants read access only
+to the existing vendor `hal_drm_widevine` domain, without control-device
+write access. Full Android and recovery neverallow checks pass. The stock
+Widevine firmware is present on the phone's firmware mount; this policy
+change alone does not establish L1 or protected playback support.
+
+The xtra-daemon linker failure comes from an unused `libjson.so` DT_NEEDED
+entry in the pinned arm64 `libpdmapper.so`. That binary imports only five
+non-JSON symbols, with no dynamic symbol lookup. No other installed vendor
+ELF needs libjson. The source-only
+[`fix_pdmapper_unused_json.py`](../scripts/aosp17/fix_pdmapper_unused_json.py)
+removes just that entry, validates the input/output SHA256, preserves all
+other dynamic entries and all bytes outside the dynamic table, and checks
+unchanged imports/exports with readelf. It defaults to a dry run and needs
+`--apply --backup <private-path>` to write. No vendor binary is published.
+
+Run it on the prepared source tree before the normal build:
+
+```sh
+python3 ~/scripts/fix_pdmapper_unused_json.py --root ~/aosp17 \
+  --apply --backup ~/logs/aosp17/widevine-xtra-work/libpdmapper.original.so
+```
+
+Re-running it recognizes the checked output without rewriting it. This
+fix needs no JSON compatibility library or new source download.
+
+The final candidate built in 8:33, including a fresh Soong analysis. Its
+effective policy adds exactly one rule for Widevine ION
+`getattr/open/read/ioctl/lock/map`; no write or filesystem-watch permissions
+are added. A prior candidate's standard read macro included watch rights,
+so it was narrowed before any flash. Strict relinking matches the packaged
+policy, with only debug `su` permissive; all ten CIL files and three policy
+hash stamps match. Compared with the tested Messaging image, only vendor
+policy CIL, its compiled policy and libpdmapper contents changed. Existing
+system files, APK/APEX, boot and kernel are unchanged. HAL-only VINTF passes;
+the existing strict kernel failure remains.
+
+A static xtra dependency walk covers 42 ELF files, including its Connectivity
+APEX dependency, with no absent libraries or unresolved strong symbol names.
+This static check alone does not validate runtime namespace/version binding.
+
+With explicit approval, super was flashed without a wipe. It booted in about
+57 seconds in Enforcing, and the required smoke test passes. The packaged
+libpdmapper hash is confirmed on the phone. Xtra-daemon and loc_launcher
+stay running with a stable xtra PID across the checks; the former libjson
+linker failures are absent. The captured crash buffer is empty, with no new
+Java fatal exception or native fatal signal. Messaging's role/permissions,
+real arm64 activity start, and a stable validated Wi-Fi connection pass.
+
+The saved early boot capture exercises Widevine CDM initialization and the
+L1 attempt. There is no ION permission/allocation error or Widevine AVC.
+The operation now reaches secure-app loading, where SCM call `0x72000101`
+returns `-12`; QSEECom reports load ioctl `-22` / userspace errno 22.
+L1 initialization fails and falls back to L3. The old plugin also does not
+support RKPD's `provisioningModel` property. No L1 playback, protected-video
+playback or GNSS assistance/fix result is claimed. Other vendor/diagnostic
+AVCs remain. Messaging's visual check still requires the owner to unlock
+the screen; no PIN or password was entered.
 
 ## Offline validation and limits
 
@@ -120,7 +367,10 @@ Inputs to that setup:
    [patch-bases.json](../scripts/aosp17/patch-bases.json) records the affected
    project HEADs. Some dependency patches apply on the already adjusted A16
    dependency copy, not a pristine upstream tree.
-5. `patch_soong_aosp17.py` supplies the two Go memory environment variables.
+5. Apply the pinned `fix_pdmapper_unused_json.py` prebuilt fixup described
+   above to the private A17 vendor copy, retaining its original-file backup
+   outside the source tree. No vendor binary belongs in this repository.
+6. `patch_soong_aosp17.py` supplies the two Go memory environment variables.
    `hide_test_trees_aosp17.py` prunes unused test bundles and incompatible
    Composer3/system-Bluetooth paths from Soong; it keeps the libraries the
    ROM needs. Its marker list is tracked under `~/logs/aosp17/`.

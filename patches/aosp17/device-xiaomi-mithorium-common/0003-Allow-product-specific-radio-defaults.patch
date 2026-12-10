@@ -1,0 +1,23 @@
+From: CAT S22 build <builder@localhost>
+Subject: [PATCH] Allow products to override common radio defaults
+
+diff --git a/vendor_radio.prop b/vendor_radio.prop
+index 72919fd..a4ae87c 100644
+--- a/vendor_radio.prop
++++ b/vendor_radio.prop
+@@ -1,5 +1,5 @@
+ persist.vendor.radio.mt_sms_ack=30
+-persist.radio.multisim.config=dsds
++persist.radio.multisim.config?=dsds
+ persist.vendor.dpmhalservice.enable=1
+ persist.vendor.radio.apm_sim_not_pwdn=1
+ persist.vendor.radio.custom_ecc=1
+@@ -53,7 +53,7 @@ persist.vendor.data.iwlan.enable=true
+ #
+ # Set network mode to (T/L/G/W/1X/EVDO, T/L/G/W/1X/EVDO) for 7+7 mode device on DSDS mode
+ #
+-ro.telephony.default_network=33,33
++ro.telephony.default_network?=33,33
+ 
+ #
+ # System props for telephony

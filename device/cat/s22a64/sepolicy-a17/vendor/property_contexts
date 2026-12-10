@@ -1,0 +1,5 @@
+# Copyright (C) 2026 The CAT S22 Flip AOSP Go project
+# SPDX-License-Identifier: Apache-2.0
+
+vendor.wlan.driver.config u:object_r:vendor_cat_s22_wifi_config_prop:s0 exact string
+persist.vendor.wlan.dynamic_nv u:object_r:vendor_cat_s22_wifi_nv_prop:s0 exact string

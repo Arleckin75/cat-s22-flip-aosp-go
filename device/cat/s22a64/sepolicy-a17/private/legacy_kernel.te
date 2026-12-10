@@ -1,0 +1,18 @@
+# Copyright (C) 2026 The CAT S22 Flip AOSP Go project
+# SPDX-License-Identifier: Apache-2.0
+
+# 4.19 devtmpfs maintains its own kernel-created device nodes. Android's
+# visible /dev is separately managed and labelled by ueventd. No generic
+# device-node read, write, open or ioctl permission is granted here.
+allow kernel device:dir { write add_name remove_name };
+allow kernel device:chr_file { create setattr };
+# Block nodes need their block-device label from creation, not device:s0.
+type_transition kernel device:blk_file block_device;
+allow kernel block_device:blk_file { create getattr setattr unlink };
+allow kernel device:blk_file getattr;
+
+# Legacy process-group cleanup by these early boot helpers signals children.
+allow { linkerconfig vdc } self:capability kill;
+
+# ueventd can already apply the exact labels before init's ownership setup.
+allow init { sysfs_cat_cover_backlight sysfs_cat_kb_light }:file setattr;

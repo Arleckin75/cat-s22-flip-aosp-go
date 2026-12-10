@@ -1,0 +1,51 @@
+From: CAT S22 build <builder@localhost>
+Subject: [PATCH] Respect A17 runtime and recovery sandbox neverallows
+
+--- a/common/private/fsck_untrusted.te
++++ b/common/private/fsck_untrusted.te
+@@ -1,2 +1,2 @@
+ # External storage
+-allow fsck_untrusted self:capability sys_admin;
++# A17 keeps fsck_untrusted inside its sandbox; no CAP_SYS_ADMIN.
+--- a/common/private/vold.te
++++ b/common/private/vold.te
+@@ -7,5 +7,6 @@
+ allow vold storage_stub_file:dir rw_dir_perms;
+ 
+ # External EXT4/F2FS storage
+-allow vold sdcard_posix:filesystem { relabelto relabelfrom };
++# No context mount to a type outside contextmount_type on A17.
++allow vold sdcard_posix:filesystem relabelfrom;
+ allow vold labeledfs:filesystem relabelfrom;
+--- a/common/private/recovery.te
++++ b/common/private/recovery.te
+@@ -1,7 +1,4 @@
+ recovery_only(`
+-userdebug_or_eng(`
+-permissive recovery;
+-')
+ 
+ # Custom version
+ get_prop(recovery, custom_version_prop)
+@@ -10,20 +7,18 @@
+ allow recovery node:tcp_socket node_bind;
+ allow recovery port:tcp_socket name_bind;
+ allow recovery self:tcp_socket { create_socket_perms_no_ioctl listen accept };
+-allow recovery self:vsock_socket { create_socket_perms_no_ioctl listen accept };
+ get_prop(recovery, adbd_config_prop)
+ 
+ # Volume manager
+ r_dir_file(recovery, sdcard_type)
+ allow recovery block_device:dir create_dir_perms;
+ allow recovery block_device:blk_file { create unlink rw_file_perms };
+-allow recovery self:capability { mknod fsetid };
++allow recovery self:capability fsetid;
+ allow recovery proc_filesystems:file r_file_perms;
+ allow recovery self:netlink_kobject_uevent_socket create_socket_perms_no_ioctl;
+ allow recovery sysfs:file w_file_perms; # writing to /sys/*/uevent during coldboot.
+ allow recovery tmpfs:file link;
+ allow recovery rootfs:dir w_dir_perms;
+-allow recovery rootfs:file { create_file_perms link };
+ allow recovery media_rw_data_file:dir r_dir_perms;
+ allow recovery sysfs_perdev_minors:file r_file_perms;
+ allowxperm recovery block_device:blk_file ioctl { HDIO_GETGEO BLKGETSIZE };

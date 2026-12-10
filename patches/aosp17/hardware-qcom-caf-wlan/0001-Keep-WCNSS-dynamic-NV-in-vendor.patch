@@ -1,0 +1,19 @@
+From: CAT S22 build <builder@localhost>
+Subject: [PATCH] Keep WCNSS dynamic NV state under vendor ownership
+
+--- a/wcnss-service/wcnss_service.c
++++ b/wcnss-service/wcnss_service.c
+@@ -103,11 +103,11 @@
+ 
+ #define MAX_SOC_INFO_NAME_LEN (15)
+ #define MAX_DATA_NVBIN_PATH_LEN (64)
+-#define QRD_DYNAMIC_NV_PROP  "persist.sys.dynamic.nv"
++#define QRD_DYNAMIC_NV_PROP  "persist.vendor.wlan.dynamic_nv"
+ #define QRD_HW_PLATFORM  "QRD"
+ #define QRD_PLATFORM_SUBTYPE_ID  0
+ #define PERSIST_NVFILE    "/persist/WCNSS_qcom_wlan_nv.bin"
+-#define DATA_NVFILE_DIR   "/data/misc/wifi/nvbin/"
++#define DATA_NVFILE_DIR   "/data/vendor/wifi/nvbin/"
+ #define SYSFS_SOCID_PATH1   "/sys/devices/soc0/soc_id"
+ #define SYSFS_SOCID_PATH2   "/sys/devices/system/soc/soc0/id"
+ #define SYSFS_HW_PLATFORM_PATH1  "/sys/devices/soc0/hw_platform"

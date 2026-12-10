@@ -1,0 +1,6 @@
+# Copyright (C) 2026 The CAT S22 Flip AOSP Go project
+# SPDX-License-Identifier: Apache-2.0
+
+# The platform entry for this dedicated UID omits its app-data type.
+# Use the standard app-data label with per-app MLS categories for its cache.
+user=secure_element seinfo=platform name=com.android.se domain=secure_element type=privapp_data_file levelFrom=all

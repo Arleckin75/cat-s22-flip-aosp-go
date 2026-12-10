@@ -26,5 +26,25 @@
   {
     "path": "device/xiaomi/mithorium-common",
     "head": "5e2bf38b709b1f296dfd225f500045bff1e896b7"
+  },
+  {
+    "path": "device/qcom/sepolicy-legacy-um",
+    "head": "8204f3a2895517f82bcc76e69996e51d4ea820fc"
+  },
+  {
+    "path": "hardware/qcom-caf/wlan",
+    "head": "7aa5591c582d07c170b7da9739aa403d020a6a3e"
+  },
+  {
+    "path": "system/sepolicy",
+    "head": "e066568e98d86db31a9346d30977f3632fa7073c"
+  },
+  {
+    "path": "packages/apps/Messaging",
+    "head": "bc5b8a2d4f010b1bec166efea8deb022fd1ee04b"
+  },
+  {
+    "path": "hardware/interfaces",
+    "head": "0162af698935100a590b7359581ac8b1b80693e5"
   }
 ]

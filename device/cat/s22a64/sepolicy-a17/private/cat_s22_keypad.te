@@ -1,0 +1,12 @@
+# Copyright (C) 2026 The CAT S22 Flip AOSP Go project
+# SPDX-License-Identifier: Apache-2.0
+
+# Keypad service: grabs the matrix keypad input device and re-sends its keys
+# through /dev/uinput (keypad.c). Runs as the input user.
+type cat_s22_keypad, domain, coredomain;
+type cat_s22_keypad_exec, system_file_type, exec_type, file_type;
+init_daemon_domain(cat_s22_keypad)
+
+allow cat_s22_keypad input_device:dir r_dir_perms;
+allow cat_s22_keypad input_device:chr_file r_file_perms;
+allow cat_s22_keypad uhid_device:chr_file rw_file_perms;

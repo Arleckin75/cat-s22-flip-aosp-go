@@ -1,0 +1,6 @@
+# Copyright (C) 2026 The CAT S22 Flip AOSP Go project
+# SPDX-License-Identifier: Apache-2.0
+
+# Export only the two domains that need access to vendor-owned sysfs types.
+type cat_s22_cover, domain, coredomain;
+type cat_s22_keylight, domain, coredomain;
