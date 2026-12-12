@@ -30,6 +30,14 @@ TARGET_USES_DEVICE_SPECIFIC_GATEKEEPER := true
 # Common tree: arm64 + arm, Qualcomm HALs, SELinux, Wi-Fi, audio flags
 include device/xiaomi/mithorium-common/BoardConfigCommon.mk
 
+# A17 legacy hardware contract: V30 shipped at device FCM 4; the 4.19 kernel
+# uses Android 12 / kernel FCM 6 requirements. Replace only the donor level
+# fragment; retain all HAL declarations from the common manifest and services.
+ifeq ($(PLATFORM_VERSION),17)
+DEVICE_MANIFEST_FILE := $(filter-out device/xiaomi/mithorium-common/manifest_k4.19.xml,$(DEVICE_MANIFEST_FILE))
+DEVICE_MANIFEST_FILE += device/cat/s22a64/vintf/manifest.xml
+endif
+
 TARGET_BOOTLOADER_BOARD_NAME := QM215
 TARGET_NO_BOOTLOADER := true
 

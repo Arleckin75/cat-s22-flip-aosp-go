@@ -1,0 +1,39 @@
+// SPDX-License-Identifier: Apache-2.0
+// Own boot and shutdown animations: the frames in boot and
+// shutdown (drawn by ../../s22/bootanimation/make_bootanimation.py) are
+// packed uncompressed (-L 0), as bootanimation requires, into
+// /product/media.
+genrule {
+    name: "cat_s22a64_bootanimation_zip",
+    tools: ["soong_zip"],
+    srcs: [
+        "boot/desc.txt",
+        "boot/part*/*.png",
+    ],
+    out: ["bootanimation.zip"],
+    cmd: "DIR=$$(dirname $(location boot/desc.txt)) && " +
+        "$(location soong_zip) -o $(out) -L 0 -C $$DIR -D $$DIR",
+}
+genrule {
+    name: "cat_s22a64_shutdownanimation_zip",
+    tools: ["soong_zip"],
+    srcs: [
+        "shutdown/desc.txt",
+        "shutdown/part*/*.png",
+    ],
+    out: ["shutdownanimation.zip"],
+    cmd: "DIR=$$(dirname $(location shutdown/desc.txt)) && " +
+        "$(location soong_zip) -o $(out) -L 0 -C $$DIR -D $$DIR",
+}
+prebuilt_media {
+    name: "cat_s22a64_bootanimation",
+    src: ":cat_s22a64_bootanimation_zip",
+    filename: "bootanimation.zip",
+    product_specific: true,
+}
+prebuilt_media {
+    name: "cat_s22a64_shutdownanimation",
+    src: ":cat_s22a64_shutdownanimation_zip",
+    filename: "shutdownanimation.zip",
+    product_specific: true,
+}

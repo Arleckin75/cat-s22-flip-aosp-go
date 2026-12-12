@@ -8,6 +8,6 @@ weight 900), licensed under the Apache License, Version 2.0. Only the
 rendered shapes are in the frames; no font file is included.
 
 To regenerate (needs Pillow):
-  make_bootanimation.py <path to Roboto-Regular.ttf> <output directory>
+  make_bootanimation.py <path to Roboto-Regular.ttf> <output directory> [--version 16|17]
 
 https://www.apache.org/licenses/LICENSE-2.0

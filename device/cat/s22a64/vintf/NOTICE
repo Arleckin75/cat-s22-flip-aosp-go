@@ -1,0 +1,16 @@
+The compatibility matrices are unmodified Android Open Source Project
+hardware/interfaces inputs, licensed under Apache-2.0. See LICENSE.
+
+compatibility_matrix.4.xml:
+  android-14.0.0_r1, platform/hardware/interfaces/compatibility_matrices/
+  SHA256: 1df3df6bc7efe4a3d9bdc3d64148d00b871a5a7b590f0423fad11216d125d153
+  https://android.googlesource.com/platform/hardware/interfaces/+/refs/tags/android-14.0.0_r1/compatibility_matrices/compatibility_matrix.4.xml
+
+compatibility_matrix.6.xml:
+  android-16.0.0_r2, platform/hardware/interfaces/compatibility_matrices/
+  Verified byte-identical to the existing AOSP 16 build-tree source.
+  SHA256: 3cb61405c9d65d5f2e428ff24556668d497a83b7330e711520c7a6661d2a3262
+  https://android.googlesource.com/platform/hardware/interfaces/+/refs/tags/android-16.0.0_r2/compatibility_matrices/compatibility_matrix.6.xml
+
+The manifest and module definitions are Copyright (C) 2026 The CAT S22 Flip
+AOSP Go project, Apache-2.0. No stock CAT XML is used here.

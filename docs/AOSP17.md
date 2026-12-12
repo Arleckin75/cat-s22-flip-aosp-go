@@ -2,6 +2,8 @@
 
 **English** | [Русский](AOSP17.ru.md)
 
+Full kernel VINTF now passes for the installed legacy device-FCM-4 / kernel-FCM-6 contract with the real 4.19.325 kernel. Boot `f4bdc830…` and super `b70fe978…` are flashed; full checks used actual phone XML/APEX metadata and `/proc/config.gz`. Smoke passed, user 0 was RUNNING_UNLOCKED, SELinux Enforcing. This is custom legacy support, not Android 17 certification.
+
 This is the experimental Android 17 continuation of [s22a64](S22A64.md),
 based on `android-17.0.0_r1` (`CP2A.260605.016`). The product is
 `aosp_cat_s22a64-cp2a-userdebug`: arm64 applications, one `zygote64`, and
@@ -413,12 +415,12 @@ apps without bottom clipping, and returning home retains the chosen layout.
 
 Equivalent A17-only product RRO sources are `CatS22A64NavigationOverlay` and
 `CatS22A64LauncherOverlay` under `device/cat/s22a64/overlay/`. Their XML and
-local AAPT2 compile/link checks pass. Both RROs are now included and checked
-in the `6cd7127b…` performance image, not flashed: the current base image is
-still `d5885116…` plus the two data-backed trial overlays. Reboot persistence
-has not been tested. Disable `com.android.shell:cats22_navbar_height_test`
-and `com.android.shell:cats22_qsb_height_test` to undo the phone trial.
-No launcher data or icon positions were reset.
+local AAPT2 compile/link checks pass. Both RROs are included in the
+`6cd7127b…` image, now flashed. The built-in overlays are enabled and both
+resource lookups return 0dp after reboot; the former fabricated shell
+overlays are absent. Home and Settings screenshots were inspected with the
+screen on/unlocked, and the owner confirmed the chosen spacing. No launcher
+data or icon positions were reset.
 
 ## Review fixes
 
@@ -509,9 +511,13 @@ Dropping the donor definition is required even with `overrides`: otherwise
 Soong emits two rules for the executable's symbols-install path. The candidate
 also selects `PRODUCT_DEXPREOPT_SPEED_APPS += SystemUI`; this produces
 fully compiled SystemUI code without changing its APK or animation scales.
-The matching image is built and offline-validated, not flashed. The running
-phone uses temporary read-only-partition overlays/bind mounts; a reboot
-removes them.
+The matching image is built, offline-validated and now flashed with owner
+approval, super only and without a wipe. The prior temporary mounts are gone.
+Smoke passes, user 0 is unlocked and SELinux is Enforcing. All 16 performance
+hashes match, the ARM32 plugin is loaded from vendor, a native hint/release
+probe succeeds and the packaged SystemUI OAT has compiler-filter=speed.
+The phone boot hash remains `81fb3e49…`. The owner reconfirmed rotation,
+smoothness and Bluetooth audio after the flash. SIM is absent.
 
 The successful build took 10:22 with two jobs. The private candidate on the
 build host is `~/logs/aosp17/perf-work/candidate-6cd7127b/super.img`,
@@ -557,12 +563,62 @@ warm-up cycles) gave:
 
 The improvement repeats; counters still report some late frames. The owner
 subsequently confirmed that the interface looks smooth after the runtime
-changes. This is owner confirmation on the running phone, not a flash test
-of the prepared image or a numerical comparison with A16 ARM32.
-This comparison includes the SystemUI process restart; no restart-only control was run. It tests the
-runtime change, not the unflashed full image. No A16 numerical frame baseline
+changes. These measurements preceded the later full-image flash; they are
+not a numerical comparison with A16 ARM32. The comparison includes the
+SystemUI process restart; no restart-only control was run. No A16 numerical frame baseline
 is claimed. Animation scales and kernel limits were not changed, GPU/bus
 settings are original, and temporary USB stay-awake was restored to 0.
+
+## Security and kernel compatibility follow-up
+
+After the performance image flash, Widevine still reports `securityLevel=L3`
+through a standalone MediaDrm property query; no playback, provisioning,
+license request or device identifier query was performed. A controlled
+native loader probe used the original V30 ARM32 QSEECom library and the
+installed ARM64 library against the same `widevine` firmware. Both failed:
+user API return -1/errno 22, kernel APP_START returns -EBUSY after retry.
+Replacing only the userspace library did not resolve this load failure.
+Bounded TZ debug-log reads returned no data.
+
+The kernel repository's existing opt-in SMC32 diagnostic candidate is
+`boot-widevine-smc32.img`, 18,982,912 bytes, SHA256
+`567fe61d913e8b1db329cdff76ddc239f7ade336d95a358695169f46a351a5ec`.
+It changes the calling convention only for exact-name Widevine APP_START;
+its source is kernel commit `4276c7594`, with 21 mocked host scenarios.
+It preserves ramdisk/DTB, leaves other trusted-app calls on their current
+transport. The phone test passed boot/smoke but did not restore L1:
+SMC32 APP_START still returns -EBUSY and MediaDrm reports L3. The subsequent
+VINTF boot preserves the diagnostic flags. Factory V30 DRM still needs to
+be measured before the next clean installation.
+
+History review found that V30 ARM32 Keymaster 4/Gatekeeper already booted
+A16 ARM64 with this 4.19 port on December 5. Commit `ff5d5bb` then replaced
+them with AOSP software implementations to remove CAT components, and
+explicitly required a userdata wipe for the backend transition. This is
+integration evidence on A16, not proof of A17 hardware attestation. The
+current A17 FBE and keys use the software backend. Restoring hardware key
+storage requires matched private V30 inputs, the legacy compatibility
+bridge, actual hardware-level checks and a validated data-migration or
+clean-install plan. The active KeyMint/Gatekeeper/PIN services are unchanged.
+See [Android Keystore](https://source.android.com/docs/security/features/keystore).
+
+The assembled donor manifest declares target FCM 7; V30 declares 4. A17
+only packages matrices 7 and newer, so merely changing the target to 4–6
+fails because the older matrices are absent. Tests on temporary copies
+with preserved legacy matrices show additional real constraints: FCM 6
+rejects radio 1.5 as deprecated, whereas FCM 4 passes HAL checks but the
+current kernel fails `CONFIG_FHANDLE=y` (required n). A clearly hypothetical
+copy with device FCM 4, explicit kernel FCM 6 and FHANDLE disabled passes the
+full offline check. The real phone/source/configuration was not changed;
+its original full check still fails. These diagnostic legacy XMLs include
+an input imported from CAT's V30 image and are not publishable source inputs.
+
+A proper legacy-support implementation must restore licensed AOSP matrix
+sources, preserve their HAL/kernel requirements, build the actual kernel
+configuration and validate the resulting image on hardware. The successful
+hypothetical check is not a conformance claim or permission to bypass
+checks. Device and kernel FCM levels describe different contracts; see
+[the AOSP matching rules](https://source.android.com/docs/core/architecture/vintf/match-rules).
 
 ## Offline validation and limits
 
@@ -677,3 +733,105 @@ that the port is complete.
 No images, proprietary files, ADB keys or raw device logs are published.
 The source build still needs private vendor inputs; its images must not be
 distributed as an open-source-only release.
+
+## Boot and shutdown version label (2026-12-12)
+
+`s22a64` now selects its own animation modules with “17 Go” frames, retaining
+the approved colours, timing and 480×640 layout. The common generator accepts
+`--version 17`; its default remains `16` for the separate A16 ARM32 product.
+The regenerated default frames match the original files byte for byte. All
+125 boot frames and 41 shutdown frames passed PNG and stored-ZIP checks;
+the A17 preview was inspected. The updated animation has been flashed; the owner confirmed “17 Go” at boot.
+
+The full build passed (125 execution steps after dependency analysis). An
+independent extraction of `super.img` confirmed both stored ZIPs match the
+source frames byte for byte. Compared with the tested performance image,
+only the two animations, their NOTICE and build timestamps changed. Candidate
+SHA256: `5a944491125d33a09f3bf586fdad13430f7f7b924073eafaae348892dadd9987`
+(1,288,876,392 bytes). Downloaded with matching size/hash and flashed to
+`super` only after explicit owner approval. Boot completed, user 0 was
+RUNNING_UNLOCKED, SELinux Enforcing, and the standard smoke test passed
+(telephony skipped: no SIM). Both installed animation archives match the
+new source frames byte for byte. The phone boot partition hash is unchanged.
+The owner confirmed the “17 Go” boot animation on the phone. Shutdown
+animation playback was not separately checked.
+
+## Widevine SMC32 phone test (2026-12-12)
+
+With explicit owner approval, only boot image `567fe61d…` was flashed;
+the animation/performance super `5a944491…` and userdata were preserved.
+The phone booted, user 0 was RUNNING_UNLOCKED, SELinux Enforcing, and the
+standard smoke test passed (no SIM; telephony skipped). Readback matched
+the complete candidate boot hash and the opt-in flag was present.
+
+**L1 is still not working.** MediaDrm reports L3. Both original V30 ARM32
+and installed ARM64 QSEE loader probes return -1/errno 22; the kernel logs
+actual SMC32 APP_START, raw SCM -12 and mapped -EBUSY, matching the prior
+SMC64 failure. This experiment did not fix the load failure.
+
+A private process-local ioctl trace captured only the Widevine firmware
+load buffers. The V30 and donor buffers are identical (406,693 bytes,
+SHA256 `8258f901ce3691c4f6757c990e158b8cc1843efb3be21ac1bfed0d16e5b8c923`),
+with the same MDT length and ELF64 app architecture. This rules out a
+32/64 userspace difference in those captured bytes; it does not prove
+kernel cache coherency or firmware access to the mapped physical memory.
+No provision/license operation was requested by the probes. The initial
+ARM32 tracing helper recursed into itself and crashed its own process;
+a corrected explicit-libc symbol lookup captured the buffer successfully.
+The ROM processes stayed up, but the diagnostic crash remains in logs.
+
+The 4.9 comparison tree is a community reference, not CAT-published source.
+Its APP_START argument layout matches the existing path. The current kernel
+uses dma-buf cache handling instead of the old ION cache ioctl; its role
+in this failure is unproven. No follow-up kernel/config change was made.
+Current phone boot is `567fe61d…`, not the previous `81fb3e49…` backup.
+
+## Required V30 baseline before a future clean install
+
+Before the next planned clean installation of A17, first test Widevine on
+fully stock V30. Record its actual L1/L3 level, firmware version, bootloader
+state and DRM startup logs. Factory L1 has not been established by the
+existing file/library comparisons. This is a deferred test requirement,
+not authorization to restore V30, wipe data or relock the bootloader now.
+
+## Strict kernel VINTF implementation (2026-12-12)
+
+A17 uses the original S22 device contract (FCM 4) and an explicit Android-12
+kernel contract (FCM 6) for the real 4.19.325 kernel. Only the empty donor
+level-7 fragment is replaced; all HAL declarations and newer matrices remain.
+`device/cat/s22a64/vintf` provides unmodified Apache-2.0 AOSP matrices 4 and 6
+from android-14.0.0_r1 and android-16.0.0_r2, with provenance in NOTICE.
+No CAT matrix is imported. This is custom legacy support, not Android 17
+certification. The kernel repository disables both inherited FHANDLE
+assignments to meet the actual AOSP requirement; EXPORTFS is retained.
+
+A17 enables `PRODUCT_OTA_ENFORCE_VINTF_KERNEL_REQUIREMENTS`. Kernel-version
+availability must not disable the accepted UFFD GC mode: this kernel includes
+userfaultfd and MREMAP_DONTUNMAP backports, verified with a native feature
+probe before and after flashing. `PRODUCT_ENABLE_UFFD_GC=true` is set in the
+leaf product, where it overrides inherited default_art_config.mk. The build
+wrapper rejects an unexpected effective GC value before compilation.
+
+Validated and installed images:
+
+- Boot: `f4bdc83026a69a9b416a1824d6f846905a554af3a2abe435dce5fbcff5927ca5`
+  (18,987,008 bytes), preserving the tested ramdisk, DTB and command line.
+- Super: `b70fe97834ea7252c1e48ee1043683b9beeec3e3cbdec065356f71c4be756fd4`
+  (1,288,888,680 bytes). Besides matrix 4/6, the vendor manifest, generated
+  NOTICE and build dates, all files/symlinks match the accepted animation
+  image, including ART, APK/APEX, SystemUI speed AOT, perf, sensors and policy.
+
+Unpacked partition hashes match; upstream HAL requirements match after
+standard assemble_vintf normalization. Full checkvintf with config extracted
+from the packaged kernel returns 0/COMPATIBLE. The old FHANDLE=y config is
+rejected with 65 specifically for that requirement.
+
+After flashing, installed VINTF XMLs and boot readback match the candidate.
+Actual /proc/config.gz matches the packaged config (SHA256
+`1ee8dc7edf12f32181913a4a496ba63ebdc995be08f2a17e864e5e0be879189a`).
+The standard host checker with the phone's real XML/APEX metadata, properties
+and config returns 0/COMPATIBLE; no checker binary was installed on the phone.
+User 0 is RUNNING_UNLOCKED, SELinux Enforcing, and the standard smoke passes.
+Data, key backend, vbmeta and recovery are preserved. Telephony was skipped
+(no SIM). Full CTS/VTS, a new UI benchmark and a complete physical hardware
+sweep were not run.

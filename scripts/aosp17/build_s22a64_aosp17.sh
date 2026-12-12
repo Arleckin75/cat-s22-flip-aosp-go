@@ -74,6 +74,14 @@ fi
 source build/envsetup.sh
 echo configuring-s22a64 > "$logs/build.stage"
 lunch aosp_cat_s22a64-cp2a-userdebug
+# Kernel metadata must not change the accepted GC profile through inheritance
+# or a version-only heuristic: this 4.19 kernel has the required backports.
+gc_mode=$(get_build_var ENABLE_UFFD_GC)
+printf '%s\n' "$gc_mode" > "$logs/s22a64-uffd-gc.txt"
+if [ "$gc_mode" != true ]; then
+    echo "Expected UFFD GC=true for the S22 backported kernel; got $gc_mode" >&2
+    exit 1
+fi
 if [ "${CAT_S22_A17_HOST_TOOLS_ONLY:-0}" = 1 ]; then
     echo building-s22a64-audit-tools > "$logs/build.stage"
     m checkvintf module-info -j"${CAT_S22_A17_JOBS:-6}" > "$logs/s22a64-host-tools.log" 2>&1

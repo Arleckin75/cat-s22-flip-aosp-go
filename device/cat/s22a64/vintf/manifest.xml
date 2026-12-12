@@ -1,0 +1,5 @@
+<!-- Copyright (C) 2026 The CAT S22 Flip AOSP Go project
+     SPDX-License-Identifier: Apache-2.0 -->
+<manifest version="2.0" type="device" target-level="4">
+    <kernel target-level="6" />
+</manifest>

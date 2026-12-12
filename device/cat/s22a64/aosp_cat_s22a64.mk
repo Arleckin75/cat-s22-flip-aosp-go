@@ -38,6 +38,13 @@ TARGET_USES_DEVICE_SPECIFIC_GATEKEEPER := true
 # Mi-Thorium's mithorium.mk adapted to AOSP 16 (see the file)
 $(call inherit-product, device/cat/s22a64/device.mk)
 
+# Set this in the leaf product: inherited default_art_config.mk otherwise
+# wins over a later inherited device.mk value. This kernel has the required
+# userfaultfd/MREMAP_DONTUNMAP backports (validated on the phone).
+ifeq ($(PLATFORM_VERSION),17)
+PRODUCT_ENABLE_UFFD_GC := true
+endif
+
 # One physical SIM slot, as in stock V30. The common radio property file uses
 # optional defaults through the A17 patch series.
 ifeq ($(PLATFORM_VERSION),17)

@@ -2,6 +2,10 @@
 
 **English** | [Русский](README.ru.md)
 
+The VINTF contract requires kernel commit [`fd9f42615`](https://github.com/Arleckin75/cat-s22-flip-kernel/commit/fd9f4261536c9df0c970596a3533f9d5d4c18393)
+or later with FHANDLE disabled. Rebuild the kernel and refresh the private
+`device/cat/s22a64/prebuilt/Image.gz-dtb` before building this A17 product.
+
 This branch (`develop`) is the work on a 64-bit ROM for the CAT S22 Flip:
 product `aosp_cat_s22a64` (`device/cat/s22a64`), with an A16 baseline and an
 experimental A17 port that booted on 2026-12-10. The
@@ -21,10 +25,13 @@ experimental A17 port that booted on 2026-12-10. The
 
 ## A17 state (2026-12-12)
 
-Performance work has restored QTI CPU boost requests on the running phone
-using a temporary V30 native service/configuration overlay. The matching
-A17 source import and full SystemUI AOT policy are built and offline-validated
-(super `6cd7127b…`), not flashed.
+Full kernel VINTF now passes for the installed legacy device-FCM-4 / kernel-FCM-6 contract with the real 4.19.325 kernel. Boot `f4bdc830…` and super `b70fe978…` are flashed; full checks used actual phone XML/APEX metadata and `/proc/config.gz`. Smoke passed, user 0 was RUNNING_UNLOCKED, SELinux Enforcing. This is custom legacy support, not Android 17 certification.
+
+QTI CPU boosts and SystemUI speed AOT are installed in the A17 image.
+The original performance image `6cd7127b…` was flashed and smoke-tested;
+the current VINTF image retains its performance files and compiled ART
+outputs byte for byte. Temporary service/configuration mounts are no longer used. The owner reconfirmed
+rotation, smoothness and Bluetooth audio after reboot.
 This fixes rejected boost requests; parity with the smooth A16 ARM32 UI is
 not established. Three matched shade runs after full SystemUI compilation
 and restart reduced jank from 36.84% to 12.04–12.38%; some late frames
@@ -46,12 +53,11 @@ both permissions and its 64-bit process/launch are verified. Visual Messaging
 UI verification is pending; actual SMS delivery is untested without a SIM.
 SystemUI's LE Audio property denials are fixed.
 SELinux is now Enforcing; Wi-Fi enable/disable and the supplicant's UID/GID
-drop pass; Wi-Fi reconnects to a saved network and Android reports it validated. HAL-only
-VINTF passes, but strict kernel VINTF fails as on A16 (FCM 7 needs >=5.10.107,
-actual kernel 4.19.325). The owner confirmed the desktop, keypad/backlight
+drop pass; Wi-Fi reconnects to a saved network and Android reports it validated. HAL-only and full kernel VINTF now pass on A17 with the real 4.19.325
+kernel and restored device-FCM-4 / kernel-FCM-6 contract. The owner confirmed the desktop, keypad/backlight
 and outer-screen checks on the previous policy follow-up. Camera, speaker and microphone have not been
-retested on A17; there was no SIM. The old “16 Go”
-boot graphic remains. See [A17 build work and validation](docs/AOSP17.md).
+retested on A17; there was no SIM. The matching “17 Go” boot and shutdown animations have been flashed;
+post-flash smoke and installed archive checks passed. The owner confirmed the “17 Go” boot animation visually; shutdown playback was not separately checked. See [A17 build work and validation](docs/AOSP17.md).
 The Enforcing follow-ups fixed Wi-Fi startup and charger/USB/SystemUI policy denials.
 See [SELinux work](docs/AOSP17.md#selinux-enforcing-work).
 The missing Messaging client is now selected in the product and phone-tested.
@@ -77,7 +83,7 @@ calibration and suspend remain untested. See [sensor work](docs/AOSP17.md#sensor
 
 The owner-approved smaller home-screen bottom gap is active through runtime
 resource overlays. Equivalent A17 product RRO sources are added and locally
-AAPT2-checked and included in the audited `6cd7127b…` image, not flashed.
+AAPT2-checked and active in the flashed `6cd7127b…` image.
 See [home spacing](docs/AOSP17.md#home-screen-bottom-spacing).
 
 ## A16 baseline state (2026-12-05)
@@ -148,3 +154,7 @@ The `vendor` side needs Qualcomm/Xiaomi binaries from Mi-Thorium, the stock
 V30 speaker amplifier profile (CAT/Awinic) and the stock V30 camera stack
 (CAT/Qualcomm), which are never stored here; because of
 them, the built `super.img` must not be shared publicly.
+
+Widevine follow-up (2026-12-12): diagnostic boot `567fe61d…` was flashed
+and passed smoke, but L1 is still broken (L3, SCM APP_START EBUSY with both
+SMC32 and SMC64). Super `5a944491…` and data are preserved.

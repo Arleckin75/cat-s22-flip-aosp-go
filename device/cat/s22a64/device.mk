@@ -374,8 +374,13 @@ MITHORIUM_PRODUCT_PACKAGES += \
 PRODUCT_SOONG_NAMESPACES += vendor/qcom/opensource/data-ipa-cfg-mgr
 endif
 
-# Kernel
+# A17 must enforce the actual kernel requirements during OTA generation.
+ifeq ($(PLATFORM_VERSION),17)
+PRODUCT_OTA_ENFORCE_VINTF_KERNEL_REQUIREMENTS := true
+PRODUCT_PACKAGES += cat_s22a64_framework_matrix_4 cat_s22a64_framework_matrix_6
+else
 PRODUCT_OTA_ENFORCE_VINTF_KERNEL_REQUIREMENTS := false
+endif
 
 # Keymaster HAL
 ifneq ($(TARGET_USES_DEVICE_SPECIFIC_KEYMASTER),true)
@@ -735,8 +740,8 @@ PRODUCT_PACKAGES += \
     CatS22Cover \
     CatS22FrameworkOverlay \
     CatS22SystemUIOverlay \
-    cat_s22_bootanimation \
-    cat_s22_shutdownanimation
+    cat_s22a64_bootanimation \
+    cat_s22a64_shutdownanimation
 
 PRODUCT_COPY_FILES += \
     device/cat/s22a64/cat-s22a64.rc:$(TARGET_COPY_OUT_SYSTEM)/etc/init/cat-s22a64.rc \

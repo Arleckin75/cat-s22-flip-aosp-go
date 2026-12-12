@@ -1,0 +1,26 @@
+// Copyright (C) 2026 The CAT S22 Flip AOSP Go project
+// SPDX-License-Identifier: Apache-2.0
+package {
+    default_applicable_licenses: ["cat_s22a64_legacy_vintf_license"],
+}
+license {
+    name: "cat_s22a64_legacy_vintf_license",
+    license_kinds: ["SPDX-license-identifier-Apache-2.0"],
+    license_text: ["LICENSE", "NOTICE"],
+}
+// Preserve upstream HAL requirements; install only for this A17 product.
+vintf_compatibility_matrix {
+    name: "cat_s22a64_framework_matrix_4",
+    stem: "compatibility_matrix.4.xml",
+    srcs: ["compatibility_matrix.4.xml"],
+}
+vintf_compatibility_matrix {
+    name: "cat_s22a64_framework_matrix_6",
+    stem: "compatibility_matrix.6.xml",
+    srcs: ["compatibility_matrix.6.xml"],
+    kernel_configs: [
+        "kernel_config_s_4.19",
+        "kernel_config_s_5.4",
+        "kernel_config_s_5.10",
+    ],
+}
