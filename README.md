@@ -15,11 +15,21 @@ experimental A17 port that booted on 2026-12-10. The
 | --- | --- |
 | Android | AOSP 17 (`android-17.0.0_r1`), lunch `aosp_cat_s22a64-cp2a-userdebug`; A16 baseline `aosp_cat_s22a64-bp2a-userdebug`. Apps use arm64 only; some native HALs remain arm32. |
 | Kernel | our 4.19, [cat-s22-flip-kernel](https://github.com/Arleckin75/cat-s22-flip-kernel) (branch `main`; the loudspeaker needs `d15040184` or later, CPU frequency scaling, GPU bus scaling and the camera flash `75c12069b` or later; the tag `s22a64-kernel-2026-12-05` is older) |
-| `vendor` | built from the Mi-Thorium msm8937 trees (their Qualcomm/Xiaomi binaries), plus the AOSP software KeyMint and Gatekeeper, our own mixer paths and audio platform info (made from the BSD-licensed Mi-Thorium files), the AOSP 32-bit HIDL camera provider, and stock V30 files: the speaker amplifier profile `aw881xx_acf.bin` (Awinic DSP program and speaker tuning), the 32-bit camera stack (camera HAL, mm-camera, the S22 sensor libraries and tuning), and the private V30 SSC sensor stack in A17 |
+| `vendor` | built from the Mi-Thorium msm8937 trees (their Qualcomm/Xiaomi binaries), plus the AOSP software KeyMint and Gatekeeper, our own mixer paths and audio platform info (made from the BSD-licensed Mi-Thorium files), the AOSP 32-bit HIDL camera provider, and stock V30 files: the speaker amplifier profile `aw881xx_acf.bin` (Awinic DSP program and speaker tuning), the 32-bit camera stack (camera HAL, mm-camera, the S22 sensor libraries and tuning), and the private V30 SSC sensor and performance stacks in A17 |
 | Images built | `boot`, `recovery`, `super` (`system` + `vendor`) |
 | Left on the phone | bootloader, TrustZone, RPM, SBL, modem firmware, DSP, `persist` (stock V30) |
 
 ## A17 state (2026-12-12)
+
+Performance work has restored QTI CPU boost requests on the running phone
+using a temporary V30 native service/configuration overlay. The matching
+A17 source import and full SystemUI AOT policy are built and offline-validated
+(super `6cd7127b…`), not flashed.
+This fixes rejected boost requests; parity with the smooth A16 ARM32 UI is
+not established. Three matched shade runs after full SystemUI compilation
+and restart reduced jank from 36.84% to 12.04–12.38%; some late frames
+remain in the counters. The owner confirmed visually smooth operation
+after the runtime change. See [performance work](docs/AOSP17.md#performance-work).
 
 The A17 single-SIM/IMEI follow-up is flashed and tested. Android sees one
 active phone, returns a nonempty 15-digit IMEI, and exposes no second IMEI.
@@ -67,7 +77,7 @@ calibration and suspend remain untested. See [sensor work](docs/AOSP17.md#sensor
 
 The owner-approved smaller home-screen bottom gap is active through runtime
 resource overlays. Equivalent A17 product RRO sources are added and locally
-AAPT2-checked; a full image containing them has not been built/flashed yet.
+AAPT2-checked and included in the audited `6cd7127b…` image, not flashed.
 See [home spacing](docs/AOSP17.md#home-screen-bottom-spacing).
 
 ## A16 baseline state (2026-12-05)

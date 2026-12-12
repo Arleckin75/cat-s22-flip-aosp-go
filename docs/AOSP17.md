@@ -413,8 +413,8 @@ apps without bottom clipping, and returning home retains the chosen layout.
 
 Equivalent A17-only product RRO sources are `CatS22A64NavigationOverlay` and
 `CatS22A64LauncherOverlay` under `device/cat/s22a64/overlay/`. Their XML and
-local AAPT2 compile/link checks pass. These source RROs have not yet been
-included in a new full-system build or flashed: the current base image is
+local AAPT2 compile/link checks pass. Both RROs are now included and checked
+in the `6cd7127b…` performance image, not flashed: the current base image is
 still `d5885116…` plus the two data-backed trial overlays. Reboot persistence
 has not been tested. Disable `com.android.shell:cats22_navbar_height_test`
 and `com.android.shell:cats22_qsb_height_test` to undo the phone trial.
@@ -475,6 +475,94 @@ and diagnostic/vendor AVCs remain; the logs are not universally clean.
 SIM is absent: real call timing, calls, SMS delivery and IMS remain untested.
 The marker helper passes its isolated host tests and was not rerun in the
 active build tree. Widevine L1 remains unresolved.
+
+## Performance work
+
+The donor QTI performance HAL registered HIDL 2.2 but did not provide working
+boosts. Two faults were reproduced on 2026-12-12: `/vendor/etc/perf` was
+missing, so `libperfconfig` did not recognize QM215 SoC ID 386; after supplying
+the target configuration, `libqti-perfd.so` still failed to load because its
+ARM64 `vendor.qti.memory.pasrmanager@1.1.so` dependency was absent. This is
+separate from the previously fixed system_ext `perfservice` seccomp problem.
+
+The matched V30 ARM32 native service and its seven required libraries, plus
+eight performance configuration files, work with the existing donor ARM32
+and ARM64 HIDL clients. Applications and the single zygote remain ARM64.
+The init service name/path, root identity, SELinux domain and IPerf instances
+are preserved; no PASR hardware service or SELinux allow rule is invented.
+Private files remain outside Git. To import the builder's own V30 inputs:
+
+```sh
+python3 scripts/s22a64/s22a64_install_stock_perf.py \
+  --root ~/aosp17 --stock-vendor ~/stock/aosp16-package/vendor-tree
+# Add --apply after validation; writes only the ignored perf-stock inputs.
+python3 scripts/s22a64/s22a64_drop_prebuilts.py \
+  vendor/xiaomi/mithorium-common-4.19/Android.bp \
+  scripts/aosp17/perf-prebuilt-overrides.txt
+```
+
+The importer pins all 16 source SHA256 values, checks ARM32 ELF identity,
+rejects changed existing destinations and generates the A17 prebuilt override
+and copy list. It keeps both donor client libraries. The build wrapper checks
+the mandatory private inputs and rejects an undropped donor service definition.
+Dropping the donor definition is required even with `overrides`: otherwise
+Soong emits two rules for the executable's symbols-install path. The candidate
+also selects `PRODUCT_DEXPREOPT_SPEED_APPS += SystemUI`; this produces
+fully compiled SystemUI code without changing its APK or animation scales.
+The matching image is built and offline-validated, not flashed. The running
+phone uses temporary read-only-partition overlays/bind mounts; a reboot
+removes them.
+
+The successful build took 10:22 with two jobs. The private candidate on the
+build host is `~/logs/aosp17/perf-work/candidate-6cd7127b/super.img`,
+1,288,929,640 bytes, SHA256
+`6cd7127b0282c71b84151dd255b718f6148f079a141a5df7a0713ae1eb0c6314`.
+The unpacked-image audit verifies all 16 V30 hashes, both unchanged donor
+clients, the same sensor/radio binaries, unchanged existing APKs/APEX,
+SystemUI OAT `compiler-filter=speed`, and both new zero-dimension home RROs.
+Besides dates, the system delta is limited to SystemUI.odex and the two RROs;
+vendor changes are the pinned performance files. Strict CIL relinking matches
+the unchanged packaged policy; HAL-only VINTF passes. Full kernel VINTF
+retains the known exit 65. The host boot image is unchanged; the phone's
+separate current boot is preserved and is outside this candidate's flash scope.
+
+An ARM64 client probe reproduced error `-3` with the donor server and a positive
+handle with the V30 server; release returned 0. During the request, CPU minimum
+frequency rose from 960 to 1305.6 MHz, then returned; the maximum stayed at
+1305.6 MHz. `sched_boost` changed 0 → 1 → 0. The module is loaded and the
+server remains in Enforcing. This establishes working bounded CPU boosts,
+not an overall UI or battery-life improvement.
+
+All accepted UI tests check the screen on/unlocked state. The initial
+screen-off capture is excluded. Matched Settings/launcher runs did not
+establish a consistent frame-rate gain from full AOT compilation or the
+restored CPU boost service. Holding GPU minimum at its supported 400 MHz
+improved completion-time percentiles but did not reduce skipped frames;
+the original 270 MHz minimum and bus settings were restored.
+
+Notification-shade animation does reproduce the reported slowdown: 247
+frames, 36.84% jank, p50 38 ms and p95 77 ms, while GPU p95 was 11 ms.
+The trace points to Compose measurement/layout, animation callbacks and
+allocation/GC work on the SystemUI main thread. Full `speed` compilation
+of SystemUI succeeded. After the owner unlocked the phone, three matched
+runs (eight shade swipes/BACK cycles each, screen-on/unlocked guards and two
+warm-up cycles) gave:
+
+| Metric | Before | After full compilation and restart |
+| --- | --- | --- |
+| Frames with jank | 36.84% | 12.15% / 12.04% / 12.38% |
+| Frame time p50 | 38 ms | 28 / 27 / 25 ms |
+| Frame time p95 | 77 ms | 48 / 53 / 42 ms |
+| NotificationShade main-thread p95, last 120 frames | 50.85 ms | 24.79 / 24.00 / 24.97 ms |
+
+The improvement repeats; counters still report some late frames. The owner
+subsequently confirmed that the interface looks smooth after the runtime
+changes. This is owner confirmation on the running phone, not a flash test
+of the prepared image or a numerical comparison with A16 ARM32.
+This comparison includes the SystemUI process restart; no restart-only control was run. It tests the
+runtime change, not the unflashed full image. No A16 numerical frame baseline
+is claimed. Animation scales and kernel limits were not changed, GPU/bus
+settings are original, and temporary USB stay-awake was restored to 0.
 
 ## Offline validation and limits
 

@@ -782,3 +782,14 @@ ifeq ($(PLATFORM_VERSION),17)
 # buttons, and reserves height for its zero-width hotseat search widget.
 PRODUCT_PACKAGES += CatS22A64NavigationOverlay CatS22A64LauncherOverlay
 endif
+
+ifeq ($(PLATFORM_VERSION),17)
+# The donor perf daemon cannot load its missing ARM64 PASR dependency and has
+# no QM215 target configuration. Use the matched V30 native service/config;
+# apps and zygote remain ARM64 and the donor HIDL clients stay unchanged.
+$(call inherit-product, device/cat/s22a64/perf-stock/perf-stock.mk)
+PRODUCT_PACKAGES += cat_s22_perf_service
+# The shade trace is CPU-bound in Compose layout/recomposition. Compile
+# SystemUI fully at build time instead of waiting for runtime/JIT profiles.
+PRODUCT_DEXPREOPT_SPEED_APPS += SystemUI
+endif

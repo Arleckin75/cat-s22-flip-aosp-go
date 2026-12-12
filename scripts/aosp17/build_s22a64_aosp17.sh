@@ -56,9 +56,21 @@ for path in \
     device/cat/s22a64/sensors-stock/lib/libqmi_csi.so \
     device/cat/s22a64/sensors-stock/bin/sensors.qti \
     device/cat/s22a64/sensors-stock/etc/sensors/sensor_def_qcomdev.conf \
-    device/cat/s22a64/sensors-stock/sensors-stock.mk; do
+    device/cat/s22a64/sensors-stock/sensors-stock.mk \
+    device/cat/s22a64/perf-stock/bin/hw/vendor.qti.hardware.perf@2.2-service \
+    device/cat/s22a64/perf-stock/lib/libqti-perfd.so \
+    device/cat/s22a64/perf-stock/etc/perf/targetconfig.xml \
+    device/cat/s22a64/perf-stock/perf-stock.mk \
+    device/cat/s22a64/perf-stock/Android.bp; do
     test -s "$path" || { echo "Missing required input: $path" >&2; exit 1; }
 done
+# overrides removes the donor from product packages, but Soong still emits
+# its symbols-install edge unless the duplicate prebuilt definition is dropped.
+if grep -q 'name: "vendor.qti.hardware.perf@2.2-service"' \
+    vendor/xiaomi/mithorium-common-4.19/Android.bp; then
+    echo "Drop the donor perf service definition with scripts/aosp17/perf-prebuilt-overrides.txt" >&2
+    exit 1
+fi
 source build/envsetup.sh
 echo configuring-s22a64 > "$logs/build.stage"
 lunch aosp_cat_s22a64-cp2a-userdebug

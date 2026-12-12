@@ -15,3 +15,6 @@ device/cat/s22a64/audio-stock/
 device/cat/s22a64/sensors-stock/
 # Kernel images of s22a64 are built from Arleckin75/cat-s22-flip-kernel, not stored.
 device/cat/s22a64/prebuilt/
+
+# Private V30 performance HAL/config; imported locally, never published.
+device/cat/s22a64/perf-stock/
