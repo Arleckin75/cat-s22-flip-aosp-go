@@ -7,6 +7,21 @@
 soong_namespace {
 }
 
+// Match the S22's hardware navigation and hidden hotseat search row.
+runtime_resource_overlay {
+    name: "CatS22A64NavigationOverlay",
+    product_specific: true,
+    manifest: "overlay/navigation/AndroidManifest.xml",
+    resource_dirs: ["overlay/navigation/res"],
+}
+
+runtime_resource_overlay {
+    name: "CatS22A64LauncherOverlay",
+    product_specific: true,
+    manifest: "overlay/launcher/AndroidManifest.xml",
+    resource_dirs: ["overlay/launcher/res"],
+}
+
 // The vendor fstab; the common tree (mithorium.mk) asks for this module name.
 // The same file goes into the boot ramdisk for first-stage mount
 // (PRODUCT_COPY_FILES in aosp_cat_s22a64.mk).
@@ -14,4 +29,35 @@ prebuilt_etc {
     name: "fstab.qcom",
     src: "fstab.qcom",
     vendor: true,
+}
+
+// Override sensor features also declared by generic handheld XML.
+prebuilt_etc {
+    name: "cat_s22_sensor_features",
+    src: "sensors/cat-s22-sensors.xml",
+    filename: "cat-s22-sensors.xml",
+    sub_dir: "permissions",
+    vendor: true,
+}
+
+// AOSP passthrough wrapper for the private V30 ARM32 SSC sub-HAL.
+// The standard .multihal suffix already has the HAL's SELinux exec label.
+cc_binary {
+    name: "cat_s22_sensors_service",
+    stem: "android.hardware.sensors@1.0-service.multihal",
+    overrides: ["android.hardware.sensors@1.0-service"],
+    relative_install_path: "hw",
+    vendor: true,
+    compile_multilib: "32",
+    srcs: ["sensors/service.cpp"],
+    init_rc: ["sensors/cat-s22-sensors.rc"],
+    shared_libs: [
+        "liblog",
+        "libcutils",
+        "libdl",
+        "libbase",
+        "libutils",
+        "libhidlbase",
+        "android.hardware.sensors@1.0",
+    ],
 }

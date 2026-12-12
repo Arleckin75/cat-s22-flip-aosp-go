@@ -297,6 +297,185 @@ playback or GNSS assistance/fix result is claimed. Other vendor/diagnostic
 AVCs remain. Messaging's visual check still requires the owner to unlock
 the screen; no PIN or password was entered.
 
+## Sensors and automatic rotation
+
+On 2026-12-12 the owner confirmed Bluetooth headphone audio on A17. This does
+not establish the Bluetooth microphone, call audio, codec or LE Audio behavior.
+The owner also reported that rotation failed in all applications. Initial
+read-only ADB checks found `No Sensors on the device`, a null orientation sensor and a
+running HIDL 1.0 wrapper. Framework auto-rotation support is enabled; the
+initial user setting was locked, but enabling it alone cannot supply the
+missing sensors. No user setting has been changed by the agent.
+
+The previous image contained `hals.conf` naming `sensors.ssc.so`, but lacked
+the sub-HAL and `sensors.qti` registry daemon. The kernel exposes
+the SSC `/dev/sensors` interface. The builder's V30 SSC sub-HAL and daemon are
+ARM32. The A17 configuration selects an ARM32 AOSP passthrough wrapper and an ARM32
+AOSP libpower, with the standard `.multihal` executable suffix covered by
+the existing HAL exec label, original service identity and privileges. Its
+registry daemon keeps the stock system/system identity in the existing
+`init.target.rc`; the wrapper's init file does not register it a second time.
+The existing AOSP multi-HAL loads the SSC library directly; no stock multi-HAL
+loader is copied. Apps remain arm64 with one zygote64. A16 product selection,
+kernel and SELinux source are unchanged.
+
+The source-only importer validates five pinned inputs from the builder's own
+V30 vendor tree: `sensors.ssc.so`, `libsensor_reg.so`, `sensors.qti`,
+`libqmi_csi.so` and `sensor_def_qcomdev.conf`. The generated input directory
+`device/cat/s22a64/sensors-stock/` is git-ignored; never publish its contents
+or images containing them. No calibration/registry data from persist is copied
+or overwritten by the importer. It defaults to validation and refuses an
+existing different destination:
+
+```sh
+python3 ~/scripts/s22a64_install_stock_sensors.py --root ~/aosp17 \
+  --stock-vendor ~/stock/aosp16-package/vendor-tree --apply
+```
+
+The saved V30 Android 11 bugreport contains 23 SensorService entries. These
+are logical APIs, including wake-up duplicates and DSP algorithms, not 23
+physical chips. Before the correction A17 reported zero; flashed super
+`d5885116…` now reports all 23, matching V30 names/vendors/versions/types/flags:
+
+| V30 function | Provider/model | Logical entries | Current A17 |
+| --- | --- | ---: | --- |
+| Acceleration, calibrated/uncalibrated, normal/wake-up | Sensortek STK8BA53 | 4 | Enumerated |
+| Proximity, wake-up/non-wake-up | Sensortek STK3X1X | 2 | Enumerated |
+| Ambient light, normal/wake-up | Sensortek STK3X1X | 2 | Enumerated |
+| Barometric pressure, normal/wake-up | InvenSense ICP-10100 | 2 | Enumerated |
+| Step detector and step counter, normal/wake-up | QTI algorithms | 4 | Enumerated |
+| Significant motion and tilt detection | QTI algorithms | 2 | Enumerated |
+| AMD, RMD, Basic Gestures, Facing, Pedometer, Motion Accel, Coarse Motion Classifier | QTI algorithms | 7 | Enumerated |
+
+V30 reports no gyroscope, magnetic-field/compass, rotation-vector, orientation,
+gravity or linear-acceleration API in this dump. This establishes what V30
+exposes, not a physical teardown. Its ambient-light events and automatic
+brightness clients are recorded; the other listed sensor readings were not
+individually exercised by this analysis. The old fusion-state headings in
+SensorService and generic factory-test activities do not establish a gyro.
+
+V30 PackageManager declares six sensor features: accelerometer, barometer,
+light, proximity, step detector and step counter. The previous A17 image
+advertised seven, adding gyroscope and compass while omitting barometer. These inherited Mi-Thorium declarations do not
+match the V30 inventory. The correction removes compass/gyroscope declarations
+and adds barometer, leaving the other five features intact. Full sensor parity
+still requires the restored HAL's observed list and readings on the phone.
+The generic `handheld_core_hardware.xml` also declares compass, so removing
+the standalone XML is insufficient. The A17-only `cat_s22_sensor_features`
+prebuilt installs `cat-s22-sensors.xml` with explicit compass/gyroscope
+`unavailable-feature` entries. SystemConfig applies these removals after all
+feature declarations have been read.
+Lid/Hall input and the touchscreen use separate input drivers and are outside
+this SensorService list.
+
+Super `d5885116…` was flashed with explicit owner approval on 2026-12-12,
+without wiping data or changing boot/recovery/vbmeta. Offline checks passed:
+six effective features, unique init services, source-matching rc/XML, ARM32
+link dependencies, strict CIL and HAL-only VINTF. Apps/APEX, radio/IMEI binaries
+and policy match the previous image. Full kernel VINTF retains known status65.
+Recovery is outside this super-only update and is not certified byte-identical.
+
+Phone smoke passes, SELinux is Enforcing, user0 is RUNNING_UNLOCKED, and the
+actual phone boot readback remains `81fb3e49…`. Both sensor services run as
+system in their original domains with unchanged PIDs884/949 between captures.
+All five private inputs and own rc/XML hashes match; the loaded HAL and daemon
+are ARM32, with sensors.ssc.so present in the HAL's maps. The phone advertises
+exactly the six expected sensor features. No sensor-domain AVC was found in
+the boot/post-test captures; this is not a claim about all other domains.
+
+Calibrated accelerometer events are recorded. The owner enabled automatic
+rotation and confirmed landscape and portrait; the live input viewport trace
+independently records0→1→0, with USER_ROTATION_FREE and the STK8BA53 selected
+by WindowOrientationListener. The capture has been stopped. The old kernel's
+frozen-listener -38 messages remain, while event delivery and rotation work.
+Individual pressure/step/gesture responses, calibration accuracy, suspend and
+energy use remain untested. Importer dry-run/idempotence/changed-file rejection
+passed earlier. Bluetooth playback was confirmed before this sensor update;
+its microphone/call audio/LE Audio were not established by that confirmation.
+
+Changing feature XML inputs also invalidates the generated `RoSystemFeatures`
+Java source and may schedule framework/R8 work. The six-job sensor correction
+build hit the existing memory guard; resume with the same wrapper and
+`CAT_S22_A17_JOBS=2`, keeping `NINJA_HIGHMEM_NUM_JOBS=1` and the guard enabled.
+This changes scheduling only, not the product, output tree or compiler flags.
+
+## Home-screen bottom spacing
+
+The owner-approved layout is active on the phone through two fabricated
+resource overlays: framework `navigation_bar_height=0dp` and Launcher3
+`qsb_widget_height=0dp`. Although the navigation bar was already disabled,
+Launcher3 synthesized a48dp bottom inset and reserved63dp for a zero-width
+hotseat search widget. The trial changes DeviceProfile's bottom inset51→0px
+and QSB height67→0px; the visible gap below the icons shrank from roughly113
+to37px. Home screenshots were inspected, and the owner chose this spacing.
+The app drawer was also inspected with the screen on; it fits all11 visible
+apps without bottom clipping, and returning home retains the chosen layout.
+
+Equivalent A17-only product RRO sources are `CatS22A64NavigationOverlay` and
+`CatS22A64LauncherOverlay` under `device/cat/s22a64/overlay/`. Their XML and
+local AAPT2 compile/link checks pass. These source RROs have not yet been
+included in a new full-system build or flashed: the current base image is
+still `d5885116…` plus the two data-backed trial overlays. Reboot persistence
+has not been tested. Disable `com.android.shell:cats22_navbar_height_test`
+and `com.android.shell:cats22_qsb_height_test` to undo the phone trial.
+No launcher data or icon positions were reset.
+
+## Review fixes
+
+The 2026-12-10 read-only audit found `vendor.perfservice` exiting with SIGSYS
+about every five seconds: minijail rejects `lseek`. The additional A17 vendor
+patch permits only that syscall in the existing perfservice seccomp policy;
+the service binary and the existing mapping/socket restrictions stay unchanged.
+The patch replays against the recorded vendor base and the prepared tree.
+A phone test after an approved flash must establish that the service stays
+running and that no further syscall is rejected. An empty crash buffer alone
+misses this restart loop; check init state, kernel SIGSYS records and minijail.
+
+The shared cover app now starts its conversation timer at precise `ACTIVE`,
+not coarse `OFFHOOK` (which includes dialing and alerting). It preserves the
+start through repeated ACTIVE/hold-resume events, handles ACTIVE arriving before
+OFFHOOK, and clears it when the call ends. Timing is independent of the answer
+vibration setting. The separate precise-state registration remains optional:
+without its permission/events the basic call screen works without an invented
+timer. Host checks exercise 17 timing/vibration cases using the changed Java
+methods; they do not establish real modem/call behavior.
+
+`hide_test_trees_aosp17.py` now exclusively creates tagged `.find-ignore` files
+and removes only recorded markers whose contents still match. Pre-existing,
+user-modified and old untagged markers are preserved, including entries in an
+older helper list: that list cannot establish who originally created them.
+Existing marker lists are therefore not a promise that `revert` unhides all
+previously pruned paths. The helper is a preparation step; do not rerun it
+during an incremental build. Regression checks run without an Android tree:
+
+```sh
+python3 -B -m unittest discover -s tests -v
+```
+
+The image builds successfully. Unpacking super confirms exactly four system
+file changes: CatS22Cover.apk, its arm64 odex/vdex and perfservice.policy. All
+other apps/APEXes, vendor, boot and recovery are unchanged. The APK keeps its
+manifest/resources and verifies with the platform certificate; the seccomp
+policy differs only by `lseek: 1`. Strict SELinux relinking equals the packaged
+baseline policy; all ten CIL files and three policy hash stamps match. Only
+debug `su` is permissive. HAL-only VINTF passes; the existing strict kernel
+VINTF failure remains.
+
+With fresh owner approval, super was flashed without a wipe. The current
+phone boot was preserved byte for byte. Android booted in about 57 seconds,
+Enforcing with user 0 RUNNING_UNLOCKED. The required smoke test and separate
+Messaging activity/arm64-process, single-SIM/IMEI and connected/validated
+Wi-Fi checks pass. Installed cover APK and perfservice policy hashes match
+the audited candidate. Across smoke and more than two minutes of observation,
+perfservice keeps the same PID, has one startup and no SIGSYS or blocked
+syscall records. SurfaceFlinger and system_server keep their PIDs.
+The restart loop is fixed in this observation; this does not establish
+performance or battery-life improvements. Separate QTI PowerHAL boost errors
+and diagnostic/vendor AVCs remain; the logs are not universally clean.
+SIM is absent: real call timing, calls, SMS delivery and IMS remain untested.
+The marker helper passes its isolated host tests and was not rerun in the
+active build tree. Widevine L1 remains unresolved.
+
 ## Offline validation and limits
 
 - Unpacked `super` partitions match the input system/vendor images and

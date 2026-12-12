@@ -18,6 +18,7 @@ import android.os.HandlerThread;
 import android.provider.CallLog;
 import android.provider.ContactsContract;
 import android.provider.Telephony;
+import android.telephony.PreciseCallState;
 import android.telephony.ServiceState;
 import android.telephony.SignalStrength;
 import android.telephony.SubscriptionManager;
@@ -41,6 +42,7 @@ final class StateTracker {
     private final Map<String, String> mState = new LinkedHashMap<>();
     private String mLastWritten = "";
     private int mCallState = TelephonyManager.CALL_STATE_IDLE;
+    private long mCallSinceMs;
     private String mIncomingNumber = "";
     private int mMissed = -1;
     private int mSms = -1;
@@ -55,7 +57,7 @@ final class StateTracker {
         HandlerThread thread = new HandlerThread("cover-state");
         thread.start();
         mHandler = new Handler(thread.getLooper());
-        mAnswerVibration = new AnswerVibration(context, mHandler);
+        mAnswerVibration = new AnswerVibration(context, mHandler, this::onPreciseCallState);
         mState.put("call", "idle");
         mState.put("seq", "0");
         mState.put("signal", "-1");
@@ -192,12 +194,35 @@ final class StateTracker {
         if (state == previous) return;
         mCallState = state;
         Log.i(TAG, "call state " + previous + " -> " + state);
-        if (state == TelephonyManager.CALL_STATE_OFFHOOK) {
-            mState.put("call_since", String.valueOf(System.currentTimeMillis()));
+        if (state == TelephonyManager.CALL_STATE_IDLE) {
+            mIncomingNumber = "";
+            mCallSinceMs = 0;
         }
-        if (state == TelephonyManager.CALL_STATE_IDLE) mIncomingNumber = "";
         updateCall();
         if (state == TelephonyManager.CALL_STATE_IDLE) refreshCounts();
+    }
+
+    private void onPreciseCallState(PreciseCallState state) {
+        boolean active = state.getForegroundCallState() == PreciseCallState.PRECISE_CALL_STATE_ACTIVE
+                || state.getBackgroundCallState() == PreciseCallState.PRECISE_CALL_STATE_ACTIVE;
+        if (active && mCallSinceMs == 0) {
+            // Precise ACTIVE can arrive before the coarse OFFHOOK callback.
+            // Retain the timestamp separately until updateCall can publish it.
+            mCallSinceMs = System.currentTimeMillis();
+        } else if (callEnded(state.getForegroundCallState())
+                && callEnded(state.getBackgroundCallState())
+                && callEnded(state.getRingingCallState())) {
+            // Also discard a late ACTIVE followed by precise IDLE after the
+            // coarse IDLE was already delivered. Do not leak it into the next call.
+            mCallSinceMs = 0;
+        }
+        updateCall();
+    }
+
+    private static boolean callEnded(int state) {
+        return state == PreciseCallState.PRECISE_CALL_STATE_IDLE
+                || state == PreciseCallState.PRECISE_CALL_STATE_DISCONNECTED
+                || state == PreciseCallState.PRECISE_CALL_STATE_NOT_VALID;
     }
 
     private final class Callback extends TelephonyCallback implements
@@ -236,10 +261,14 @@ final class StateTracker {
             default: call = "idle";
         }
         mState.put("call", call);
+        if (mCallState == TelephonyManager.CALL_STATE_OFFHOOK && mCallSinceMs > 0) {
+            mState.put("call_since", String.valueOf(mCallSinceMs));
+        } else {
+            mState.remove("call_since");
+        }
         if (call.equals("idle")) {
             mState.put("call_name", "");
             mState.put("call_number", "");
-            mState.remove("call_since");
         } else if (!mIncomingNumber.isEmpty()) {
             mState.put("call_number", mIncomingNumber);
             mState.put("call_name", contactName(mIncomingNumber));

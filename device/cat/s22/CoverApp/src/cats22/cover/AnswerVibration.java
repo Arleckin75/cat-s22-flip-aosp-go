@@ -9,11 +9,13 @@ import android.telephony.TelephonyCallback;
 import android.telephony.TelephonyManager;
 import android.util.Log;
 
+import java.util.function.Consumer;
+
 /**
  * One short vibration when the other side answers an outgoing call, as on the
  * stock firmware ("vibrate_answer" setting). Kept apart from StateTracker's
- * callback: READ_PRECISE_PHONE_STATE comes from the platform certificate, and
- * if it were missing only this feature would stop, not the cover call state.
+ * callback: READ_PRECISE_PHONE_STATE comes from the platform certificate. If
+ * unavailable, vibration and timing stop while the basic call screen remains.
  */
 final class AnswerVibration {
     private static final String TAG = "CatS22Cover";
@@ -21,12 +23,15 @@ final class AnswerVibration {
 
     private final Context mContext;
     private final Handler mHandler;
+    private final Consumer<PreciseCallState> mOnPreciseCallState;
     private Callback mCallback;
     private TelephonyManager mRegisteredOn;
 
-    AnswerVibration(Context context, Handler handler) {
+    AnswerVibration(Context context, Handler handler,
+            Consumer<PreciseCallState> onPreciseCallState) {
         mContext = context;
         mHandler = handler;
+        mOnPreciseCallState = onPreciseCallState;
     }
 
     /** Called on the handler thread whenever StateTracker picks a subscription. */
@@ -51,6 +56,9 @@ final class AnswerVibration {
             if (this != mCallback) return;
             int previous = mForeground;
             mForeground = state.getForegroundCallState();
+            // The cover timer also needs precise ACTIVE and end-of-call
+            // events, regardless of the optional answer vibration setting.
+            mOnPreciseCallState.accept(state);
             boolean outgoing = previous == PreciseCallState.PRECISE_CALL_STATE_DIALING
                     || previous == PreciseCallState.PRECISE_CALL_STATE_ALERTING;
             if (outgoing && mForeground == PreciseCallState.PRECISE_CALL_STATE_ACTIVE

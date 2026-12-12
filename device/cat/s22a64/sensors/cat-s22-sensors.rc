@@ -1,0 +1,14 @@
+# Copyright (C) 2026 The CAT S22 Flip AOSP Go project
+# SPDX-License-Identifier: Apache-2.0
+
+# AOSP HAL wrapper: standard multihal exec label, original name/privileges.
+service vendor.sensors-hal-1-0 /vendor/bin/hw/android.hardware.sensors@1.0-service.multihal
+    interface android.hardware.sensors@1.0::ISensors default
+    class hal
+    user system
+    group system wakelock uhid context_hub
+    capabilities BLOCK_SUSPEND
+    rlimit rtprio 10 10
+
+# Registry daemon vendor.sensors.qti is already defined in init.target.rc
+# and started by init.qcom.sensors.sh; do not register the service twice.

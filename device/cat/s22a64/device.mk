@@ -65,8 +65,7 @@ PRODUCT_COPY_FILES += \
     frameworks/native/data/etc/android.hardware.location.gps.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.location.gps.xml \
     frameworks/native/data/etc/android.hardware.opengles.aep.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.opengles.aep.xml \
     frameworks/native/data/etc/android.hardware.sensor.accelerometer.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.sensor.accelerometer.xml \
-    frameworks/native/data/etc/android.hardware.sensor.compass.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.sensor.compass.xml \
-    frameworks/native/data/etc/android.hardware.sensor.gyroscope.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.sensor.gyroscope.xml \
+    frameworks/native/data/etc/android.hardware.sensor.barometer.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.sensor.barometer.xml \
     frameworks/native/data/etc/android.hardware.sensor.light.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.sensor.light.xml \
     frameworks/native/data/etc/android.hardware.sensor.proximity.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.sensor.proximity.xml \
     frameworks/native/data/etc/android.hardware.sensor.stepcounter.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.sensor.stepcounter.xml \
@@ -593,9 +592,17 @@ PRODUCT_AAPT_PREF_CONFIG ?= xhdpi
 # Sensors
 MITHORIUM_PRODUCT_PACKAGES += \
     android.hardware.sensors@1.0-impl \
-    android.hardware.sensors@1.0-service \
     libpower.vendor:64 \
     libsensorndkbridge
+
+ifeq ($(PLATFORM_VERSION),17)
+# The V30 SSC sub-HAL and registry daemon are ARM32. The AOSP wrapper must
+# use the same ABI to load them; application ABI/zygote selection is unchanged.
+MITHORIUM_PRODUCT_PACKAGES += cat_s22_sensors_service cat_s22_sensor_features libpower.vendor:32
+$(call inherit-product, device/cat/s22a64/sensors-stock/sensors-stock.mk)
+else
+MITHORIUM_PRODUCT_PACKAGES += android.hardware.sensors@1.0-service
+endif
 
 # Shims
 PRODUCT_PACKAGES += \
@@ -769,3 +776,9 @@ PRODUCT_PACKAGES += \
 
 PRODUCT_COPY_FILES += \
     device/cat/s22/cat-s22-low-ram.xml:$(TARGET_COPY_OUT_PRODUCT)/etc/permissions/cat-s22-low-ram.xml
+
+ifeq ($(PLATFORM_VERSION),17)
+# Launcher3 otherwise estimates a 48dp navigation inset despite the hardware
+# buttons, and reserves height for its zero-width hotseat search widget.
+PRODUCT_PACKAGES += CatS22A64NavigationOverlay CatS22A64LauncherOverlay
+endif

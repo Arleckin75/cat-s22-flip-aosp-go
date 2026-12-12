@@ -46,5 +46,9 @@
   {
     "path": "hardware/interfaces",
     "head": "0162af698935100a590b7359581ac8b1b80693e5"
+  },
+  {
+    "path": "vendor/xiaomi/mithorium-common-4.19",
+    "head": "7dcd4a3aa6020e0ee4c98aca78e8b67d87df9144"
   }
 ]

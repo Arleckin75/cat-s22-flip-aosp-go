@@ -15,11 +15,11 @@ experimental A17 port that booted on 2026-12-10. The
 | --- | --- |
 | Android | AOSP 17 (`android-17.0.0_r1`), lunch `aosp_cat_s22a64-cp2a-userdebug`; A16 baseline `aosp_cat_s22a64-bp2a-userdebug`. Apps use arm64 only; some native HALs remain arm32. |
 | Kernel | our 4.19, [cat-s22-flip-kernel](https://github.com/Arleckin75/cat-s22-flip-kernel) (branch `main`; the loudspeaker needs `d15040184` or later, CPU frequency scaling, GPU bus scaling and the camera flash `75c12069b` or later; the tag `s22a64-kernel-2026-12-05` is older) |
-| `vendor` | built from the Mi-Thorium msm8937 trees (their Qualcomm/Xiaomi binaries), plus the AOSP software KeyMint and Gatekeeper, our own mixer paths and audio platform info (made from the BSD-licensed Mi-Thorium files), the AOSP 32-bit HIDL camera provider, and stock V30 files: the speaker amplifier profile `aw881xx_acf.bin` (Awinic DSP program and speaker tuning) and the 32-bit camera stack (camera HAL, mm-camera, the S22 sensor libraries and tuning) |
+| `vendor` | built from the Mi-Thorium msm8937 trees (their Qualcomm/Xiaomi binaries), plus the AOSP software KeyMint and Gatekeeper, our own mixer paths and audio platform info (made from the BSD-licensed Mi-Thorium files), the AOSP 32-bit HIDL camera provider, and stock V30 files: the speaker amplifier profile `aw881xx_acf.bin` (Awinic DSP program and speaker tuning), the 32-bit camera stack (camera HAL, mm-camera, the S22 sensor libraries and tuning), and the private V30 SSC sensor stack in A17 |
 | Images built | `boot`, `recovery`, `super` (`system` + `vendor`) |
 | Left on the phone | bootloader, TrustZone, RPM, SBL, modem firmware, DSP, `persist` (stock V30) |
 
-## A17 state (2026-12-10)
+## A17 state (2026-12-12)
 
 The A17 single-SIM/IMEI follow-up is flashed and tested. Android sees one
 active phone, returns a nonempty 15-digit IMEI, and exposes no second IMEI.
@@ -39,7 +39,7 @@ SELinux is now Enforcing; Wi-Fi enable/disable and the supplicant's UID/GID
 drop pass; Wi-Fi reconnects to a saved network and Android reports it validated. HAL-only
 VINTF passes, but strict kernel VINTF fails as on A16 (FCM 7 needs >=5.10.107,
 actual kernel 4.19.325). The owner confirmed the desktop, keypad/backlight
-and outer-screen checks on the previous policy follow-up. Camera and audio have not been
+and outer-screen checks on the previous policy follow-up. Camera, speaker and microphone have not been
 retested on A17; there was no SIM. The old “16 Go”
 boot graphic remains. See [A17 build work and validation](docs/AOSP17.md).
 The Enforcing follow-ups fixed Wi-Fi startup and charger/USB/SystemUI policy denials.
@@ -52,6 +52,23 @@ buffer is empty. Widevine's ION denial is fixed; L1 initialization still fails
 at the SCM secure-app load and falls back to L3. Protected playback and GNSS
 fix are untested; other diagnostic/vendor AVCs remain. See
 [the follow-up](docs/AOSP17.md#widevine-ion-and-location-loader-work).
+
+The review fixes are built and offline-checked: a narrow perfservice seccomp correction,
+cover call timing from precise ACTIVE, and preservation of pre-existing
+Soong ignore markers. The image is flashed; smoke and perfservice stability
+checks pass. Real call timing remains untested without a SIM; see
+[review fixes](docs/AOSP17.md#review-fixes).
+
+The owner confirmed Bluetooth headphone audio before the sensor update.
+The sensor correction is flashed (super `d5885116…`, 2026-12-12): all 23 V30
+sensor entries match, smoke passes, and the owner and live display trace confirm
+automatic rotation in both directions. Individual pressure/step responses,
+calibration and suspend remain untested. See [sensor work](docs/AOSP17.md#sensors-and-automatic-rotation).
+
+The owner-approved smaller home-screen bottom gap is active through runtime
+resource overlays. Equivalent A17 product RRO sources are added and locally
+AAPT2-checked; a full image containing them has not been built/flashed yet.
+See [home spacing](docs/AOSP17.md#home-screen-bottom-spacing).
 
 ## A16 baseline state (2026-12-05)
 

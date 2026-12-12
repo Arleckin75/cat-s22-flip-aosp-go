@@ -50,7 +50,13 @@ for path in \
     device/cat/s22a64/prebuilt/dtbo.img \
     device/cat/s22a64/audio-stock/firmware/aw881xx_acf.bin \
     device/cat/s22a64/audio/mixer_paths.xml \
-    device/cat/s22a64/audio/audio_platform_info_intcodec.xml; do
+    device/cat/s22a64/audio/audio_platform_info_intcodec.xml \
+    device/cat/s22a64/sensors-stock/lib/sensors.ssc.so \
+    device/cat/s22a64/sensors-stock/lib/libsensor_reg.so \
+    device/cat/s22a64/sensors-stock/lib/libqmi_csi.so \
+    device/cat/s22a64/sensors-stock/bin/sensors.qti \
+    device/cat/s22a64/sensors-stock/etc/sensors/sensor_def_qcomdev.conf \
+    device/cat/s22a64/sensors-stock/sensors-stock.mk; do
     test -s "$path" || { echo "Missing required input: $path" >&2; exit 1; }
 done
 source build/envsetup.sh

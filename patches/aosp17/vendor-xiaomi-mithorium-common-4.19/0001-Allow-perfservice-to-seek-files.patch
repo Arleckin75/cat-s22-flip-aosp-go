@@ -1,0 +1,18 @@
+From: CAT S22 build <builder@localhost>
+Subject: [PATCH] Allow perfservice to seek files under A17 libc
+
+The arm64 service exits with SIGSYS immediately after minijail reports
+"blocked syscall: lseek". Permit file-offset changes without disabling
+seccomp or changing the existing mapping/socket restrictions.
+
+diff --git a/proprietary/system_ext/etc/seccomp_policy/perfservice.policy b/proprietary/system_ext/etc/seccomp_policy/perfservice.policy
+--- a/proprietary/system_ext/etc/seccomp_policy/perfservice.policy
++++ b/proprietary/system_ext/etc/seccomp_policy/perfservice.policy
+@@ -28,6 +28,7 @@
+ openat: 1
+ read: 1
+ close: 1
++lseek: 1
+ fstat: 1
+ readlinkat: 1
+ newfstatat: 1

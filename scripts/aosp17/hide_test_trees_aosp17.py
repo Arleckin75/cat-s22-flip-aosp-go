@@ -2,16 +2,24 @@
 # SPDX-License-Identifier: Apache-2.0
 """Hide test-only trees from Soong in ~/aosp17 with .find-ignore, keeping the paths other modules need.
 The keep list includes libraries/defaults used outside the hidden trees; cts/Android.bp stays visible.
-`python3 this.py revert` removes all markers it created (recorded in ~/logs/aosp17/find-ignore.list)."""
+`python3 this.py revert` removes its unchanged, tagged markers recorded in
+~/logs/aosp17/find-ignore.list. Pre-existing and older untagged markers stay."""
 import os, sys
 from pathlib import Path
 
 root = Path.home() / 'aosp17'
 record = Path.home() / 'logs/aosp17/find-ignore.list'
+marker_content = b'# Created by the CAT S22 A17 test-tree helper\n'
 if record.exists():
-    for line in record.read_text().split():
+    for line in record.read_text().splitlines():
+        if not line:
+            continue
         p = root / line / '.find-ignore'
-        if p.exists():
+        if not p.parent.resolve().is_relative_to(root.resolve()):
+            raise ValueError('Marker path is outside the source tree: ' + line)
+        # Older lists also included pre-existing markers. Their ownership
+        # cannot be recovered; preserve them rather than unhide other work.
+        if not p.is_symlink() and p.is_file() and p.read_bytes() == marker_content:
             p.unlink()
     record.unlink()
 if len(sys.argv) > 1 and sys.argv[1] == 'revert':
@@ -39,7 +47,14 @@ hide_whole = [
 hidden = []
 
 def hide(rel):
-    (root / rel / '.find-ignore').touch()
+    marker = root / rel / '.find-ignore'
+    if not marker.parent.resolve().is_relative_to(root.resolve()):
+        raise ValueError('Marker path is outside the source tree: ' + rel)
+    try:
+        with marker.open('xb') as stream:
+            stream.write(marker_content)
+    except FileExistsError:
+        return  # Do not claim or modify somebody else's marker.
     hidden.append(rel)
 
 def hide_siblings(base, keeps):
@@ -62,5 +77,6 @@ hide_siblings("development", ["sdk", "samples/AconfigDemo", "samples/SceneTransi
 for d in hide_whole:
     if (root / d).is_dir():
         hide(d)
+record.parent.mkdir(parents=True, exist_ok=True)
 record.write_text('\n'.join(hidden) + '\n')
-print('hidden', len(hidden), 'dirs')
+print('created', len(hidden), 'markers; pre-existing markers preserved')
