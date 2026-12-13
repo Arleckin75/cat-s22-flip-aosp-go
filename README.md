@@ -5,6 +5,10 @@
 The VINTF contract requires kernel commit [`fd9f42615`](https://github.com/Arleckin75/cat-s22-flip-kernel/commit/fd9f4261536c9df0c970596a3533f9d5d4c18393)
 or later with FHANDLE disabled. Rebuild the kernel and refresh the private
 `device/cat/s22a64/prebuilt/Image.gz-dtb` before building this A17 product.
+Production `user` also requires the kernel's `CAT_S22_KERNEL_VARIANT=user`
+profile, which disables debugfs; the default kernel profile is diagnostic.
+That profile is available in kernel commit
+[`09838b7bc`](https://github.com/Arleckin75/cat-s22-flip-kernel/commit/09838b7bc495c6885b1713c320e51b8ab238d13b).
 
 This branch (`develop`) is the work on a 64-bit ROM for the CAT S22 Flip:
 product `aosp_cat_s22a64` (`device/cat/s22a64`), with an A16 baseline and an
@@ -12,8 +16,29 @@ experimental A17 port that booted on 2026-12-10. The
 32-bit Go ROM is in the branch
 [`cat-s22-flip-aosp-go-32`](https://github.com/Arleckin75/cat-s22-flip-aosp-go/tree/cat-s22-flip-aosp-go-32).
 
-> **Not for users yet.** A userdebug development build with SELinux
-> Enforcing (debug `su` remains permissive), tested on one phone. There are no release images.
+> **No public image release yet.** The signed production `user` candidate
+> boots after a fresh V30 restoration and clean installation on the project phone.
+
+Production `user` and release signing are implemented. See
+[release preparation](docs/RELEASE_A17.md) for key custody, signing and the
+clean-install validation. Actual A17 boot, `user`/`release-keys`, Enforcing,
+unlocked user and non-root authorized ADB are verified; standard smoke passed.
+The production candidate now passes compilation, APK/APEX signature audits
+and full offline image/VINTF checks with debugfs disabled.
+Installation follows [full V30 restoration, then clean signed A17](docs/FLASHING_A17.md).
+
+Hardware-key restoration is prepared as the separate A17 product
+`aosp_cat_s22a64_hwkeys`. It uses private V30 Keymaster/Gatekeeper inputs;
+the normal product keeps software-backed keys. The hardware product is not
+an upgrade for existing software-backed data. Its build and offline VINTF checks
+pass; its clean-install attempt stalled at the CAT logo and did not validate
+hardware protection on A17. The experiment is paused. The phone was restored
+through stock V30 to software-backed A17 (`b70fe978…`), booted and unlocked.
+See [the hardware-key work](docs/AOSP17.md#experimental-hardware-key-product).
+
+For owner-operated outdoor GNSS and sensor checks, the separately installed
+[offline field-check app](tools/field-check/README.md) records on the phone
+without USB. It is a development tool, not part of the ROM.
 
 | Part | 64-bit ROM |
 | --- | --- |
@@ -55,8 +80,10 @@ SystemUI's LE Audio property denials are fixed.
 SELinux is now Enforcing; Wi-Fi enable/disable and the supplicant's UID/GID
 drop pass; Wi-Fi reconnects to a saved network and Android reports it validated. HAL-only and full kernel VINTF now pass on A17 with the real 4.19.325
 kernel and restored device-FCM-4 / kernel-FCM-6 contract. The owner confirmed the desktop, keypad/backlight
-and outer-screen checks on the previous policy follow-up. Camera, speaker and microphone have not been
-retested on A17; there was no SIM. The matching “17 Go” boot and shutdown animations have been flashed;
+and outer-screen checks on the previous policy follow-up. On December 13,
+both cameras saved JPEGs, rear 1080p video recorded and decoded successfully,
+and the owner confirmed recorded sound and Gallery video playback. There was
+no SIM. The matching “17 Go” boot and shutdown animations have been flashed;
 post-flash smoke and installed archive checks passed. The owner confirmed the “17 Go” boot animation visually; shutdown playback was not separately checked. See [A17 build work and validation](docs/AOSP17.md).
 The Enforcing follow-ups fixed Wi-Fi startup and charger/USB/SystemUI policy denials.
 See [SELinux work](docs/AOSP17.md#selinux-enforcing-work).

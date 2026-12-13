@@ -1,0 +1,21 @@
+From: CAT S22 build <builder@localhost>
+Subject: [PATCH] Scope the sensor debug property permission to debug builds
+
+Qualcomm's vendor/test/property.te declares vendor_sensors_dbg_prop only
+for userdebug and eng. The inherited vendor_init permission was unconditional,
+so compiling a user policy failed with an unknown type. Match the declaration's
+build scope without adding the debug property to production policy.
+
+diff --git a/sepolicy/vendor/vendor_init.te b/sepolicy/vendor/vendor_init.te
+--- a/sepolicy/vendor/vendor_init.te
++++ b/sepolicy/vendor/vendor_init.te
+@@ -36,5 +36,8 @@ set_prop(vendor_init, vendor_bservice_prop);
+ set_prop(vendor_init, vendor_dataqdp_prop);
+ set_prop(vendor_init, vendor_fm_prop);
+ set_prop(vendor_init, vendor_qcom_ims_prop);
+-set_prop(vendor_init, vendor_sensors_dbg_prop);
++# Qualcomm declares this debug property only in userdebug/eng policy.
++userdebug_or_eng(`
++  set_prop(vendor_init, vendor_sensors_dbg_prop)
++')
+ set_prop(vendor_init, vendor_video_prop);

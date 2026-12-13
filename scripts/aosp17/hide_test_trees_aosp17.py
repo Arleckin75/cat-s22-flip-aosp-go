@@ -73,7 +73,9 @@ def hide_siblings(base, keeps):
 
 hide_siblings('cts', [k.split('/', 1)[1] for k in keep if k.startswith('cts/')])
 hide_siblings('platform_testing', [k.split('/', 1)[1] for k in keep if k.startswith('platform_testing/')])
-hide_siblings("development", ["sdk", "samples/AconfigDemo", "samples/SceneTransitionLayoutDemo", "cmds/monkey"])
+# The image/signing toolchain requires care_map_generator -> python-symbol.
+# Its definition lives here even though neighbouring modules are host tests.
+hide_siblings("development", ["sdk", "scripts", "samples/AconfigDemo", "samples/SceneTransitionLayoutDemo", "cmds/monkey"])
 for d in hide_whole:
     if (root / d).is_dir():
         hide(d)

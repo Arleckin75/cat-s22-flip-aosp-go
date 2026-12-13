@@ -2,6 +2,80 @@
 
 **English** | [Русский](AOSP17.ru.md)
 
+On December 13 the signed production `user` candidate was installed after a
+fresh complete V30 restoration and verified Android 11 boot. Actual A17 boot
+is confirmed: build `s22a17.20261213.01`, API 37, `user`/`release-keys`,
+Enforcing, user unlocked, authenticated non-root ADB. Data is F2FS, metadata
+is ext4, and debugfs is absent. Framework, SystemUI and ART hashes match the
+independently audited signed images. Standard smoke passed: cover/keypad/keylight,
+WebView, Messaging role/permissions/startup and Gallery removal/restore without
+system_server restart. The captured crash buffer has no fatal entries; the
+smoke's denial filter passed. Telephony was skipped because no SIM is present.
+See [release preparation](RELEASE_A17.md) and [clean installation](FLASHING_A17.md).
+The product keeps software KeyMint/Gatekeeper; the hardware-key experiment is paused.
+
+## Camera, video and recorded audio checks
+
+Verified on the restored software-backed A17 on December 13, 2026:
+
+- Rear camera: live frame counters advance, autofocus reports focused;
+  saved JPEG 1944×2592, 1,017,133 bytes, decoded and visually inspected.
+- Front camera: live preview inspected and frame counter advances;
+  saved JPEG 1200×1600 decodes successfully.
+- Rear video: MP4 finalized correctly, 1920×1080 H.264 Baseline,
+  1,922 frames / 64.835 seconds (~29.64 fps), AAC 48 kHz stereo.
+  Full local audio/video decode returned 0 with no decoder errors.
+- The owner confirmed recorded sound was audible and the video played
+  through Gallery. On-phone NuPlayer also reported an active Qualcomm AVC
+  decoder with progressing frames; video output was visually observed.
+
+The initial camera errors happened during locked-screen/activity transitions;
+subsequent preview and captures worked. Early black playback screenshots did
+not establish a decoder failure. The first WAV-preview launches actually
+failed with EACCES when given an unindexed file URI; command `Status: ok`
+did not establish playback. Scanning this test file into MediaStore and
+opening its content URI with a read grant fixed access. Actual Music playback
+was then verified: active track, speaker route, advancing written frames
+(23,040→715,200), about 14.9 seconds active, followed by owner confirmation.
+No global storage permission or media-volume setting was changed.
+
+These are functional capture/playback results. Speech intelligibility and
+audio fidelity were not independently graded. Existing mm-camera/OMX warning
+messages remain; no camera/codec/policy/kernel fix was applied in these checks.
+Private photos, voice, video and diagnostic artifacts stay outside git.
+
+## Other current phone checks
+
+Power-off charging: confirmed working by the owner on the current A17 build
+on December 12, 2026. Charge rate, current and temperature were not measured.
+
+The separate [field-check development app](../tools/field-check/README.md)
+is installed for GNSS and sensor checks. The owner's returned GPS session
+lasted 92.306 seconds: first position after 41.228 seconds, 52 positions,
+maximum update interval 1.016 seconds, up to 27 satellites visible / 16 used.
+Reported accuracy was 5.36–34.304 m (median 8.576 m); these are receiver
+estimates, not comparison against a surveyed position. Eighteen heartbeat
+records confirm disconnected power, including two with the screen off.
+The session ended with an explicit stop/save event. The agreed GPS check is complete.
+Stationary sensor subscriptions were also checked: all 23 accepted; 17 sent
+events. Pressure delivered 60 samples per interface (about 1006.96 hPa), light
+10 per interface (last about 8.03 lux), proximity one per interface (far).
+Both step counters returned zero; step detectors and several gesture triggers
+accepted subscriptions but had no events. AMD/RMD/Facing/Motion Accel/CMC
+delivered events, without interpreting vendor-specific payloads as physical
+verification. No sensor-domain AVC or app crash was found in the capture.
+The previously documented frozen-listener callback error `-38` remains;
+sensor event delivery still worked. Probe subscriptions were removed at exit.
+On December 13 the owner's cover/uncover test confirmed two light-response
+cycles, approximately 75→0→77 lux and 75→1→76 lux. Light response is verified.
+The owner's proximity test also produced two far→near→far cycles
+(5.000305→0→5.000305) through the non-wakeup interface. Proximity response
+is verified; wake-on-proximity is not claimed. Following the owner's walking
+test, the Step Counter log increased from 0 to 22 in 15 events. Step response
+is verified; counting accuracy was not measured against a reported exact
+number of steps. Vendor-specific gesture responses are not claimed. The
+owner was instructed to disconnect USB before walking and reconnect afterward.
+
 Full kernel VINTF now passes for the installed legacy device-FCM-4 / kernel-FCM-6 contract with the real 4.19.325 kernel. Boot `f4bdc830…` and super `b70fe978…` are flashed; full checks used actual phone XML/APEX metadata and `/proc/config.gz`. Smoke passed, user 0 was RUNNING_UNLOCKED, SELinux Enforcing. This is custom legacy support, not Android 17 certification.
 
 This is the experimental Android 17 continuation of [s22a64](S22A64.md),
@@ -569,6 +643,66 @@ SystemUI process restart; no restart-only control was run. No A16 numerical fram
 is claimed. Animation scales and kernel limits were not changed, GPU/bus
 settings are original, and temporary USB stay-awake was restored to 0.
 
+## Experimental hardware-key product
+
+The separate product `aosp_cat_s22a64_hwkeys` selects the S22's V30 ARM32
+Keymaster 4.0 and Gatekeeper 1.0 instead of the two AOSP software services.
+A17 keystore2 still contains the legacy Keymaster compatibility bridge;
+the HALs require the phone's stock trusted firmware. The ordinary
+`aosp_cat_s22a64` product remains software-backed. No hardware protection,
+attestation or A17 PIN/FBE migration has been demonstrated by this change.
+
+Validation on December 12: build PASS (10:38 including the new product's
+Soong graph), six importer tests PASS, all eleven private input hashes match,
+and full offline VINTF returns 0/COMPATIBLE using the accepted 4.19.325 kernel
+configuration. Super is 1,285,792,092 bytes, SHA-256
+`a2554264522636c76f9625d3cdcdf7b468945450f7794d5c6c67b24050a0362b`.
+The software KeyMint binary/manifests and nonsecure Gatekeeper APEX are absent.
+ARM32 DT_NEEDED library names resolve in the image/platform/APEX inventory;
+this does not prove runtime ABI compatibility. System APK/APEX/ART files,
+kernel prebuilt and SELinux policy are unchanged; generated vendor RROs have
+the new product name but equivalent manifest/resource dumps. The image is
+archived privately, not downloaded or flashed. At that validation stage the
+phone retained its tested software-backed build. It has since been restored
+to V30 for the baseline below; the hardware-key A17 image is not installed yet.
+
+Import from the builder's own extracted V30 vendor, never from a download:
+
+```bash
+python3 ~/scripts/s22a64_install_stock_keys.py --root ~/aosp17 \
+  --stock-vendor ~/stock/aosp16-package/vendor-tree
+# Add --apply after successful validation to populate keymaster-stock/.
+```
+
+The importer verifies full SHA-256 values for nine ARM32 ELF files and two
+unchanged init files, then generates private build definitions and an own
+VINTF fragment. It refuses differing existing files and symlinked destination
+paths. `device/cat/s22a64/keymaster-stock/` is git-ignored; its CAT/Qualcomm
+binaries and resulting images must not be published.
+
+Build only with the preserved wrapper, selecting the separate product:
+
+```bash
+CAT_S22_A17_HARDWARE_KEYS=1 bash ~/scripts/build_s22a64_aosp17.sh
+```
+
+The wrapper checks that both hardware services are selected and that the
+software KeyMint service and nonsecure Gatekeeper APEX are absent (and checks
+the inverse for a normal build). It does not flash, migrate keys or wipe data.
+Both products use the `s22a64` output directory: archive accepted images before
+switching between them. The hardware candidate must not be installed over
+existing software-backed userdata without a validated migration plan or
+explicitly approved clean installation with a backup or an owner decision to
+discard the data. The required stock V30 baseline below was recorded on
+December 12 with the bootloader kept unlocked.
+
+Required phone checks after a separately approved installation: real
+`TRUSTED_ENVIRONMENT` key generation and signing, hardware-enforced key
+characteristics, Gatekeeper/PIN unlock and FBE after reboot, service stability,
+SELinux Enforcing and the normal smoke checks. A service name or VINTF PASS
+alone does not prove hardware-backed keys. Hardware attestation needs its own
+test; do not promise provisioned certificates or StrongBox.
+
 ## Security and kernel compatibility follow-up
 
 After the performance image flash, Widevine still reports `securityLevel=L3`
@@ -788,11 +922,56 @@ Current phone boot is `567fe61d…`, not the previous `81fb3e49…` backup.
 
 ## Required V30 baseline before a future clean install
 
-Before the next planned clean installation of A17, first test Widevine on
-fully stock V30. Record its actual L1/L3 level, firmware version, bootloader
-state and DRM startup logs. Factory L1 has not been established by the
-existing file/library comparisons. This is a deferred test requirement,
-not authorization to restore V30, wipe data or relock the bootloader now.
+Completed on December 12 after explicit owner approval of the stock restore
+and userdata/metadata wipe; the owner declined a data backup. The phone boots
+stock `LTE_S02113.11_N_S22Flip_0.030.03`, Android 11/API 30, user/release-keys,
+kernel 4.9.227 armv7l, SELinux Enforcing, user 0 RUNNING_UNLOCKED. The bootloader
+remains unlocked: `verifiedbootstate=orange`, `flash.locked=0`,
+`vbmeta.device_state=unlocked`. No lock command was issued.
+
+The MediaDrm property probe returns `securityLevel=L3`, vendor Google,
+version 16.0.0. Stock DRM startup logs report that `liboemcrypto.so` cannot be
+loaded and fall back to L3; the file is absent from both vendor library paths
+and the extracted stock V30 vendor. This establishes L3 in the tested stock,
+unlocked configuration. It does not establish a factory result with a locked
+bootloader. No sessions, licenses, provisioning or DRM identifiers were queried;
+protected playback was not tested.
+
+A separate disposable RSA-2048 Android Keystore check reports
+`KeyInfo.isInsideSecureHardware()=true`, successfully signs and verifies a
+SHA-256/RSA message, then deletes its own temporary alias. Keymaster 4 and
+Gatekeeper services are running. Android 11 lacks `KeyInfo.getSecurityLevel()`,
+so no value from that newer API is claimed. PIN-authenticated keys and hardware
+attestation were not tested on V30. The stock hardware-key result is a baseline
+for the pending A17 test, not proof that the A17 integration works.
+
+The hardware-key clean-install attempt with super `a2554264…` stalled at the
+CAT logo, without ADB; hardware protection on A17 was not validated. Restoring
+stock vbmeta did not resolve that stall. The experiment is paused.
+
+The owner then approved a full V30 restore followed by a clean installation
+of the working software-backed A17: boot `f4bdc830…`, DTBO `80638157…`, super
+`b70fe978…`, unsigned AOSP vbmeta `8f70c5b7…` and compatible 4.19 recovery
+`868e9ff9…`. V30 boot was verified before installing A17. The generated
+hardware-product boot `7cb3e5bf…` remains an untested archive artifact.
+
+Clean-install findings (December 12): fastboot 37.0.1 crashes after local
+mkfs without sending userdata; its local `format successful` message is not
+proof of a phone write. The existing Google platform-tools 37.0.3 successfully
+sent and wrote `format:f2fs userdata`. Metadata also needs explicit
+`format:ext4 metadata`: erasing it alone left it unmounted because Enforcing
+blocked automatic mke2fs. Missing aconfig storage then crashed system_server
+in AdvancedProtectionService. After formatting metadata, A17 boot completed,
+user 0 was RUNNING_UNLOCKED, FBE was encrypted/file, and SELinux was Enforcing.
+These formatting steps belong only to an approved clean installation.
+
+The restored image passed the functional smoke checks (services, WebView,
+Gallery removal/restoration without system_server restart, Messaging role,
+permissions and launch; no crashes). The unmodified smoke script returned
+FAIL for two log entries from our own diagnostic `su` mount command
+(`firmware_file:filesystem getattr`, `permissive=1`); this was not a blocked
+product operation. No SIM was present, so telephony was skipped. Hardware-key
+protection was not retested, and full VINTF was not rerun during restoration.
 
 ## Strict kernel VINTF implementation (2026-12-12)
 

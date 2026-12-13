@@ -21,3 +21,4 @@ hardware/interfaces hardware-interfaces/0001-Bridge-single-SIM-IMEI-to-legacy-HI
 
 device/xiaomi/mithorium-common device-xiaomi-mithorium-common/0003-Allow-product-specific-radio-defaults.patch
 vendor/xiaomi/mithorium-common-4.19 vendor-xiaomi-mithorium-common-4.19/0001-Allow-perfservice-to-seek-files.patch
+device/xiaomi/mithorium-common device-xiaomi-mithorium-common/0004-Scope-sensor-debug-property-to-debug-builds.patch

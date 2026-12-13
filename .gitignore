@@ -6,6 +6,16 @@
 *.br
 *.dat
 __pycache__/
+# Private release/development signing material. Public X.509 certificates may
+# be distributed; their PEM private keys and PKCS#8/P12 stores must not be.
+*.pk8
+*.p12
+*.jks
+*.keystore
+*.key
+*.pem
+!*.x509.pem
+!*.pub.pem
 # Stock V30 IMS files copied by scripts/install-device.py (CAT/Qualcomm).
 device/cat/s22/ims/*
 !device/cat/s22/ims/Android.bp
@@ -18,3 +28,5 @@ device/cat/s22a64/prebuilt/
 
 # Private V30 performance HAL/config; imported locally, never published.
 device/cat/s22a64/perf-stock/
+# Private V30 hardware key HALs/config; imported locally, never published.
+device/cat/s22a64/keymaster-stock/
