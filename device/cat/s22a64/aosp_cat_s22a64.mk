@@ -31,8 +31,8 @@ $(call inherit-product, frameworks/native/build/phone-xhdpi-2048-dalvik-heap.mk)
 TARGET_KERNEL_VERSION := 4.19
 TARGET_BOARD_PLATFORM := msm8937
 TARGET_HAS_NO_CONSUMERIR := true
-# AOSP software KeyMint and Gatekeeper instead of the common tree's HALs
-# (device.mk)
+# S22 key backends instead of the common tree's HALs (device.mk).
+# Software by default; the separate hwkeys product selects private V30 HALs.
 TARGET_USES_DEVICE_SPECIFIC_KEYMASTER := true
 TARGET_USES_DEVICE_SPECIFIC_GATEKEEPER := true
 # Mi-Thorium's mithorium.mk adapted to AOSP 16 (see the file)

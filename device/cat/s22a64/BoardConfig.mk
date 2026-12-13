@@ -21,7 +21,7 @@ BOARD_SYSTEMIMAGE_FILE_SYSTEM_TYPE := erofs
 BOARD_VENDORIMAGE_FILE_SYSTEM_TYPE := erofs
 TARGET_COPY_OUT_VENDOR := vendor
 
-# AOSP software KeyMint and Gatekeeper (device.mk): the common tree leaves
+# S22 key backends (device.mk): the common tree leaves
 # out its own keymaster 3.0 and gatekeeper manifest entries. Set before the
 # include, which reads them.
 TARGET_USES_DEVICE_SPECIFIC_KEYMASTER := true

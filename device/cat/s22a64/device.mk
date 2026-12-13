@@ -390,7 +390,7 @@ MITHORIUM_PRODUCT_PACKAGES += \
     android.hardware.keymaster@3.0.vendor
 endif
 
-# S22: KeyMint and Gatekeeper are the AOSP software implementations
+# S22 default: KeyMint and Gatekeeper are the AOSP software implementations
 # (hardware/interfaces, Apache-2.0): keys are kept by Android itself, not by
 # the trusted OS. TARGET_USES_DEVICE_SPECIFIC_KEYMASTER and _GATEKEEPER
 # (aosp_cat_s22a64.mk) leave out the keymaster 3.0 and gatekeeper above. The
@@ -398,9 +398,19 @@ endif
 # S22 trusted OS (the keystore one rebooted the phone before adbd, the
 # gatekeeper one failed with "Loading keymaster app failed"), and the stock
 # V30 HALs that do are CAT files.
+ifeq ($(CAT_S22_HARDWARE_KEYS),true)
+ifneq ($(PLATFORM_VERSION),17)
+$(error The experimental hardware-key product is supported only in the A17 tree)
+endif
+# Explicit separate product only. The import contains private, pinned V30
+# ARM32 HALs; A17 keystore2 supplies the AOSP Keymaster compatibility layer.
+# Never enable this on existing software-backed /data without a migration plan.
+$(call inherit-product, device/cat/s22a64/keymaster-stock/keymaster-stock.mk)
+else
 PRODUCT_PACKAGES += \
     android.hardware.security.keymint-service \
     com.android.hardware.gatekeeper.nonsecure
+endif
 
 # S22: the Adreno 308 microcode, from Mi-Thorium's per-device blobs
 # (proprietary_vendor_xiaomi_Mi8937, put into vendor/xiaomi/Mi8937 on the
