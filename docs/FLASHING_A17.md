@@ -28,9 +28,10 @@ This is the only launch file. A17 installation is part of the same script;
 there is no separate A17-only installer. Internal helpers are in `installer/`.
 Russian/English interaction and a phone-free `-VerifyOnly` mode are available.
 The new archive uses `.06` with normal-boot kernel #12; OTG remains broken.
-Boot/smoke passed on this combination; the complete newly packaged clean
-installation has not been physically repeated. The installer is checked with
-synthetic failures, launcher-flow tests and checksum-only validation.
+Boot/smoke passed on this combination. On December 14 the owner confirmed
+that actual installation through `install-clean.cmd` was tested and works.
+The installer also passed synthetic failures, launcher-flow tests and
+checksum-only validation.
 
 ## Requirements
 

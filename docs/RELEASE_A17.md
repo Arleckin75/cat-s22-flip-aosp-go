@@ -22,8 +22,9 @@ separately boot/smoke-tested #12 normal-boot image. Recovery retains #11; the
 same-kernel statement above describes the original December 13 set. The private
 archive includes a common V30-to-A17 launcher and EN/RU instructions. Official
 V29/V30 packages are downloaded by the existing stock project when needed,
-not bundled. The new combined clean-install workflow has synthetic and
-checksum-only validation, without a repeated physical clean installation.
+not bundled. On December 14 the owner confirmed that actual installation
+through the single `install-clean.cmd` was tested and works. Synthetic,
+launcher-flow and checksum-only checks also passed.
 OTG is still broken and its investigation is paused.
 
 The diagnostic kernel failed the `user` requirement `CONFIG_DEBUG_FS=n`.

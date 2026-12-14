@@ -20,8 +20,9 @@ through the existing stock-restore project, or skips restoration after verifying
 already installed V30. It then installs A17 cleanly. English/Russian instructions
 and tools are included privately; V29/V30 are downloaded by the existing stock
 project only when restoration is selected and the downloads are confirmed. The installed system/kernel
-passed boot/smoke; the new complete clean-install automation has not been run on
-the phone. OTG remains broken and its investigation is paused.
+passed boot/smoke. On December 14 the owner confirmed that actual installation
+through `install-clean.cmd` was tested and works. OTG remains broken and its
+investigation is paused.
 
 ## Programmable key follow-up (2026-12-13, in progress)
 

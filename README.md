@@ -31,8 +31,9 @@ There is one launch file, `install-clean.cmd`; A17 is part of the same script.
 Internal helpers are in `installer/`. V29/V30 packages are not bundled: the
 existing restore project downloads them only when restoration is selected and
 the user confirms the downloads. The private v3 archive passed all-file ZIP
-CRC/SHA checks and phone-free installer tests; its complete clean-install
-workflow has not been physically repeated on the phone.
+CRC/SHA checks and phone-free installer tests. On December 14 the owner
+confirmed that actual installation through `install-clean.cmd` was tested
+and works.
 Known `.01` issue: programmable short/long key actions do not execute. The
 missing A17 framework routing has been restored. Diagnostic `.03` is installed
 by flashing super only; boot and smoke passed, and the owner confirmed both
