@@ -50,7 +50,9 @@ The tester archive includes both English and Russian instructions.
 | Cameras | Front/rear photos and rear 1080p video with recorded sound and Gallery playback |
 | Audio and wireless | Speaker/microphone checks, Wi-Fi connection/reconnection and Bluetooth A2DP playback |
 | GPS and sensors | Autonomous outdoor GPS fixes and automatic rotation confirmed |
-| Mobile network | Mobile data and VoLTE reported working by a tester |
+| Mobile network | Tester reports: data/VoLTE work on Airtel; Jio VoLTE concern under investigation (calls work on stock V30) |
+| USB file transfer | MTP: 4 MiB copied PC → phone → PC with matching SHA-256 on `.06`; spacedesk USB capture had to be disabled |
+| USB photo transfer | PTP: JPEG copied phone → PC, matching SHA-256 and valid 1920×1080 image on `.06`; spacedesk USB capture disabled during test |
 | Charging | Power-off charging confirmed by the owner |
 
 These results were collected across A17 builds, not all repeated on the
@@ -60,8 +62,8 @@ current `user` package. Detailed test coverage is recorded in
 ## Known limitations
 
 - **OTG does not work.** A USB drive is not detected; investigation is paused.
-  USB tethering traffic has not been verified. Working ADB does not establish
-  that other USB functions work.
+  The owner reported testing USB tethering; traffic was not independently
+  verified. MTP/PTP results are listed above.
 - **Keys use software protection.** Hardware-backed KeyMint/Gatekeeper is not
   restored on A17; the hardware-key experiment is paused.
 - **Widevine L1 is not working.** The current port falls back to L3.
@@ -81,6 +83,12 @@ For A17 builds, follow the [preserved build workflow](docs/AOSP17.md#preserved-b
 and use `scripts/aosp17/`. The A16 baseline instructions are in
 [the device documentation](docs/S22A64.md). These are development workflows,
 not a complete installer for a fresh source checkout.
+
+Source fixes now handle the flashlight tile on devices without adjustable
+brightness and enable Jio's HD indication flag. The flashlight fix passed a
+signed `.07` build and offline checks but is not phone-tested; the Jio flag
+has resource checks only and is not included in `.07`. The tester package
+remains `.06`. See [validation details](docs/AOSP17.md).
 
 Production kernels require `CAT_S22_KERNEL_VARIANT=user` with debugfs disabled;
 VINTF also requires FHANDLE disabled. Rebuild the kernel and refresh the private
