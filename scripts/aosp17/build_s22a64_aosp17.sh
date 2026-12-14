@@ -90,6 +90,9 @@ required = [
 ]
 if any(line not in text for line in required) or 'androidboot.selinux=permissive' in text:
     raise SystemExit('Missing preserved A17 BoardConfig patch layer; apply patches/aosp17/device-cat-s22a64 before building')
+policy = Path('frameworks/base/services/core/java/com/android/server/policy/PhoneWindowManager.java').read_text()
+if 'cats22.cover.action.PROGRAMMABLE_KEY' not in policy:
+    raise SystemExit('Missing A17 programmable-key routing patch; apply patches/aosp17/frameworks-base before building')
 PY
 for path in \
     device/cat/s22a64/prebuilt/Image.gz-dtb \

@@ -1,0 +1,39 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: CAT S22 build <builder@localhost>
+Date: Sun, 13 Dec 2026 16:32:44 +0000
+Subject: [PATCH] policy: route CAT S22 programmable keys to the cover app
+
+Port the existing project A16 patch 0056 to A17. Short and long presses
+were being discarded as MACRO_1/MACRO_2, so the selected cover settings
+actions could never run. Preserve the existing package-targeted broadcast
+and the cover receiver permission; keep other macro keys hidden from apps.
+
+Co-Authored-By: GPT-6 <noreply@openai.com>
+Change-Id: I622440033591d7122d1724541c8ee12cf70116c3
+
+diff --git a/services/core/java/com/android/server/policy/PhoneWindowManager.java b/services/core/java/com/android/server/policy/PhoneWindowManager.java
+index 1af1825d3..5faa5e56a 100644
+--- a/services/core/java/com/android/server/policy/PhoneWindowManager.java
++++ b/services/core/java/com/android/server/policy/PhoneWindowManager.java
+@@ -4881,6 +4881,21 @@ public class PhoneWindowManager implements WindowManagerPolicy {
+             }
+             case KeyEvent.KEYCODE_MACRO_1:
+             case KeyEvent.KEYCODE_MACRO_2:
++                // CAT S22 programmable key: the keypad daemon sends a short press as
++                // MACRO_1 and a long press as MACRO_2. The cover app runs the action,
++                // whatever has focus and also with the screen off.
++                if (down && event.getRepeatCount() == 0) {
++                    final boolean longPress = keyCode == KeyEvent.KEYCODE_MACRO_2;
++                    mHandler.post(() -> {
++                        Intent intent = new Intent("cats22.cover.action.PROGRAMMABLE_KEY")
++                                .setPackage("cats22.cover")
++                                .putExtra("long_press", longPress)
++                                .addFlags(Intent.FLAG_RECEIVER_FOREGROUND);
++                        mContext.sendBroadcastAsUser(intent, UserHandle.SYSTEM);
++                    });
++                }
++                result &= ~ACTION_PASS_TO_USER;
++                break;
+             case KeyEvent.KEYCODE_MACRO_3:
+             case KeyEvent.KEYCODE_MACRO_4:
+                 result &= ~ACTION_PASS_TO_USER;

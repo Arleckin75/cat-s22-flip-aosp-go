@@ -42,3 +42,8 @@ allow hal_wifi_supplicant_default self:capability { setgid setuid };
 
 # The QTI USB HAL queries the controller state; no control writes are added.
 r_dir_file(hal_usb_qti, sysfs_udc)
+
+# Enumerate the dual-role class and follow the WUSB3801 port link. The port
+# subtree uses AOSP's existing sysfs_usb type and hal_usb access rules.
+allow hal_usb_default sysfs:dir search;
+allow hal_usb_default sysfs:lnk_file read;

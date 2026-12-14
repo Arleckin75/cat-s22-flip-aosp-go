@@ -18,7 +18,11 @@ system/sepolicy system-sepolicy/0001-Allow-platform-apps-to-read-LE-audio-mode.p
 packages/apps/Messaging ../packages/apps/Messaging/0001-Messaging-request-the-permissions-behind-the-default.patch
 
 hardware/interfaces hardware-interfaces/0001-Bridge-single-SIM-IMEI-to-legacy-HIDL.patch
+hardware/interfaces hardware-interfaces/0002-Return-after-successful-USB-role-switch.patch
+hardware/interfaces hardware-interfaces/0003-Keep-CAT-WUSB-role-capabilities-coupled.patch
 
 device/xiaomi/mithorium-common device-xiaomi-mithorium-common/0003-Allow-product-specific-radio-defaults.patch
 vendor/xiaomi/mithorium-common-4.19 vendor-xiaomi-mithorium-common-4.19/0001-Allow-perfservice-to-seek-files.patch
 device/xiaomi/mithorium-common device-xiaomi-mithorium-common/0004-Scope-sensor-debug-property-to-debug-builds.patch
+device/xiaomi/mithorium-common device-xiaomi-mithorium-common/0005-Keep-CAT-USB-role-permissions-in-ueventd.patch
+frameworks/base frameworks-base/0001-Route-S22-programmable-keys-to-cover-app.patch

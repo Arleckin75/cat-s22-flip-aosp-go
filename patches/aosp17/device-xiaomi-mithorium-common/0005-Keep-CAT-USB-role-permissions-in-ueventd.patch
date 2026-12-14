@@ -1,0 +1,26 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: CAT S22 build <builder@localhost>
+Date: Sun, 13 Dec 2026 19:23:01 +0000
+Subject: [PATCH] usb: retain coupled-role permissions on CAT WUSB3801 events
+
+Put exact-port rules after the generic ueventd permissions so init timing does not expose unsupported independent role changes.
+
+Co-Authored-By: GPT-6 <noreply@openai.com>
+
+diff --git a/rootdir/etc/ueventd.qcom.rc b/rootdir/etc/ueventd.qcom.rc
+index dac36cb..5f9d99a 100644
+--- a/rootdir/etc/ueventd.qcom.rc
++++ b/rootdir/etc/ueventd.qcom.rc
+@@ -327,6 +327,12 @@ firmware_directories /vendor/firmware_mnt/image/
+ /sys/class/dual_role_usb/*	power_role	0660	system	system
+ /sys/class/dual_role_usb/*	mode		0660	system	system
+ 
++# CAT S22 WUSB3801 couples data and power roles. Apply these exact-node
++# rules after the generic class rules, on coldboot and every USB event.
++/sys/devices/platform/soc/7af5000.i2c/i2c-5/5-0060/dual_role_usb/otg_default data_role 0440 root system
++/sys/devices/platform/soc/7af5000.i2c/i2c-5/5-0060/dual_role_usb/otg_default power_role 0440 root system
++/sys/devices/platform/soc/7af5000.i2c/i2c-5/5-0060/dual_role_usb/otg_default mode 0660 system system
++
+ #Memory Offline
+ /sys/devices/system/memory/memory* state    0660 system system
+ 

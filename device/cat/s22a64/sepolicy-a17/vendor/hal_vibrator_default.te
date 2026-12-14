@@ -1,0 +1,6 @@
+# Copyright (C) 2026 The CAT S22 Flip AOSP Go project
+# SPDX-License-Identifier: Apache-2.0
+# Traverse the LED class link; only the three vibrator attributes below
+# receive the existing sysfs_vibrator label and its AOSP HAL permissions.
+allow hal_vibrator_default sysfs_leds:dir search;
+allow hal_vibrator_default sysfs_leds:lnk_file read;

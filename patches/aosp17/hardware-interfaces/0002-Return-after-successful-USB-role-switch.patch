@@ -1,0 +1,22 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: CAT S22 build <builder@localhost>
+Date: Sun, 13 Dec 2026 18:37:22 +0000
+Subject: [PATCH] usb: return after a successful role-switch callback
+
+Avoid reporting ERROR after the same operation already reported SUCCESS.
+
+Co-Authored-By: GPT-6 <noreply@openai.com>
+Change-Id: I25b83cf11e94d9b43cea7532504202bbf61fc8ca
+
+diff --git a/usb/1.0/default/Usb.cpp b/usb/1.0/default/Usb.cpp
+index 573e0e3..5870ccc 100644
+--- a/usb/1.0/default/Usb.cpp
++++ b/usb/1.0/default/Usb.cpp
+@@ -104,6 +104,7 @@ Return<void> Usb::switchRole(const hidl_string& portName,
+                 if (!ret.isOk())
+                     ALOGE("RoleSwitchStatus error %s",
+                         ret.description().c_str());
++                return Void();  // Do not also report ERROR after success.
+             }
+         }
+     }

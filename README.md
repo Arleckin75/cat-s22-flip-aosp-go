@@ -26,6 +26,50 @@ unlocked user and non-root authorized ADB are verified; standard smoke passed.
 The production candidate now passes compilation, APK/APEX signature audits
 and full offline image/VINTF checks with debugfs disabled.
 Installation follows [full V30 restoration, then clean signed A17](docs/FLASHING_A17.md).
+The [Windows tester installer](scripts/aosp17/tester/README.md) now offers full V30 restoration using the existing [stock restore project](https://github.com/Arleckin75/cat-s22-flip-stock-restore), followed by clean A17, or skips restoration after verifying already installed V30. The private archive includes both stages and English/Russian instructions; installation erases user data.
+There is one launch file, `install-clean.cmd`; A17 is part of the same script.
+Internal helpers are in `installer/`. V29/V30 packages are not bundled: the
+existing restore project downloads them only when restoration is selected and
+the user confirms the downloads. The private v3 archive passed all-file ZIP
+CRC/SHA checks and phone-free installer tests; its complete clean-install
+workflow has not been physically repeated on the phone.
+Known `.01` issue: programmable short/long key actions do not execute. The
+missing A17 framework routing has been restored. Diagnostic `.03` is installed
+by flashing super only; boot and smoke passed, and the owner confirmed both
+physical short/long actions. See [the key follow-up](docs/AOSP17.md#programmable-key-follow-up-2026-12-13-in-progress).
+Build `.04` removed the ineffective cover Brightness section and schedule,
+keeping a fixed backlight level. It passed signature audits, actual-image/full
+VINTF checks, boot and standard smoke; its boot image is identical to `.03`.
+The missing hardware vibrator service is restored: Android detects the motor,
+and the owner confirmed physical vibration from the programmable button.
+On `.04`, port roles reported disconnected and an OTG flash-drive test failed
+before USB enumeration (`num_connects=0`). The adapter/drive are detected by
+another phone. Build `.05` fixes ueventd role permissions and the WUSB3801
+kernel IRQ left disabled during probe. Release signature audits, actual-image/
+VINTF checks, actual boot and standard smoke pass. The IRQ now fires and USB
+correctly reports device/sink while connected to the PC. Its new boot preserves
+ramdisk, DTB and boot parameters.
+That diagnostic boot + super flash preserved data without restoring V30.
+The physical OTG retest still fails: Type-C reports host/source and IRQ counts
+increase, but USB host num_connects stays zero and no flash drive enumerates.
+The existing microSD is separate. Role capability reporting also has a transient
+event-time defect. The owner confirms OTG worked on this CAT under V30; restoring
+that behavior remains in progress. Installed `.06` adds the missing WUSB-to-
+Qualcomm host notification path, provider probe deferral, initial ID-state
+handling and a CAT-only guard against transient independent-role reporting.
+Signature audits, actual-image/VINTF checks, real boot and standard smoke pass.
+The boot + dtbo + super installation preserved data. The physical Lenovo hub /
+flash-drive retest still fails: the host root hub now starts, but no external
+USB drive enumerates. Independent-role capability reporting stayed correct
+across the captured reconnects. Host/power-path diagnosis is paused; USB
+tethering traffic is untested.
+A kernel-only EHCI runtime PM diagnostic is installed on `.06` (kernel #12):
+it restores V30's active-state initialization missing from the imported 4.19
+host driver. Compilation, exact boot-template roundtrip, full VINTF, actual #12
+boot and standard smoke pass. The physical retest still failed: the drive does
+not open and no external USB device is reported. OTG work is paused at the
+owner's request; the current `.06` system and kernel #12 are retained. Captured
+USB logs and the kernel bugreport are preserved for a later investigation.
 
 Hardware-key restoration is prepared as the separate A17 product
 `aosp_cat_s22a64_hwkeys`. It uses private V30 Keymaster/Gatekeeper inputs;
