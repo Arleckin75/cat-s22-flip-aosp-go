@@ -47,9 +47,10 @@ are checked over ADB. Setup, USB authorization and unlocking are performed
 manually on the phone. Logs are private.
 
 The current system/kernel passed actual boot and standard smoke checks.
-The complete newly packaged V30-to-A17 workflow has not been physically run;
-validation uses synthetic failure tests, launcher-flow tests and checksum-only
-checks. These do not replace physical hardware tests.
+On December 14 the owner confirmed that actual installation through the single
+`install-clean.cmd` was tested and works. Synthetic failure tests, launcher-flow
+tests and checksum-only checks also passed. Installation confirmation does not
+replace physical hardware testing.
 
 There is no separate A17 installer: its image writes and boot verification are
 part of the same script after the V30 gate.
