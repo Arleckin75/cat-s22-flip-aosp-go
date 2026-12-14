@@ -16,41 +16,6 @@
         android:entryValues="@array/timeout_values"
         android:defaultValue="10" />
 
-    <PreferenceCategory android:title="@string/cat_brightness">
-        <ListPreference
-            android:key="bright_day"
-            android:dependency="enabled"
-            android:title="@string/pref_bright_day"
-            android:summary="%s"
-            android:entries="@array/brightness_entries"
-            android:entryValues="@array/brightness_values"
-            android:defaultValue="192" />
-        <ListPreference
-            android:key="bright_night"
-            android:dependency="enabled"
-            android:title="@string/pref_bright_night"
-            android:summary="%s"
-            android:entries="@array/brightness_entries"
-            android:entryValues="@array/brightness_values"
-            android:defaultValue="25" />
-        <ListPreference
-            android:key="night_start"
-            android:dependency="enabled"
-            android:title="@string/pref_night_start"
-            android:summary="%s"
-            android:entries="@array/hour_entries"
-            android:entryValues="@array/hour_values"
-            android:defaultValue="22" />
-        <ListPreference
-            android:key="night_end"
-            android:dependency="enabled"
-            android:title="@string/pref_night_end"
-            android:summary="%s"
-            android:entries="@array/hour_entries"
-            android:entryValues="@array/hour_values"
-            android:defaultValue="7" />
-    </PreferenceCategory>
-
     <PreferenceCategory android:title="@string/cat_show">
         <SwitchPreference
             android:key="show_call"

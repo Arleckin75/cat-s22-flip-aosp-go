@@ -3,6 +3,10 @@
 #
 # S22 services of s22a64 (sepolicy/).
 
+# USB role permissions belong to ueventd: its event processing would overwrite
+# chmod from an init action. The A17 common-tree patch scopes the WUSB3801's
+# coupled role control to mode only, without forcing a role at boot.
+
 # Keypad (device/cat/s22/keypad.c): the kernel debounces the matrix keypad;
 # the service grabs it and re-sends it through /dev/uinput as
 # Cat_Keypad_Clean, with the speaker key as Tab/Menu and the programmable

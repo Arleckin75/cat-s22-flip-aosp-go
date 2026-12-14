@@ -7,6 +7,19 @@
 soong_namespace {
 }
 
+cc_binary {
+    name: "cat_s22_vibrator_service",
+    stem: "android.hardware.vibrator-service.s22",
+    vendor: true,
+    relative_install_path: "hw",
+    srcs: ["vibrator/service.cpp"],
+    init_rc: ["vibrator/cat-s22-vibrator.rc"],
+    vintf_fragments: ["vibrator/cat-s22-vibrator.xml"],
+    shared_libs: ["libbinder_ndk", "libhardware", "liblog"],
+    static_libs: ["android.hardware.vibrator-V1-ndk"],
+    cflags: ["-Wall", "-Wextra", "-Werror"],
+}
+
 // Match the S22's hardware navigation and hidden hotseat search row.
 runtime_resource_overlay {
     name: "CatS22A64NavigationOverlay",

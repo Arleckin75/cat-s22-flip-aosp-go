@@ -14,6 +14,213 @@ smoke's denial filter passed. Telephony was skipped because no SIM is present.
 See [release preparation](RELEASE_A17.md) and [clean installation](FLASHING_A17.md).
 The product keeps software KeyMint/Gatekeeper; the hardware-key experiment is paused.
 
+December 14 tester packaging uses `.06` with normal-boot kernel #12. The
+[common Windows installer](../scripts/aosp17/tester/README.md) restores V30
+through the existing stock-restore project, or skips restoration after verifying
+already installed V30. It then installs A17 cleanly. English/Russian instructions
+and tools are included privately; V29/V30 are downloaded by the existing stock
+project only when restoration is selected and the downloads are confirmed. The installed system/kernel
+passed boot/smoke; the new complete clean-install automation has not been run on
+the phone. OTG remains broken and its investigation is paused.
+
+## Programmable key follow-up (2026-12-13, in progress)
+
+The signed `.01` build does not execute the short/long actions selected under
+Display > Cover screen. The settings dialog works, the receiver is registered
+and its signature permissions are granted. Injected MACRO_1 leaves ringer mode
+unchanged; MACRO_2 does not open the selected camera. A17 omitted the project's
+working A16 framework patch 0056 and discarded both events. The same routing
+is now ported in `patches/aosp17/frameworks-base/0001-*`; patch replay passes.
+The build wrapper rejects a missing routing patch. Candidate `.02` has been
+built and signed; independent signature audits and actual image/VINTF checks
+passed. The packaged services DEX contains the routing action. It has not been
+flashed or tested on the phone yet; the installed `.01` still has this defect.
+
+The installed `.01` was also checked through all 15 Cover screen preferences:
+all 14 individual values could be changed, survived reopening the activity,
+and were restored. The master switch correctly disables display preferences
+while leaving lid, call vibration and programmable-key settings available.
+Screenshots were inspected after scrolling down and back to the top.
+These are UI checks; they do not establish physical brightness changes,
+notification rendering, call handling or execution of the broken key actions.
+
+A subsequent physical test on `.01` confirmed cover illumination on lid close,
+automatic blanking 10.055 seconds after closure with the 10-second setting,
+volume-key wake, and blanking on opening. The owner confirmed the visible
+behavior matches stock and the 32-bit A16 build. A second cycle with 5 seconds
+blanked 5.047 seconds after closure, confirming that the timeout setting applies.
+However, Day = Minimum did not visibly dim the panel. Brightness adjustment is
+a known defect in the current A17 build; its cause has not yet been established.
+GPIO on/off operations also exist in the exact stock V30 kernel and do not by
+themselves explain the difference. The owner confirms that brightness levels
+worked on A16_32 with stock V30; levels were not checked on A16_64/4.19.
+Historical notes establish that stock rejected zero while the panel was on,
+accepted a write/readback of 5, and needed FBIOBLANK POWERDOWN for full blanking.
+That workaround remains in cover.c. It is not proof of the cause of the current
+level regression. The `.02` framework-key fix does not address brightness.
+Day = High and the 10-second timeout were restored after the test.
+The master switch was also tested physically: when disabled, neither lid close
+nor volume presses lit the cover. The owner confirmed it stayed dark; the switch
+was then re-enabled. All original preference values were restored.
+
+A diagnostic `.03` candidate has been built and signed. Independent signature
+audits and actual image/VINTF checks passed. The diagnostic string is present
+in the service extracted from the actual super image, and its bytes match the
+signed target-files archive. The packaged kernel is unchanged. This candidate
+was then installed on the project phone by flashing super only for diagnosis,
+with data preserved and no V30 detour. Actual `.03` boot and standard smoke
+passed: API 37, user/release-keys, Enforcing, user unlocked, all three native
+cover/keypad/keylight services running. The installed services.jar matches
+the audited programmable-key fix. Direct hashing of the native service is
+blocked for the non-root shell; that on-phone hash check is unavailable.
+Injected MACRO_1 now changes ringer mode and MACRO_2 starts Camera2. The owner
+also confirmed both physical short/long actions. The original NORMAL ringer
+mode was restored after testing. The ringer sequence skips vibration:
+AudioService reports mHasVibrator=false and VibratorManager has no vibrator IDs.
+This is a separate observed failure, not proof of a regression introduced in .03.
+With Day = Minimum, the actual service logged requested=8, write_errno=0 and
+readback=8; the owner confirmed no visible dimming. At timeout zero was also
+written/read successfully. This excludes a failed sysfs write in that cycle,
+but does not prove a controller command or physical brightness change.
+Day = High was restored; the other original preferences remain in place.
+The cover service now reports
+the requested level, day/night selection, the result of the sysfs write and a
+separate readback. This preserves the existing framebuffer blanking sequence
+and does not change controller commands, kernel code or SELinux permissions.
+It is diagnostic instrumentation, not a verified physical-brightness fix.
+
+For the next candidate, the owner requested removal of the cover Brightness
+section. Its four day/night/time preferences and resources are removed from
+source. Saved values are ignored; the native service uses a fixed level of
+192 and preserves POWERDOWN followed by zero when blanking. Eleven preferences
+remain. This change is installed in `.04`; the top of the settings screen was
+visually checked. A complete down/up screenshot sweep of `.04` is still pending.
+
+The missing vibrator was traced to an explicit omission during the original
+64-bit vendor bring-up: the Lineage vibrator service sources were unavailable.
+The actual qpnp LED driver node and both AOSP vibrator.default libraries exist,
+but there is no HAL service or VINTF instance in .03. A source candidate adds
+an AIDL v1 bridge to that real AOSP hardware module, running as system in
+hal_vibrator_default. Only on/off is advertised; advanced effects return
+unsupported for framework fallbacks. Exact labels and ownership cover only
+state/duration/activate. In installed `.04`, the service runs as
+system/hal_vibrator_default, VibratorManager reports ID 0 and AudioService
+reports mHasVibrator=true. The owner confirmed the physical button enters
+vibration mode and the motor vibrates. NORMAL ringer mode was restored.
+
+The owner also authorized work on USB port reporting. The next source
+candidate selects AOSP's existing `android.hardware.usb@1.0-service`, whose
+dual_role_usb backend matches the live WUSB3801 `otg_default` port. The driver
+supports coupled host/source and device/sink roles. The intended permissions
+allow writing mode while keeping data_role and power_role read-only, so the HAL
+does not advertise unsupported independent role combinations.
+The port subtree receives AOSP's sysfs_usb label; no role is forced at boot.
+A small hardware/interfaces patch prevents an ERROR callback after SUCCESS.
+Replay of both hardware/interfaces patches reproduces the full source tree.
+Installed `.04` registers USB HAL V1_0, but its init permissions are overridden
+by donor ueventd wildcard rules. A follow-up patch places exact canonical CAT
+rules after those wildcards: data_role/power_role 0440 root:system, mode 0660
+system:system. The ineffective init chmod block is removed. Patch replay and
+rule-order checks pass; this follow-up is not installed yet.
+
+USB tethering is separately configured for NCM; the overlay, kernel and
+gadget init rules are present, but PC traffic was not tested. WifiDisplayAdapter
+is present but off; a Miracast receiver session was not tested. Neither feature
+can be inferred from the presence or absence of the USB port HAL. Wired video
+output is unconfirmed; the packaged kernel has TYPEC_DP_ALTMODE disabled.
+
+Candidate `s22a17.20261213.04` has now passed the production user build,
+release signing, independent APK/APEX audits and validation of the actual
+signed images including full VINTF. The three packaged native binaries match
+their signed target-files entries; the installed APK resource has exactly
+11 preference keys and no brightness/time controls. The unique vibrator
+manifest and init script, USB declaration, coupled-role permissions and
+SELinux entries are present. Signed boot is byte-identical to installed `.03`.
+Super is 1,308,590,440 bytes, SHA256
+`43235436aac28c56f5a929ad780a7b9e5fe6cb74a78a48a571918898053b3015`.
+With explicit owner approval, `.04` super was flashed without wiping data or
+changing boot. Actual boot and standard smoke passed: user/release-keys,
+Enforcing, RUNNING_UNLOCKED, all cover services running. Physical vibration
+passed as described above. USB roles still report none despite working ADB.
+An OTG flash-drive test failed: host num_connects stayed 0, with no enumeration.
+Another phone detects the same adapter/drive and offers formatting; formatting
+is not required for diagnosing CAT's failure before enumeration.
+WUSB3801 IRQ GPIO17 has zero interrupts. Kernel probe sets IRQ_NOAUTOEN but
+never enables the registered IRQ on either successful exit. A minimal kernel
+fix enables it after initialization on both exits, preserving the early-IRQ
+guard. It is being built with the same production user configuration. Physical
+verification remains pending. A new boot image requires separate approval;
+the `.04` super-only approval does not authorize flashing the kernel.
+USB tethering traffic and actual role switching remain untested.
+
+Signed diagnostic `.05` was installed with explicit owner approval on December
+14, flashing boot + super without a V30 restore or wipe. User build, independent
+APK/APEX signature audit, signed-image roundtrip, full VINTF and feature checks
+pass. The actual vendor image contains the exact ueventd rules after the generic
+rules. Packaged kernel config, base DTB and overlay are unchanged; boot contains
+the new IRQ-enabled kernel with byte-identical ramdisk/DTB and preserved boot
+parameters. Actual `.05` boot and standard smoke pass: user/release-keys,
+Enforcing, RUNNING_UNLOCKED, all cover services running; services.jar matches
+the tested routing fix. Data F2FS and metadata ext4 remain mounted. WUSB IRQ
+GPIO17 now counts 4 interrupts, versus 0 on `.04`. USB reports connected=true,
+ufp/device/sink at the PC. Actual role permissions are 0440 root:system for
+data_role/power_role and 0660 system:system for mode; the HAL correctly advertises
+mode changes without independent data/power switching. Both intended changes
+are active immediately after boot. The physical flash-drive retest failed:
+WUSB IRQ increased 4 to 14 and real dfp/source/host transitions were logged,
+but USB host num_connects remained 0 with no USB storage enumeration. Mounted
+public:179,33 is the pre-existing mmcblk1 microSD and is not an OTG success.
+Actual role permissions remain correct, but some event callbacks temporarily
+advertise independent power/data switching and four role combinations. The
+capability fix is therefore incomplete across reconnects. WUSB does not publish
+the HOST extcon notification consumed by Qualcomm msm_otg; the existing charger
+extcon publishes only peripheral USB events. Further integration is in progress.
+The owner confirms USB OTG worked on this CAT under V30. No hardware prohibition
+is inferred from source omissions or third-party reports. Tethering traffic
+remains untested.
+
+Candidate `.06` connects WUSB host attach/detach to the Qualcomm
+PHY's separate ID extcon input while preserving the charger's VBUS source.
+It also preserves probe deferral until that provider exists and reads the
+initial host state from the correct provider. Kernel compilation and real
+overlay application pass with unchanged kernel configuration/base DTB. A
+CAT-only USB HAL guard reports coupled roles consistently across ueventd
+updates and rejects independent role requests; actual-source host tests pass.
+Signed `s22a17.20261214.06` was installed with explicit owner authorization
+using boot + dtbo + super, without V30 restoration or wiping. Signature audits,
+actual-image/full VINTF checks, actual boot and standard smoke pass. The user is
+RUNNING_UNLOCKED with Enforcing and release-keys; all cover services run, the
+framework hash is unchanged, and the USB service runs in hal_usb_default.
+At the PC, roles are ufp/sink/device, mode changes are advertised and independent
+power/data switching is not. IRQ count is 4. On-phone reading of the firmware DT
+is denied to shell; no direct runtime DT hash is claimed. The physical retest
+still failed: the owner saw no response, IRQ increased 4 to 10 and num_connects
+stayed 0. Root hub /dev/bus/usb/001/001 removal events now appear on detach,
+showing the host controller starts, while the external drive does not enumerate.
+All captured role callbacks retained coupled-only capabilities. Further host /
+VBUS diagnosis is needed. The owner's working V30 setup was a Lenovo USB-C hub
+without external power. No microSD content is part of the USB test.
+
+Android's standard bugreport provided the kernel log without changing shell
+permissions. It confirms EHCI/root-hub registration, then warns that the host
+parent is not active during runtime PM. The real V30 EHCI probe calls
+pm_runtime_set_active; the imported 4.19 probe omitted it. A kernel-only
+diagnostic restores this before publishing the host bus, with failure cleanup.
+It builds with unchanged kernel configuration/base DTB/overlay. The actual
+installed `.06` boot roundtrips byte-for-byte; the candidate replaces only its
+kernel and passes full VINTF using the extracted candidate configuration.
+With new explicit owner approval, only this boot was downloaded and flashed,
+preserving data and the `.06` super/dtbo. Actual uname-v matches kernel #12
+(December 14, 04:18:38 UTC); `.06` userspace remains user/release-keys,
+Enforcing and RUNNING_UNLOCKED. Standard smoke passes. The physical Lenovo
+hub/flash-drive retest still failed: no response/openable drive, num_connects 0,
+IRQ 4 to 10. The pre-existing microSD is separate. At the owner's request, OTG
+work is paused; the current system and kernel #12 are retained. USB snapshots
+and a fresh kernel bugreport were already captured. Further kernel-warning
+analysis is deferred until the owner resumes this task. A separate
+warning reports dummy VBUS regulation; this is not a physical voltage
+measurement or a reason to invent a GPIO/regulator mapping.
+
 ## Camera, video and recorded audio checks
 
 Verified on the restored software-backed A17 on December 13, 2026:

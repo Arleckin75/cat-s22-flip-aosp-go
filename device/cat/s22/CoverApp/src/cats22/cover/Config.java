@@ -29,10 +29,6 @@ final class Config {
         StringBuilder out = new StringBuilder();
         line(out, "enabled", p.getBoolean("enabled", true) ? "1" : "0");
         line(out, "timeout_s", p.getString("timeout_s", "10"));
-        line(out, "bright_day", p.getString("bright_day", "192"));
-        line(out, "bright_night", p.getString("bright_night", "25"));
-        line(out, "night_start", p.getString("night_start", "22"));
-        line(out, "night_end", p.getString("night_end", "7"));
         line(out, "show_call", p.getBoolean("show_call", true) ? "1" : "0");
         line(out, "show_missed", p.getBoolean("show_missed", true) ? "1" : "0");
         line(out, "show_sms", p.getBoolean("show_sms", true) ? "1" : "0");

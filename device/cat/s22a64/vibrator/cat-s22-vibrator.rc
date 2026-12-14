@@ -1,0 +1,16 @@
+# Copyright (C) 2026 The CAT S22 Flip AOSP Go project
+# SPDX-License-Identifier: Apache-2.0
+
+on post-fs-data
+    chown system system /sys/class/leds/vibrator/state
+    chown system system /sys/class/leds/vibrator/duration
+    chown system system /sys/class/leds/vibrator/activate
+    restorecon /sys/class/leds/vibrator/state
+    restorecon /sys/class/leds/vibrator/duration
+    restorecon /sys/class/leds/vibrator/activate
+
+service vendor.s22-vibrator /vendor/bin/hw/android.hardware.vibrator-service.s22
+    class hal
+    user system
+    group system
+    interface aidl android.hardware.vibrator.IVibrator/default

@@ -17,6 +17,15 @@ properties, Enforcing, unlocked user, non-root authorized ADB, F2FS data/ext4
 metadata, no debugfs, and Framework/SystemUI/ART hashes matching the audited
 images. Telephony was skipped without a SIM; publication remains pending.
 
+December 14 tester packaging retains `.06` super/DTBO/recovery and installs the
+separately boot/smoke-tested #12 normal-boot image. Recovery retains #11; the
+same-kernel statement above describes the original December 13 set. The private
+archive includes a common V30-to-A17 launcher and EN/RU instructions. Official
+V29/V30 packages are downloaded by the existing stock project when needed,
+not bundled. The new combined clean-install workflow has synthetic and
+checksum-only validation, without a repeated physical clean installation.
+OTG is still broken and its investigation is paused.
+
 The diagnostic kernel failed the `user` requirement `CONFIG_DEBUG_FS=n`.
 The production kernel profile disables debugfs and its dependent diagnostics;
 the final check used the configuration extracted from its actual signed boot
@@ -175,8 +184,10 @@ Never lock the CAT bootloader for these custom images.
 Release scope: signing, a real `user` build and clean installation.
 The installation procedure starts from a verified V30 firmware base and
 uses an explicitly approved userdata/metadata wipe.
-For each clean installation, first restore complete V30 and verify its actual
-Android 11 boot; a previous V30 restoration does not replace this step.
+Per the owner's December 14 instruction, the common tester launcher offers
+complete V30 restoration, or skips restoration if already installed V30 passes
+actual Android 11 verification over authorized ADB. Both paths install A17
+cleanly and format userdata/metadata with explicit confirmation.
 Follow the [flashing instructions](FLASHING_A17.md), using the existing stock
 restore project for the stock stage.
 

@@ -1,7 +1,7 @@
 # Clean installation: stock V30, then signed A17 user
 
 Status: the signed production candidate passes offline signature, image and
-full VINTF checks. Its clean installation on the project phone is in progress.
+full VINTF checks. The original signed candidate's clean installation is verified.
 The stock V30 restoration and actual Android 11 boot were verified. Signed
 A17 image writes and both filesystem formats completed successfully. Actual
 A17 `user` boot and standard smoke passed: Enforcing, unlocked user, authorized
@@ -11,9 +11,26 @@ checks are not being claimed as repeated user-build tests.
 This document describes that installation sequence; it is not a public image
 release or a data-preserving installation procedure.
 
-The sequence is **restore complete V30, verify Android 11 boots, then install
-signed A17 from scratch**. Both stages erase user data. Keep the bootloader
+The sequence is **verify stock V30 (restore it if needed), then install
+signed A17 from scratch**. Both restoration and A17 installation erase user data. Keep the bootloader
 unlocked throughout. APK/APEX release signing does not enable boot-chain AVB.
+
+The [Windows tester installer](../scripts/aosp17/tester/README.md) is included in
+the private archive with A17 images, tools and the existing V30 restore source.
+Official V29/V30 packages are not bundled; the stock project downloads them
+only after restoration is selected and its downloads are confirmed.
+Run `install-clean.cmd`: choose full V30 restoration followed by clean A17, or
+skip restoration if V30 is already installed. Both paths verify actual V30
+Android 11 over authorized ADB before writing A17. V30 restoration delegates
+to the unchanged [existing project](https://github.com/Arleckin75/cat-s22-flip-stock-restore),
+including returning stock recovery and leaving the bootloader unlocked.
+This is the only launch file. A17 installation is part of the same script;
+there is no separate A17-only installer. Internal helpers are in `installer/`.
+Russian/English interaction and a phone-free `-VerifyOnly` mode are available.
+The new archive uses `.06` with normal-boot kernel #12; OTG remains broken.
+Boot/smoke passed on this combination; the complete newly packaged clean
+installation has not been physically repeated. The installer is checked with
+synthetic failures, launcher-flow tests and checksum-only validation.
 
 ## Requirements
 
@@ -61,7 +78,9 @@ prove Android booted. Read these properties through authorized ADB:
 | `ro.build.version.incremental` | `LTE_S02113.11_N_S22Flip_0.030.03` |
 | `ro.boot.flash.locked` | `0` |
 
-Do not continue to A17 before this fresh V30 boot is verified.
+Do not continue to A17 before the installed V30 boot is verified. Per the
+owner's December 14 instruction, already installed verified V30 may be used
+without another restoration.
 
 ## Install signed A17
 

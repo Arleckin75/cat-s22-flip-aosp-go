@@ -523,7 +523,8 @@ PRODUCT_COPY_FILES += \
 $(call soong_config_set,qtipower,interaction_boost,true)
 
 # QMI
-# Not in AOSP: libjson (LineageOS external/json-c); libpdmapper needs it.
+# No libjson in AOSP. A17's preparation script removes the pinned pdmapper
+# binary's unused DT_NEEDED entry (fix_pdmapper_unused_json.py).
 MITHORIUM_PRODUCT_PACKAGES += \
     libnetutils.vendor:64 \
     libsqlite.vendor:64 \
@@ -661,11 +662,17 @@ endif
 MITHORIUM_PRODUCT_PACKAGES += \
     usb_compositions.conf \
     android.hardware.usb.gadget-service.qti
-# Not in AOSP: android.hardware.usb@1.3-service.basic (LineageOS
-# hardware/lineage/interfaces)
+# The WUSB3801 exposes the legacy dual_role_usb ABI used by this real AOSP
+# port HAL. The Lineage 1.3-basic service only reports fixed device/sink roles.
+ifeq ($(PLATFORM_VERSION),17)
+MITHORIUM_PRODUCT_PACKAGES += android.hardware.usb@1.0-service
+endif
 
-# Not in AOSP: vendor.qti.hardware.vibrator.service (LineageOS
-# vendor/qcom/opensource/vibrator)
+# A17: own AIDL bridge to AOSP's real qpnp LED vibrator module. The absent
+# Lineage vendor.qti.hardware.vibrator.service used to leave no HAL at all.
+ifeq ($(PLATFORM_VERSION),17)
+MITHORIUM_PRODUCT_PACKAGES += cat_s22_vibrator_service vibrator.default
+endif
 
 # Whitelisted app
 PRODUCT_COPY_FILES += \

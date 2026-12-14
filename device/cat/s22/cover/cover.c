@@ -76,7 +76,7 @@ static const uint32_t C_GOOD = RGB(80, 200, 120);
 static const uint32_t C_ALERT = RGB(240, 80, 70);
 
 typedef struct {
-    int enabled, timeout_s, bright_day, bright_night, night_start, night_end;
+    int enabled, timeout_s;
     int show_call, show_missed, show_sms, sms_text;
     char days[7][16], months[12][24];
     char lbl_incoming[48], lbl_call[48], lbl_unknown[48], lbl_no_service[48];
@@ -133,6 +133,42 @@ static int read_int(const char *path, int fallback) {
     return n > 0 && buf[0] >= '0' && buf[0] <= '9' ? atoi(buf) : fallback;
 }
 
+/* A successful sysfs write is not proof of a physical brightness change.
+ * Report requests, write failures and readback separately, without logging
+ * once per frame when nothing changes. Keep the existing panel-off sequence. */
+static void set_backlight(int requested, int night, int hour) {
+    static int last_requested = -1, last_error = -1, last_readback = -2;
+    static int last_night = -2, last_hour = -2;
+    char value[8];
+    int size = snprintf(value, sizeof(value), "%d\n", requested);
+    int error = 0;
+    int fd = open(BACKLIGHT, O_WRONLY | O_CLOEXEC);
+    if (fd < 0) {
+        error = errno;
+    } else {
+        ssize_t written;
+        do {
+            written = write(fd, value, size);
+        } while (written < 0 && errno == EINTR);
+        if (written < 0) error = errno;
+        else if (written != size) error = EIO;
+        close(fd);
+    }
+    int readback = read_int(BACKLIGHT, -1);
+    if (requested != last_requested || error != last_error ||
+            readback != last_readback || night != last_night || hour != last_hour) {
+        __android_log_print(error ? ANDROID_LOG_WARN : ANDROID_LOG_INFO,
+                "CatS22CoverSvc",
+                "backlight requested=%d write_errno=%d readback=%d night=%d hour=%d",
+                requested, error, readback, night, hour);
+        last_requested = requested;
+        last_error = error;
+        last_readback = readback;
+        last_night = night;
+        last_hour = hour;
+    }
+}
+
 static void read_text(const char *path, char *out, size_t size) {
     out[0] = 0;
     int fd = open(path, O_RDONLY | O_CLOEXEC);
@@ -154,10 +190,6 @@ static void config_defaults(void) {
     memset(&cfg, 0, sizeof(cfg));
     cfg.enabled = 1;
     cfg.timeout_s = 10;
-    cfg.bright_day = 200;
-    cfg.bright_night = 40;
-    cfg.night_start = 22;
-    cfg.night_end = 7;
     cfg.show_call = cfg.show_missed = cfg.show_sms = 1;
     static const char *days[7] = {"Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"};
     static const char *months[12] = {"Jan", "Feb", "Mar", "Apr", "May", "Jun",
@@ -212,10 +244,6 @@ static void on_config(const char *k, const char *v) {
     int n = atoi(v);
     if (!strcmp(k, "enabled")) cfg.enabled = n;
     else if (!strcmp(k, "timeout_s")) cfg.timeout_s = n < 3 ? 3 : n > 120 ? 120 : n;
-    else if (!strcmp(k, "bright_day")) cfg.bright_day = n < 1 ? 1 : n > 255 ? 255 : n;
-    else if (!strcmp(k, "bright_night")) cfg.bright_night = n < 1 ? 1 : n > 255 ? 255 : n;
-    else if (!strcmp(k, "night_start")) cfg.night_start = n % 24;
-    else if (!strcmp(k, "night_end")) cfg.night_end = n % 24;
     else if (!strcmp(k, "show_call")) cfg.show_call = n;
     else if (!strcmp(k, "show_missed")) cfg.show_missed = n;
     else if (!strcmp(k, "show_sms")) cfg.show_sms = n;
@@ -543,13 +571,6 @@ static void flush(void) {
     ioctl(fb_fd, FBIOPAN_DISPLAY, &vinfo);
 }
 
-static bool is_night(const struct tm *tm) {
-    int h = tm->tm_hour;
-    if (cfg.night_start == cfg.night_end) return false;
-    return cfg.night_start < cfg.night_end ? (h >= cfg.night_start && h < cfg.night_end)
-                                           : (h >= cfg.night_start || h < cfg.night_end);
-}
-
 static void compose(void) {
     time_t t = time(NULL);
     struct tm tm;
@@ -566,9 +587,9 @@ static void render(void) {
     /* Self-expiring lock: a crashed daemon cannot keep the phone awake. */
     write_node("/sys/power/wake_lock", WAKELOCK " 3000000000\n");
     flush();
-    char level[8];
-    snprintf(level, sizeof(level), "%d\n", is_night(&tm) ? cfg.bright_night : cfg.bright_day);
-    write_node(BACKLIGHT, level);
+    /* No level/night controls: positive levels did not visibly dim this panel.
+     * Ignore previously saved brightness preferences and retain normal output. */
+    set_backlight(192, 0, tm.tm_hour);
 }
 
 static void screen_on(void) {
@@ -585,7 +606,7 @@ static void screen_off(void) {
     /* The mdss driver ignores brightness 0 while the panel is unblanked; only
      * powering the panel down turns the backlight off. */
     if (fb_fd >= 0) ioctl(fb_fd, FBIOBLANK, FB_BLANK_POWERDOWN);
-    write_node(BACKLIGHT, "0\n");
+    set_backlight(0, -1, -1);
     write_node("/sys/power/wake_unlock", WAKELOCK "\n");
     lit = false;
     note("off", 0);

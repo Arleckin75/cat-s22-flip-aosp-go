@@ -1,0 +1,56 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: CAT S22 build <builder@localhost>
+Date: Mon, 14 Dec 2026 03:50:43 +0000
+Subject: [PATCH] usb: keep CAT WUSB3801 role capabilities coupled
+
+Do not infer independent role support from sysfs DAC during ueventd updates. Reject unsupported independent requests before writes; preserve other devices.
+
+Co-Authored-By: GPT-6 <noreply@openai.com>
+Change-Id: If1e58ebb2e52b52d824147da2dbd980fdc201285
+
+diff --git a/usb/1.0/default/Usb.cpp b/usb/1.0/default/Usb.cpp
+index 5870ccc..7ac1426 100644
+--- a/usb/1.0/default/Usb.cpp
++++ b/usb/1.0/default/Usb.cpp
+@@ -23,6 +23,7 @@
+ #include <unistd.h>
+ 
+ #include <cutils/uevent.h>
++#include <cutils/properties.h>
+ #include <sys/epoll.h>
+ #include <utils/Errors.h>
+ #include <utils/StrongPointer.h>
+@@ -82,8 +83,23 @@ std::string convertRoletoString(PortRole role) {
+     return "none";
+ }
+ 
++// WUSB3801 changes data and power together. DAC probes race ueventd.
++static bool isCatS22CoupledPort(const std::string& portName) {
++    char device[PROPERTY_VALUE_MAX];
++    property_get("ro.product.vendor.device", device, "");
++    return portName == "otg_default" && std::string(device) == "s22a64";
++}
++
+ Return<void> Usb::switchRole(const hidl_string& portName,
+         const PortRole& newRole) {
++    if (isCatS22CoupledPort(std::string(portName.c_str())) &&
++            newRole.type != PortRoleType::MODE) {
++        Return<void> ret = mCallback->notifyRoleSwitchStatus(
++                portName, newRole, Status::ERROR);
++        if (!ret.isOk())
++            ALOGE("RoleSwitchStatus error %s", ret.description().c_str());
++        return Void();
++    }
+     std::string filename = appendRoleNodeHelper(std::string(portName.c_str()),
+         newRole.type);
+     std::ofstream file(filename);
+@@ -206,6 +222,9 @@ rescan:
+ }
+ 
+ bool canSwitchRoleHelper(const std::string portName, PortRoleType type)  {
++    if (isCatS22CoupledPort(portName) && type != PortRoleType::MODE)
++        return false;
++
+     std::string filename = appendRoleNodeHelper(portName, type);
+     std::ofstream file(filename);
+ 
