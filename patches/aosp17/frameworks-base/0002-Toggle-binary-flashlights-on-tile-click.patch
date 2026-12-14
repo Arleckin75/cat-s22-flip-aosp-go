@@ -1,0 +1,92 @@
+From: CAT S22 build <builder@localhost>
+Subject: [PATCH] SystemUI: toggle binary flashlights on a primary tile click
+
+The mapper exposes only CLICK for a flashlight without adjustable strength,
+but the strength-enabled action handler ignores CLICK for Binary state.
+Toggle binary flashlights through the repository without opening a level
+dialog. Preserve the level-capable and legacy flag-off behavior. Update
+the existing binary click regression tests for both directions.
+
+Co-Authored-By: GPT-6 <noreply@openai.com>
+
+--- a/packages/SystemUI/src/com/android/systemui/qs/tiles/impl/flashlight/domain/interactor/FlashlightTileUserActionInteractor.kt
++++ b/packages/SystemUI/src/com/android/systemui/qs/tiles/impl/flashlight/domain/interactor/FlashlightTileUserActionInteractor.kt
+@@ -48,10 +48,14 @@
+                             !ActivityManager.isUserAMonkey() &&
+                                 input.data is FlashlightModel.Available.Level
+                         ) {
+-                            // Note: no Click response for Binary state. See ToggleClick.
+                             flashlightInteractor.get().setEnabled(true)
+                             // the ui code runs on the main thread
+                             flashlightDialogDelegate.get().showDialog(input.action.expandable)
++                        } else if (
++                            !ActivityManager.isUserAMonkey() &&
++                                input.data is FlashlightModel.Available.Binary
++                        ) {
++                            flashlightInteractor.get().setEnabled(!input.data.enabled)
+                         }
+                     } else { // preserve old behavior at the cost of some redundancy
+                         if (
+--- a/packages/SystemUI/multivalentTests/src/com/android/systemui/qs/tiles/impl/flashlight/domain/interactor/FlashlightTileUserActionInteractorTest.kt
++++ b/packages/SystemUI/multivalentTests/src/com/android/systemui/qs/tiles/impl/flashlight/domain/interactor/FlashlightTileUserActionInteractorTest.kt
+@@ -72,7 +72,7 @@
+ 
+     @EnableFlags(com.android.systemui.Flags.FLAG_FLASHLIGHT_STRENGTH)
+     @Test
+-    fun flagOn_handleClickToEnable_whenBinary_doesNothing() =
++    fun flagOn_handleClickToEnable_whenBinary_enablesWithoutDialog() =
+         kosmos.runTest {
+             assumeFalse(ActivityManager.isUserAMonkey())
+             val state by collectLastValue(flashlightInteractor.state)
+@@ -88,7 +88,7 @@
+ 
+             underTest.handleInput(click(FlashlightModel.Available.Binary(false)))
+ 
+-            assertThat(state).isEqualTo(FlashlightModel.Available.Binary(false))
++            assertThat(state).isEqualTo(FlashlightModel.Available.Binary(true))
+             verify(mockFlashlightDialogDelegate, never()).showDialog()
+         }
+ 
+@@ -130,7 +130,7 @@
+ 
+     @EnableFlags(com.android.systemui.Flags.FLAG_FLASHLIGHT_STRENGTH)
+     @Test
+-    fun flagOn_handleClickWhenEnabled_whenBinary_doesNothing() =
++    fun flagOn_handleClickWhenEnabled_whenBinary_disablesWithoutDialog() =
+         kosmos.runTest {
+             assumeFalse(ActivityManager.isUserAMonkey())
+             val state by collectLastValue(flashlightInteractor.state)
+@@ -150,7 +150,7 @@
+             // at this point the stage is set for the actual test
+             underTest.handleInput(click(enabledBinaryFlashlight))
+ 
+-            assertThat(state).isEqualTo(enabledBinaryFlashlight)
++            assertThat(state).isEqualTo(FlashlightModel.Available.Binary(false))
+             verify(mockFlashlightDialogDelegate, never()).showDialog()
+         }
+ 
+@@ -279,6 +279,24 @@
+             verify(mockFlashlightDialogDelegate, never()).showDialog()
+         }
+ 
++    @EnableFlags(com.android.systemui.Flags.FLAG_FLASHLIGHT_STRENGTH)
++    @Test
++    fun flagOn_handleClickWithSingleStrengthLevel_togglesWithoutDialog() =
++        kosmos.runTest {
++            assumeFalse(ActivityManager.isUserAMonkey())
++            val state by collectLastValue(flashlightInteractor.state)
++            injectCameraCharacteristics(true, CameraCharacteristics.LENS_FACING_BACK, 1, 1)
++            startFlashlightRepository(true)
++            assertThat(state).isEqualTo(FlashlightModel.Available.Binary(false))
++
++            underTest.handleInput(click(state!!))
++            assertThat(state).isEqualTo(FlashlightModel.Available.Binary(true))
++
++            underTest.handleInput(click(state!!))
++            assertThat(state).isEqualTo(FlashlightModel.Available.Binary(false))
++            verify(mockFlashlightDialogDelegate, never()).showDialog()
++        }
++
+     private companion object {
+         const val DEFAULT_LEVEL = 21
+         const val MAX_LEVEL = 45

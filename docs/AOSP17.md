@@ -24,6 +24,106 @@ passed boot/smoke. On December 14 the owner confirmed that actual installation
 through `install-clean.cmd` was tested and works. OTG remains broken and its
 investigation is paused.
 
+## Tester mobile-network reports (2026-12-13–14)
+
+A tester reports working mobile data and VoLTE on Airtel. On the first boot,
+the phone stayed on GSM without LTE registration; LTE appeared after a reboot,
+and the tester then confirmed both mobile data and VoLTE. This is an external
+report, not a local agent test. The exact build, country, network logs and
+whether the first-boot registration issue recurs were not provided.
+
+A second tester reports on December 14 that VoLTE does not seem to work on
+Jio in India. No exact build, IMS registration state, network logs or separate
+mobile-data result was supplied with this report. These reports establish
+different observed results on Airtel and Jio; they do not establish the cause
+or general compatibility with either carrier.
+
+The owner subsequently confirmed that Jio calls worked with the same SIM in
+the same phone on stock V30, and that this tester has rolled back to stock.
+The stock result provides a working baseline. Whether the A17 complaint means
+failed calls or a missing HD/VoLTE indicator has not yet been established.
+No A17 bugreport has been supplied;
+a report from working V30 would provide a comparison baseline. Reinstallation
+of A17 has not been requested or authorized.
+
+Static comparison of the builder's V30 images with actual signed `.07` images
+found the following (these telephony files also match `.06`):
+
+| Layer | V30 | A17 `.06`/`.07` |
+| --- | --- | --- |
+| IMS application and Qualcomm support apps | Stock APK code | Different donor APK code; DEX differences verified, beyond signing |
+| Radio userspace | ARM32 qcrild/RIL | Different AArch64 qcrild/RIL, plus different IMS native daemons |
+| Jio voice configuration | VoLTE enabled; `ims` APN with IPv4/IPv6 | VoLTE enabled; same IMS APN/protocol, with carrier ID matching added |
+| Jio HD indication | `config_update_service_status=true` | `config_update_service_status=false` in vendor CarrierConfig for 405840/405854 |
+
+Disassembly of both actual IMS APKs locates this last key in
+`ImsServiceStateReceiver.shallShowHDIcon()`, which controls HD notification
+display. It is not evidence that IMS registration is disabled. A missing
+indicator therefore needs to be distinguished from an actual failed call.
+The packaged MBN copy block exists in both init scripts; there is no evidence
+yet that the Jio modem profile is missing or incorrectly selected. The A17
+installer retains the V30 modem partition. The active profile, effective
+carrier configuration and registration/call failure remain runtime questions.
+No telephony change or new build was made from this static comparison.
+
+After the comparison, the owner requested enabling the identified HD flag.
+Patch `device-xiaomi-mithorium-common/0006` sets
+`config_update_service_status=true` in all 22 existing Jio entries (405840,
+405854–405874). The global default and other carriers are unchanged. This is
+an HD-indication change, not an IMS-registration fix. It is prepared in source;
+the existing `.06`/`.07` images retain the old value. No image has been rebuilt
+or installed for this change, and Jio phone behavior remains untested.
+
+## MTP file transfer (2026-12-14, passed)
+
+On installed `.06` with kernel #12, Windows detected the phone and its internal
+storage over MTP. A random 4 MiB file was copied PC → phone → PC through
+Windows Shell/WPD MTP, with identical SHA-256 on the source, phone and returned
+file. ADB was used for state/hash checks and cleanup, not payload transfer.
+Only the test-created file/folder was removed from the phone.
+
+Initially spacedesk on the PC immediately requested Android accessory mode,
+interrupting MTP. After the owner stopped spacedesk, MTP stayed active and
+the roundtrip passed. After the test, spacedesk was restarted as agreed and
+again requested accessory mode. This does not test large transfers, microSD, PTP, MIDI,
+webcam or USB tethering. OTG remains a separate failed/paused task.
+
+PTP was then tested separately on `.06`/kernel #12. With spacedesk temporarily
+stopped, the phone reported `ptp` and Windows detected the pinned S22 as a WPD
+camera device (PID 4EE6). A generated JPEG in its own DCIM test folder was
+visible and copied phone → PC through Windows Shell/WPD PTP: 1,861,677 bytes,
+matching source/phone/returned SHA-256, and successful JPEG decoding at
+1920×1080. The Download folder was not exposed in PTP. ADB only staged the
+fixture and performed checks/cleanup; that upload is not a PTP transfer test.
+Only the fixture was removed, and spacedesk was restarted after the test.
+This verifies one JPEG import from internal storage, not batch imports,
+microSD or PC-to-phone PTP uploads. MIDI and webcam remain untested.
+The owner subsequently reported testing USB tethering; the message did not
+specify its result. USB tethering was not retested by the agent.
+
+## Quick Settings flashlight (2026-12-14, candidate ready)
+
+On `.06`, the owner reports that the programmable key turns the flashlight on,
+but its Quick Settings tile does not. QSLog records the tile clicks without
+new CameraService torch events. SystemUI reports `Binary(false)` with
+`defaultLevel=maxLevel=1`. The A17 mapper exposes only `CLICK` for this state,
+while the strength-enabled action handler handles `CLICK` only for `Level`.
+
+Patch `frameworks-base/0002` toggles `Binary` on a primary click through the
+flashlight repository without opening a strength dialog. The level-capable,
+unavailable, monkey-guard and flag-off paths are preserved. Two existing click
+tests now expect an on/off transition; another covers `default=max=1`.
+An isolated JVM check compiled the actual Kotlin handler with fakes: the baseline
+fails exactly the two binary primary-click cases (15 pass), while the fixed
+handler passes all 17 cases, including level, unavailable, monkey and legacy
+controls. The Android unit tests have not been run. Signed `user` candidate `.07`
+passed the build (8:39), signature audit, signed-image roundtrip and full VINTF.
+The actual SystemUI APK/DEX changed; services, the cover app/daemon, USB/vibrator
+services, vendor policy, ueventd rules and 183 camera files match `.06`.
+It has not been installed or tested on the phone. The proposed diagnostic
+installation is super only, retaining the installed kernel #12 and user data.
+OTG remains paused.
+
 ## Programmable key follow-up (2026-12-13, in progress)
 
 The signed `.01` build does not execute the short/long actions selected under
