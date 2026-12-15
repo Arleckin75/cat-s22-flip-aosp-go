@@ -20,6 +20,8 @@ packages/apps/Messaging ../packages/apps/Messaging/0001-Messaging-request-the-pe
 hardware/interfaces hardware-interfaces/0001-Bridge-single-SIM-IMEI-to-legacy-HIDL.patch
 hardware/interfaces hardware-interfaces/0002-Return-after-successful-USB-role-switch.patch
 hardware/interfaces hardware-interfaces/0003-Keep-CAT-WUSB-role-capabilities-coupled.patch
+hardware/interfaces hardware-interfaces/0004-Use-legacy-initial-attach-on-S22.patch
+. hardware-lineage-interfaces/0001-Scope-S22-data-selection-to-single-SIM.patch
 
 device/xiaomi/mithorium-common device-xiaomi-mithorium-common/0003-Allow-product-specific-radio-defaults.patch
 vendor/xiaomi/mithorium-common-4.19 vendor-xiaomi-mithorium-common-4.19/0001-Allow-perfservice-to-seek-files.patch

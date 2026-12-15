@@ -1,5 +1,25 @@
 # Clean installation: stock V30, then signed A17 user
 
+Private tester package **s22a17.20261215.02**, revision `telephony`, includes
+the LTE startup fixes and Q2805 2000mAh calibration in both DTB copies and
+DTBO, preserving kernel executable #12. Signed `user` images passed signature,
+image and full VINTF checks. With A1 BG, the system passed two automatic LTE/IMS
+registrations, mobile internet with Wi-Fi off, incoming/outgoing VoLTE with
+two-way audio and SMS in both directions over IMS after a super-only flash.
+Full package installation, clean installation, four-image update and battery
+behavior have **not** been tested on the phone.
+
+Run the single `install-clean.cmd`: modes 1/2 perform a clean installation and
+erase data; mode 3 preserves data and accepts exactly `s22a17.20261213.01`–`.05`,
+`s22a17.20261214.06`–`.08`, `s22a17.20261215.01` and `.02`. The source signed
+framework and security state are checked; unknown builds are refused without
+a wipe fallback. Existing ADB/WinUSB and Android/bootloader identity checks
+remain enabled. V29/V30 OTA packages are not bundled; the existing stock
+downloader is used only when restoration is selected. Other operators and
+VoWiFi remain untested. The archive is private.
+
+## Previously tested clean installation
+
 Status: the signed production candidate passes offline signature, image and
 full VINTF checks. The original signed candidate's clean installation is verified.
 The stock V30 restoration and actual Android 11 boot were verified. Signed
@@ -27,7 +47,7 @@ including returning stock recovery and leaving the bootloader unlocked.
 This is the only launch file. A17 installation is part of the same script;
 there is no separate A17-only installer. Internal helpers are in `installer/`.
 Russian/English interaction and a phone-free `-VerifyOnly` mode are available.
-The new archive uses `.06` with normal-boot kernel #12; OTG remains broken.
+The earlier archive used `.06` with normal-boot kernel #12; OTG remains broken.
 Boot/smoke passed on this combination. On December 14 the owner confirmed
 that actual installation through `install-clean.cmd` was tested and works.
 The installer also passed synthetic failures, launcher-flow tests and

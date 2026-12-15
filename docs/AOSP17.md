@@ -1,6 +1,107 @@
 # Android 17 bring-up for s22a64
 
+Private tester package **s22a17.20261215.02**, revision `telephony`, includes
+the LTE startup fixes and Q2805 2000mAh calibration in both DTB copies and
+DTBO, preserving kernel executable #12. Signed `user` images passed signature,
+image and full VINTF checks. With A1 BG, the system passed two automatic LTE/IMS
+registrations, mobile internet with Wi-Fi off, incoming/outgoing VoLTE with
+two-way audio and SMS in both directions over IMS after a super-only flash.
+Full package installation, clean installation, four-image update and battery
+behavior have **not** been tested on the phone.
+
+Run the single `install-clean.cmd`: modes 1/2 perform a clean installation and
+erase data; mode 3 preserves data and accepts exactly `s22a17.20261213.01`–`.05`,
+`s22a17.20261214.06`–`.08`, `s22a17.20261215.01` and `.02`. The source signed
+framework and security state are checked; unknown builds are refused without
+a wipe fallback. Existing ADB/WinUSB and Android/bootloader identity checks
+remain enabled. V29/V30 OTA packages are not bundled; the existing stock
+downloader is used only when restoration is selected. Other operators and
+VoWiFi remain untested. The archive is private.
+
 **English** | [Русский](AOSP17.ru.md)
+
+## LTE startup candidate, December 15
+
+On `.08` with an A1 BG SIM, initial registration stayed on UMTS/HSPA+ with
+IMS unavailable. A radio power cycle restored LTE and IMS; an incoming IMS
+call then reached ACTIVE with two-way audio confirmed by the owner. Wi-Fi
+was explicitly disabled for the final LTE checks. After a diagnostic reboot,
+LTE and IMS registered automatically, but only about 66 seconds after the
+initial-attach request. The request itself remained pending past the framework
+wake-lock timeout. These observations establish a startup problem, not a
+permanent fix or a failed audio path.
+
+Patch `hardware-interfaces/0004-Use-legacy-initial-attach-on-S22.patch` selects
+the original HIDL initial-attach request only when `ro.product.vendor.device`
+is `s22a64` and HAL 1.6 is absent. The donor RIL has distinct original and
+1.4/1.5 attach handlers. The candidate preserves the supplied APN, authentication,
+both PDP protocols and persistence flag; it uses the existing legacy response
+callback. It does not reset the radio or change IMS/carrier settings.
+
+Value-conversion checks passed with native HIDL value stand-ins; compilation
+against actual generated HIDL headers and the Android build also passed.
+Candidate `s22a17.20261215.01` is built and signed. Independent checks of 152
+APKs and 40 APEXes, the actual signed images, super roundtrip and full VINTF
+passed. It was flashed super-only with the owner's explicit approval.
+The relationship between the pending request and registration delay remains
+a hypothesis at this first-candidate stage; the repeat-boot result follows below.
+
+Phone result: the first `.15.01` boot completed the attach request after
+64 seconds and registered LTE/IMS, with cellular ping succeeding and Wi-Fi off.
+On the repeat boot, the attach request completed in 11 ms but LTE/IMS still
+failed to register. Thus the transaction-completion fix does not resolve the
+whole startup failure. LTE-only mode did not help; the exact original allowed
+network mask was restored. A radio power cycle recovered service temporarily.
+
+Candidate `.15.02` adds
+`hardware-lineage-interfaces/0001-Scope-S22-data-selection-to-single-SIM.patch`.
+The legacy config 1.0 wrapper normally disables data on every non-selected
+advertised radio before enabling the chosen one. Both donor slots are
+registered on S22 despite its explicit `ssss` configuration. The candidate
+enumerates only the physical radio for `s22a64`/`ssss`, preserving other
+products, DSDS and the real config 1.1 backend. Six fake-HAL tests of the
+actual method passed; the device-level cross-slot race remains a hypothesis
+until `.15.02` is tested. It is built and signed; signature, actual-image,
+super roundtrip and full VINTF checks passed. The owner separately approved
+its super-only flash, which completed successfully with data preserved.
+The exhaustive comparison with `.15.01` found the changed config wrapper,
+seven build-property files and the regenerated embedded recovery copy.
+The legacy-attach compatibility library, IMS, APNs and SELinux are unchanged.
+
+Phone validation of `.15.02` with A1 BG passed both the post-flash boot and
+a subsequent diagnostic reboot, with Wi-Fi disabled throughout. Every logged
+selection used modem 0 and radioCount 1. LTE registered 1.334 and 1.516 seconds
+after the first data-modem selection; these are not total Android boot times.
+The attach requests completed in 23 and 8 ms; IMS registered over WWAN on both
+boots. Cellular DNS/ping succeeded 3/3 on each, without airplane mode, network
+mode changes or forced radio reconnection after flashing.
+
+The owner then completed an incoming VoLTE call with two-way audio. The
+IMS call tracker reached ACTIVE for about 11.8 seconds; no CS fallback or
+completed SRVCC was observed, LTE and IMS remained registered afterwards,
+and the framework processes stayed running.
+
+A follow-up on the same `.15.02` build confirmed an actual outgoing IMS call:
+DIALING, ALERTING, ACTIVE for about 24.5 seconds, then normal disconnect.
+The owner confirmed two-way audio. Outgoing SMS completed through
+ImsSmsDispatcher with SEND_STATUS_OK (1), reason 0; the owner confirmed receipt
+on the other phone. The reply arrived as UNSOL_INCOMING_IMS_SMS, reached the
+Messaging app through SMS_DELIVER/SMS_RECEIVED, and was seen on the CAT.
+LTE/IMS and the framework processes remained up, with Wi-Fi off. Phone
+numbers and message bodies are kept out of public reports.
+
+VoWiFi and other operators were not tested in this session. This validates
+the observed A1 BG startup failure fix and the tested call/SMS paths. A private `.15.02` tester archive was subsequently prepared with the exact ten-source
+update allowlist above. Full installation/update remain untested; no commit/push was performed.
+
+The exhaustive super filesystem comparison with `.08` found one changed
+radio compatibility shared library, seven build-property files (date, version,
+fingerprint and UUID only), and the build's embedded `vendor/etc/recovery.img`.
+The embedded recovery matches the signed recovery output; no install-recovery
+script or flash_recovery init trigger is present. The radio service executable,
+donor qcrild/RIL, IMS, APNs and SELinux policy are unchanged. The proposed
+diagnostic flash selects only `super`, preserving the phone's boot, recovery,
+DTBO and data partitions.
 
 On December 13 the signed production `user` candidate was installed after a
 fresh complete V30 restoration and verified Android 11 boot. Actual A17 boot
@@ -14,7 +115,7 @@ smoke's denial filter passed. Telephony was skipped because no SIM is present.
 See [release preparation](RELEASE_A17.md) and [clean installation](FLASHING_A17.md).
 The product keeps software KeyMint/Gatekeeper; the hardware-key experiment is paused.
 
-December 14 tester packaging uses `.06` with normal-boot kernel #12. The
+Earlier December 14 tester packaging used `.06` with normal-boot kernel #12. The
 [common Windows installer](../scripts/aosp17/tester/README.md) restores V30
 through the existing stock-restore project, or skips restoration after verifying
 already installed V30. It then installs A17 cleanly. English/Russian instructions
@@ -23,6 +124,35 @@ project only when restoration is selected and the downloads are confirmed. The i
 passed boot/smoke. On December 14 the owner confirmed that actual installation
 through `install-clean.cmd` was tested and works. OTG remains broken and its
 investigation is paused.
+
+## Combined candidate `.08` (2026-12-14, offline checks passed)
+
+This section records the original `.08` system before the December 15 battery
+revisions. The current `.15.02` package is described above.
+
+The new private archive packages `.08` with kernel #12 in boot and recovery.
+Its single `install-clean.cmd` adds option 3 for data-preserving updates from
+known signed `.01–.08`. Source APK/security gates and UPDATE confirmation
+precede dtbo/boot/recovery/super writes; no V30 download/restore, vbmeta write,
+erase or format occurs. Post-boot checks include the same device and user-data
+marker. APK/APEX signing roles and signing metadata match the supported sources.
+Simulated failures and all three launcher paths passed. Actual `.08` clean
+installation or update have not been tested on a phone.
+
+Signed `user` build `s22a17.20261214.08` combines the binary-flashlight click fix
+and Jio HD-indication flag from `develop` commit `124ebd6`. The build passed
+in 8:37; signing, independent certificate audit, actual signed-image roundtrip
+and full VINTF passed. Actual SystemUI DEX matches the reviewed `.07` fix.
+The compiled CarrierConfig APK changes exactly 22 Jio HD flags to true;
+all other vendor resource nodes, carrier Java code and assets are unchanged.
+IMS, APN, radio, USB, vibrator and policy files checked against `.07` match.
+
+Normal boot and recovery both contain the already tested kernel #12, with
+unchanged kernel configuration and DTBO. The normal boot image is byte-identical
+to the previously tested #12 boot. No kernel compilation or OTG retest was done.
+At that build-preparation stage, the tester ZIP was still `.06`; subsequent
+`.08` archives are recorded above. Installation/update acceptance remains
+pending. HD indication does not establish IMS registration.
 
 ## Tester mobile-network reports (2026-12-13–14)
 
@@ -70,9 +200,9 @@ After the comparison, the owner requested enabling the identified HD flag.
 Patch `device-xiaomi-mithorium-common/0006` sets
 `config_update_service_status=true` in all 22 existing Jio entries (405840,
 405854–405874). The global default and other carriers are unchanged. This is
-an HD-indication change, not an IMS-registration fix. It is prepared in source;
-the existing `.06`/`.07` images retain the old value. No image has been rebuilt
-or installed for this change, and Jio phone behavior remains untested.
+an HD-indication change, not an IMS-registration fix. Candidate `.08` now includes
+the change and passed compiled-APK checks; existing `.06`/`.07` images retain
+the old value. It has not been installed, and Jio phone behavior remains untested.
 
 ## MTP file transfer (2026-12-14, passed)
 

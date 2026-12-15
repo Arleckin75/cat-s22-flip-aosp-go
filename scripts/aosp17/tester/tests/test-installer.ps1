@@ -5,7 +5,7 @@ param([Parameter(Mandatory=$true)][string]$TestRoot)
 $ErrorActionPreference = 'Stop'
 . (Join-Path (Split-Path $PSScriptRoot -Parent) 'installer-common.ps1')
 $realTransport = (Get-Command Invoke-CatTool).ScriptBlock
-$global:CatS22Installer = @{ Root = $TestRoot; Language = 'en'; Fastboot = 'FAKE-NOT-AN-EXECUTABLE'; V30Verified = $false }
+$global:CatS22Installer = @{ Root = $TestRoot; Language = 'en'; Fastboot = 'FAKE-NOT-AN-EXECUTABLE'; V30Verified = $false; AndroidSerial = 'TEST-ANDROID' }
 $global:CatS22TestCalls = New-Object 'System.Collections.Generic.List[object]'
 $global:CatS22TestFailAt = ''
 function Invoke-CatTool([string]$Tool, [string[]]$Arguments, [int]$Timeout = 30, [switch]$Quiet, [switch]$AllowFailure) {
@@ -13,7 +13,7 @@ function Invoke-CatTool([string]$Tool, [string[]]$Arguments, [int]$Timeout = 30,
     if ($Arguments[0] -eq 'devices') { return [pscustomobject]@{ ExitCode = 0; Text = 'TEST-CAT device product:S22FLIP model:S22_FLIP' } }
     if ($Arguments[0] -ne '-s' -or $Arguments[1] -ne 'TEST-CAT') { throw 'Unpinned transport call in synthetic test' }
     if ($Arguments[2] -eq 'getvar') {
-        $name = $Arguments[3]; $value = @{ product = 'msm8937'; unlocked = 'yes'; 'is-userspace' = 'no' }[$name]
+        $name = $Arguments[3]; $value = @{ product = 'msm8937'; unlocked = 'yes'; 'is-userspace' = 'no'; serialno = 'TEST-ANDROID' }[$name]
         return [pscustomobject]@{ ExitCode = 0; Text = "${name}: $value" }
     }
     if ($Arguments[2] -eq 'reboot') { return [pscustomobject]@{ ExitCode = 0; Text = 'OKAY' } }
@@ -108,11 +108,72 @@ Assert-StockPhaseResult 0 $receiptPath $runId $TestRoot
 Expect-Error { Assert-StockPhaseResult 1 $receiptPath $runId $TestRoot }
 Expect-Error { Assert-StockPhaseResult 0 $receiptPath 'different-run' $TestRoot }
 Expect-Error { Assert-StockPhaseResult 0 $receiptPath $runId 'different-root' }
-$a17 = @{ 'sys.boot_completed'='1';selinux='Enforcing';'ro.build.version.sdk'='37';'ro.build.version.incremental'='s22a17.20261214.06';'ro.build.type'='user';'ro.build.tags'='release-keys';'ro.debuggable'='0';'ro.secure'='1';'ro.adb.secure'='1';user_state='RUNNING_UNLOCKED';kernel_version='#12 SMP PREEMPT Mon Dec 14 04:18:38 UTC 2026' }
+$a17 = @{ 'sys.boot_completed'='1';selinux='Enforcing';'ro.build.version.sdk'='37';'ro.build.version.incremental'='s22a17.20261215.02';'ro.build.type'='user';'ro.build.tags'='release-keys';'ro.debuggable'='0';'ro.secure'='1';'ro.adb.secure'='1';user_state='RUNNING_UNLOCKED';kernel_version='#12 SMP PREEMPT Mon Dec 14 04:18:38 UTC 2026' }
 Assert-AndroidSnapshot $a17 'A17'
 $a17.kernel_version = '#11 old kernel'
 Expect-Error { Assert-AndroidSnapshot $a17 'A17' }
 Write-Host 'PASS: both menu choices, cancellation, unlocked stock phase, receipt binding and actual kernel gate'
+$global:CatS22TestCalls.Clear(); $global:CatS22TestFailAt = ''
+Expect-Error { Invoke-A17ImageUpdate 'TEST-CAT' }
+Assert-Test ($global:CatS22TestCalls.Count -eq 0) 'Update without verified source touched transport'
+$early = $a17.Clone()
+$early['ro.boot.flash.locked']='0'; $early['ro.product.system.device']='s22a64'; $early['ro.product.system.name']='aosp_cat_s22a64'
+$early['framework_sha256']='f78ebed3a0d77c658741207f76ef369e86b5c39ae2f524c2af005e856a4c55ec'
+foreach ($build in @('s22a17.20261213.01','s22a17.20261213.02','s22a17.20261213.03','s22a17.20261213.04','s22a17.20261213.05','s22a17.20261214.06','s22a17.20261214.07','s22a17.20261214.08','s22a17.20261215.01','s22a17.20261215.02')) {
+    $early['ro.build.version.incremental']=$build
+    Assert-AndroidSnapshot $early 'UpdateSource'
+}
+foreach ($entry in @(@('ro.build.version.incremental','s22a17.20261215.03'),@('ro.build.version.incremental','s22a17.20261215.09'),@('ro.build.version.incremental','unknown'),
+    @('ro.build.version.sdk','30'),@('ro.build.type','userdebug'),@('ro.build.tags','test-keys'),@('ro.debuggable','1'),
+    @('ro.secure','0'),@('ro.adb.secure','0'),@('selinux','Permissive'),@('user_state','RUNNING_LOCKED'),
+    @('ro.boot.flash.locked','1'),@('ro.product.system.device','other'),@('ro.product.system.name','other'),@('framework_sha256','bad'))) {
+    $bad=$early.Clone(); $bad[$entry[0]]=$entry[1]
+    Expect-Error { Assert-AndroidSnapshot $bad 'UpdateSource' }
+}
+$global:CatS22Installer.UpdateSource=$early
+$legacy=$early.Clone(); $legacy['ro.boot.flash.locked']=''; $legacy['ro.boot.verifiedbootstate']='orange'
+Assert-AndroidSnapshot $legacy 'UpdateSource'
+foreach ($state in @('green','yellow','red','')) {
+    $legacy['ro.boot.verifiedbootstate']=$state
+    Expect-Error { Assert-AndroidSnapshot $legacy 'UpdateSource' }
+}
+Invoke-A17ImageUpdate 'TEST-CAT'
+$writes=@($global:CatS22TestCalls | Where-Object { $_.Args[2] -ne 'getvar' } | ForEach-Object { $_.Args[2..($_.Args.Count-1)] -join ' ' })
+Assert-Test ($writes.Count -eq 5 -and $writes[0] -like 'flash dtbo *' -and $writes[1] -like 'flash boot *' -and $writes[2] -like 'flash recovery *' -and $writes[3] -like 'flash super *' -and $writes[4] -eq 'reboot') 'Update wrote forbidden partitions/formats or wrong sequence'
+foreach ($partition in @('dtbo','boot','recovery','super')) {
+    $global:CatS22TestCalls.Clear(); $global:CatS22TestFailAt=$partition
+    Expect-Error { Invoke-A17ImageUpdate 'TEST-CAT' }
+    Assert-Test (-not @($global:CatS22TestCalls | Where-Object { $_.Args[2] -eq 'reboot' -or $_.Args[2] -like 'format:*' -or $_.Args[2] -eq 'erase' }).Count) 'Update failure rebooted or formatted'
+    $flashes=@($global:CatS22TestCalls | Where-Object { $_.Args[2] -eq 'flash' })
+    Assert-Test ($flashes[-1].Args[3] -eq $partition) 'Update continued after failed partition'
+}
+Write-Host 'PASS: ten exact signed sources through .15.02, incompatible-source rejection, update writes exactly four images with no formats/vbmeta, fail-stop at every partition'
+$global:MarkerFixture='0123456789abcdef'
+function Invoke-CatTool([string]$Tool, [string[]]$Arguments, [switch]$Quiet) {
+    Assert-Test (($Arguments -join ' ') -ceq '-s TEST-CAT shell settings --user 0 get secure android_id') 'Unpinned/wrong user-data marker command'
+    return @{Text=$global:MarkerFixture;ExitCode=0}
+}
+$marker=Get-UserDataMarker 'TEST-CAT'
+Assert-Test ($marker -cmatch '^[0-9a-f]{64}$' -and $marker -cne $global:MarkerFixture) 'Raw user identifier leaked'
+Assert-Test ((Get-UserDataMarker 'TEST-CAT') -ceq $marker) 'Unstable data marker'
+$global:MarkerFixture='fedcba9876543210'
+Assert-Test ((Get-UserDataMarker 'TEST-CAT') -cne $marker) 'Different data marker not detected'
+foreach ($invalid in @('null','','0000000000000000','Permission denied','1234')) {
+    $global:MarkerFixture=$invalid
+    Expect-Error { Get-UserDataMarker 'TEST-CAT' }
+}
+Write-Host 'PASS: pinned user-0 marker, hashing, continuity, changed data and missing/invalid ID rejection'
+$global:ConnectionMessages=''
+function Write-InstallerMessage([string]$En,[string]$Ru) { $global:ConnectionMessages += $En + ' ' + $Ru }
+foreach ($case in @(@('List of devices attached',0,'bootloader/fastboot'),
+    @("List of devices attached`nTEST unauthorized",0,'authorization'),
+    @("List of devices attached`nTEST offline",0,'offline'),
+    @('two CAT devices',2,'More than one CAT'))) {
+    $global:ConnectionMessages=''
+    Write-AndroidConnectionHelp $case[0] $case[1]
+    Assert-Test ($global:ConnectionMessages -match [regex]::Escape($case[2])) 'Wrong ADB connection guidance'
+}
+Write-Host 'PASS: empty ADB list explains Android/fastboot; unauthorized, offline and multiple CAT distinguished'
 $native = & $realTransport 'powershell.exe' @('-NoProfile', '-Command', 'Write-Output "transport with spaces"') -Quiet
 Assert-Test ($native.Text -eq 'transport with spaces') 'Real native transport quoting/output'
 Expect-Error { & $realTransport 'powershell.exe' @('-NoProfile', '-Command', 'exit 7') -Quiet }
