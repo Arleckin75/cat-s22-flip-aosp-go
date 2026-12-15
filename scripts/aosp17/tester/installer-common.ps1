@@ -85,7 +85,8 @@ function Test-InstallerPackage([string]$Root) {
     $seen = Test-ChecksumList $Root '__PAYLOAD_SHA256__' $requiredPaths
     if ($seen.Count -ne 19) { throw 'Unexpected A17 input count' }
     $manifest = Get-Content -LiteralPath (Join-Path $Root 'manifest.json') -Raw -Encoding UTF8 | ConvertFrom-Json
-    if ($manifest.build -ne 's22a17.20261214.06' -or $manifest.variant -ne 'user') { throw 'Unsupported ROM build' }
+    if ($manifest.build -ne 's22a17.20261215.02' -or $manifest.variant -ne 'user') { throw 'Unsupported ROM build' }
+    if ($manifest.package_revision -cne 'telephony') { throw 'Telephony package required' }
     foreach ($name in @('boot.img','recovery.img','dtbo.img','super.img','vbmeta-disabled.img')) {
         if ($manifest.images.$name.sha256 -cne $seen[$name]) { throw "Manifest image mismatch: $name" }
     }
@@ -108,12 +109,66 @@ function Get-CatFastbootCandidates {
     }
     return $result
 }
+function Get-CatBootloaderUsbState {
+    $devices = @(Get-PnpDevice -PresentOnly -ErrorAction Stop | Where-Object { $_.InstanceId -like 'USB\VID_18D1&PID_D00D\*' })
+    if ($devices.Count -gt 1) { throw 'Multiple Android bootloader USB devices; disconnect extra phones' }
+    foreach ($device in $devices) {
+        $key = "HKLM:\SYSTEM\CurrentControlSet\Enum\$($device.InstanceId)\Device Parameters"
+        $guids = @((Get-ItemProperty -LiteralPath $key -Name DeviceInterfaceGUIDs -ErrorAction SilentlyContinue).DeviceInterfaceGUIDs)
+        [pscustomobject]@{ InstanceId=$device.InstanceId; NeedsDriver=($device.Status -ne 'OK');
+            NeedsInterface=($guids -notcontains '{F72FE0D4-CBCB-407d-8814-9ED673D0DD6B}') }
+    }
+}
+function Invoke-CatDriverElevation([string]$EncodedCommand) {
+    $process = Start-Process -FilePath 'powershell.exe' -Verb RunAs -Wait -PassThru -WindowStyle Hidden `
+        -ArgumentList @('-NoProfile','-ExecutionPolicy','Bypass','-EncodedCommand',$EncodedCommand)
+    if ($process.ExitCode -ne 0) { throw 'Windows WinUSB setup failed; see installer-logs/winusb-install.log. No A17 images written.' }
+}
+function Repair-CatBootloaderDriver {
+    $devices = @(Get-CatBootloaderUsbState | Where-Object { $_.NeedsDriver -or $_.NeedsInterface })
+    if (-not $devices.Count) { return }
+    if ($global:CatS22Installer.DriverTried) { throw 'Bootloader driver is still unavailable after setup; no images written' }
+    $global:CatS22Installer.DriverTried = $true
+    $id = $devices[0].InstanceId
+    if ($id -notmatch '^USB\\VID_18D1&PID_D00D\\[A-Za-z0-9&_-]+$') { throw 'Unexpected bootloader USB instance' }
+    $root = $global:CatS22Installer.Root
+    # Reuse the unchanged stock project's helper only, never its restore workflow.
+    $null = Test-ChecksumList $root '__PAYLOAD_SHA256__' @('stock-restore/WinUsbDriver.cs')
+    $helper = (Join-Path $root 'stock-restore/WinUsbDriver.cs').Replace("'", "''")
+    $logs = Join-Path $root 'installer-logs'
+    [void](New-Item -ItemType Directory -Force -Path $logs)
+    $log = (Join-Path $logs 'winusb-install.log').Replace("'", "''")
+    $lines = @('$ErrorActionPreference = ''Stop''', 'try {')
+    if ($devices[0].NeedsDriver) {
+        $lines += "Add-Type -Path '$helper'"
+        $lines += "[CatS22.WinUsbDriver]::Install('$id') | Out-File -LiteralPath '$log' -Encoding UTF8"
+    }
+    $lines += "`$key = 'HKLM:\SYSTEM\CurrentControlSet\Enum\$id\Device Parameters'"
+    $lines += "`$guids = @((Get-ItemProperty -LiteralPath `$key -Name DeviceInterfaceGUIDs -ErrorAction SilentlyContinue).DeviceInterfaceGUIDs)"
+    $lines += "`$guids = @(`$guids | Where-Object { `$_ }) + '{F72FE0D4-CBCB-407d-8814-9ED673D0DD6B}'"
+    $lines += 'New-ItemProperty -Force -LiteralPath $key -Name DeviceInterfaceGUIDs -PropertyType MultiString -Value @($guids | Select-Object -Unique) | Out-Null'
+    $lines += "& pnputil.exe /restart-device '$id' | Out-File -LiteralPath '$log' -Append -Encoding UTF8"
+    $lines += 'if ($LASTEXITCODE -ne 0) { throw ''Windows device restart failed'' }; exit 0'
+    $lines += "} catch { `$_ | Out-File -LiteralPath '$log' -Append -Encoding UTF8; exit 1 }"
+    Write-InstallerMessage 'Setting up Windows built-in WinUSB for the bootloader. Allow the Windows administrator prompt. No downloads or firmware writes in this step.' 'Настройка встроенного драйвера WinUSB для загрузчика. Разрешите запрос администратора Windows. На этом шаге нет загрузок и записи прошивки.'
+    Invoke-CatDriverElevation ([Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($lines -join "`n")))
+}
 function Assert-CatBootloader([string]$Serial) {
     foreach ($entry in @(@('product', 'msm8937'), @('unlocked', 'yes'), @('is-userspace', 'no'))) {
         $value = (Invoke-CatTool $global:CatS22Installer.Fastboot @('-s', $Serial, 'getvar', $entry[0]) -Quiet).Text
         if ($value -notmatch ('(?m)^(?:\(bootloader\) )?' + [regex]::Escape($entry[0]) + ':\s*' + [regex]::Escape($entry[1]) + '\s*$')) {
             throw "Wrong CAT bootloader state: $value"
         }
+    }
+}
+function Assert-CatBootloaderIdentity([string]$Serial, [string]$AndroidSerial) {
+    # CAT's USB transport serial differs between ADB and fastboot. Its LK
+    # getvar serialno returns the factory Android serial in both V30 and A17.
+    if ($AndroidSerial -cnotmatch '^[A-Za-z0-9][A-Za-z0-9._-]{3,63}$') { throw 'Missing/invalid source Android identity; no images written' }
+    $result = Invoke-CatTool $global:CatS22Installer.Fastboot @('-s', $Serial, 'getvar', 'serialno') -Quiet
+    $matches = [regex]::Matches($result.Text, '(?m)^(?:\(bootloader\) )?serialno:[ \t]*([^\s]+)[ \t]*\r?$')
+    if ($matches.Count -ne 1 -or $matches[0].Groups[1].Value -cne $AndroidSerial) {
+        throw 'The CAT bootloader does not belong to the verified Android phone; no images written'
     }
 }
 function Assert-PartitionWrite([string]$Text, [string]$Partition) {
@@ -123,13 +178,19 @@ function Assert-PartitionWrite([string]$Text, [string]$Partition) {
 }
 function Get-AndroidSnapshot([string]$Serial, [string]$Phase) {
     $keys = @('sys.boot_completed', 'ro.build.version.sdk', 'ro.build.version.incremental', 'ro.boot.flash.locked')
-    if ($Phase -eq 'A17') { $keys += @('ro.build.type', 'ro.build.tags', 'ro.debuggable', 'ro.secure', 'ro.adb.secure') }
+    if ($Phase -in @('A17','UpdateSource')) { $keys += @('ro.build.type', 'ro.build.tags', 'ro.debuggable', 'ro.secure', 'ro.adb.secure') }
+    if ($Phase -eq 'UpdateSource') { $keys += @('ro.product.system.device','ro.product.system.name','ro.boot.verifiedbootstate') }
     $values = @{}
     foreach ($key in $keys) { $values[$key] = (Invoke-CatTool $global:CatS22Installer.Adb @('-s', $Serial, 'shell', 'getprop', $key) -Quiet).Text }
     $values['selinux'] = (Invoke-CatTool $global:CatS22Installer.Adb @('-s', $Serial, 'shell', 'getenforce') -Quiet).Text
-    if ($Phase -eq 'A17') {
+    if ($Phase -in @('A17','UpdateSource')) {
         $values['user_state'] = (Invoke-CatTool $global:CatS22Installer.Adb @('-s', $Serial, 'shell', 'am', 'get-started-user-state', '0') -Quiet).Text
         $values['kernel_version'] = (Invoke-CatTool $global:CatS22Installer.Adb @('-s', $Serial, 'shell', 'uname', '-v') -Quiet).Text
+    }
+    if ($Phase -eq 'UpdateSource') {
+        $hash = (Invoke-CatTool $global:CatS22Installer.Adb @('-s', $Serial, 'shell', 'sha256sum', '/system/framework/framework-res.apk') -Quiet).Text
+        if ($hash -notmatch '^([0-9a-f]{64})\s+/system/framework/framework-res\.apk$') { throw 'Cannot identify signed source framework' }
+        $values['framework_sha256'] = $Matches[1]
     }
     return $values
 }
@@ -138,18 +199,71 @@ function Assert-AndroidSnapshot([hashtable]$Values, [string]$Phase) {
     if ($Phase -eq 'V30') {
         $required['ro.build.version.sdk'] = '30'; $required['ro.boot.flash.locked'] = '0'
         $required['ro.build.version.incremental'] = 'LTE_S02113.11_N_S22Flip_0.030.03'
-    } elseif ($Phase -eq 'A17') {
-        $required['ro.build.version.sdk'] = '37'; $required['ro.build.version.incremental'] = 's22a17.20261214.06'
+    } elseif ($Phase -in @('A17','UpdateSource')) {
+        $required['ro.build.version.sdk'] = '37'
         $required['ro.build.type'] = 'user'; $required['ro.build.tags'] = 'release-keys'
         $required['ro.debuggable'] = '0'; $required['ro.secure'] = '1'; $required['ro.adb.secure'] = '1'
         $required['user_state'] = 'RUNNING_UNLOCKED'
-        $required['kernel_version'] = '#12 SMP PREEMPT Mon Dec 14 04:18:38 UTC 2026'
+        if ($Phase -eq 'A17') {
+            $required['ro.build.version.incremental'] = 's22a17.20261215.02'
+            $required['kernel_version'] = '#12 SMP PREEMPT Mon Dec 14 04:18:38 UTC 2026'
+        } else {
+            # Exact audited signed builds only; same-build reapplication is supported.
+            $allowed = @('s22a17.20261213.01','s22a17.20261213.02','s22a17.20261213.03',
+                's22a17.20261213.04','s22a17.20261213.05','s22a17.20261214.06','s22a17.20261214.07','s22a17.20261214.08',
+                's22a17.20261215.01','s22a17.20261215.02')
+            if ($Values['ro.build.version.incremental'] -cnotin $allowed) { throw 'Unsupported update source; no clean-install fallback' }
+            if ([string]::IsNullOrEmpty($Values['ro.boot.flash.locked'])) {
+                # This legacy bootloader exposes orange, but no flash.locked on A17.
+                # Assert-CatBootloader also requires unlocked=yes before every write.
+                $required['ro.boot.verifiedbootstate'] = 'orange'
+            } else { $required['ro.boot.flash.locked'] = '0' }
+            $required['ro.product.system.device'] = 's22a64'
+            $required['ro.product.system.name'] = 'aosp_cat_s22a64'
+            # Identical signed APK in the ten audited sources; also binds the platform key.
+            $required['framework_sha256'] = 'f78ebed3a0d77c658741207f76ef369e86b5c39ae2f524c2af005e856a4c55ec'
+        }
     } else { throw 'Unknown Android phase' }
     foreach ($key in $required.Keys) { if ($Values[$key] -cne $required[$key]) { throw "$Phase check failed: $key=$($Values[$key]); expected $($required[$key])" } }
 }
+function Get-UserDataMarker([string]$Serial) {
+    $value = (Invoke-CatTool $global:CatS22Installer.Adb @('-s',$Serial,'shell','settings','--user','0','get','secure','android_id') -Quiet).Text
+    if ($value -notmatch '^[0-9a-f]{16}$' -or $value -eq '0000000000000000') { throw 'Cannot read user 0 data marker' }
+    # Do not put the raw identifier into logs or result files.
+    $algorithm = [Security.Cryptography.SHA256]::Create()
+    try { return ([BitConverter]::ToString($algorithm.ComputeHash([Text.Encoding]::UTF8.GetBytes($value)))).Replace('-','').ToLowerInvariant() }
+    finally { $algorithm.Dispose() }
+}
+function Invoke-A17ImageUpdate([string]$Serial) {
+    if (-not $global:CatS22Installer.UpdateSource) { throw 'Earlier signed A17 has not been verified' }
+    Assert-AndroidSnapshot $global:CatS22Installer.UpdateSource 'UpdateSource'
+    Assert-CatBootloader $Serial
+    Assert-CatBootloaderIdentity $Serial $global:CatS22Installer.AndroidSerial
+    # Deliberately separate from clean installation: no vbmeta, erase or format.
+    foreach ($partition in @('dtbo','boot','recovery','super')) {
+        $result = Invoke-CatTool $global:CatS22Installer.Fastboot @('-s',$Serial,'flash',$partition,(Join-Path $global:CatS22Installer.Root ($partition+'.img'))) -Timeout 300
+        if ($result.ExitCode -ne 0) { throw "Update failed: $partition" }
+        Assert-PartitionWrite $result.Text $partition
+    }
+    [void](Invoke-CatTool $global:CatS22Installer.Fastboot @('-s',$Serial,'reboot'))
+}
+function Write-AndroidConnectionHelp([string]$DeviceList, [int]$CandidateCount) {
+    if ($CandidateCount -gt 1) {
+        Write-InstallerMessage 'More than one CAT is connected. Disconnect the extra CAT.' 'Подключено несколько CAT. Отключите лишний телефон CAT.'
+    } elseif ($DeviceList -match '(?m)^\S+\s+unauthorized\b') {
+        Write-InstallerMessage 'ADB authorization is pending. Unlock the phone and allow USB debugging for this computer.' 'ADB ожидает разрешения. Разблокируйте телефон и разрешите USB-отладку для этого компьютера.'
+    } elseif ($DeviceList -match '(?m)^\S+\s+offline\b') {
+        Write-InstallerMessage 'ADB reports an offline device. Reconnect USB and wait for Android.' 'ADB видит устройство offline. Переподключите USB и дождитесь Android.'
+    } else {
+        Write-InstallerMessage 'No authorized CAT is visible in Android. If the phone is in bootloader/fastboot, select normal Android boot first. Update verification requires the installed Android; stay out of recovery/fastboot. If Android is already running, check USB debugging, cable and the Windows ADB driver.' 'CAT с разрешённой отладкой не виден в Android. Если на телефоне загрузчик/fastboot, сначала выберите обычную загрузку Android. Для проверки обновления нужна установленная Android, а не recovery/fastboot. Если Android уже работает, проверьте USB-отладку, кабель и драйвер ADB в Windows.'
+    }
+    Write-Host $DeviceList
+}
 function Wait-VerifiedAndroid([string]$Phase) {
+    $phaseName = $Phase
+    if ($Phase -eq 'UpdateSource') { $phaseName = 'A17 (known signed builds through 20261215.02)' }
     while ($true) {
-        Write-InstallerMessage "Wait for $Phase Android. Complete setup, enable USB debugging, authorize this computer and unlock the phone." "Дождитесь Android $Phase. Пройдите настройку, включите USB-отладку, разрешите компьютер и разблокируйте телефон."
+        Write-InstallerMessage "Boot Android $phaseName on the phone. Enable USB debugging, authorize this computer and unlock the phone." "Загрузите Android $phaseName на телефоне. Включите USB-отладку, разрешите компьютер и разблокируйте телефон."
         if ((Read-InstallerInput 'Enter when ready; Q cancels' 'Enter после готовности; Q отменяет') -match '^[Qq]$') { throw 'Cancelled / Отменено' }
         $devices = Invoke-CatTool $global:CatS22Installer.Adb @('devices', '-l') -Quiet
         $candidates = @()
@@ -157,7 +271,7 @@ function Wait-VerifiedAndroid([string]$Phase) {
             if ($line -match '^(\S+)\s+device\s+.*\bmodel:S22_?Flip\b') { $candidates += $Matches[1] }
         }
         if ($candidates.Count -ne 1) {
-            Write-InstallerMessage 'Exactly one authorized CAT is required. Check debugging/cable; other ADB devices will not be used.' 'Нужен ровно один авторизованный CAT. Проверьте отладку/кабель; другие ADB-устройства не используются.'
+            Write-AndroidConnectionHelp $devices.Text $candidates.Count
             continue
         }
         try {
@@ -183,6 +297,7 @@ function Get-VerifiedV30 {
 function Invoke-A17ImageInstall([string]$Serial) {
     if (-not $global:CatS22Installer.V30Verified) { throw 'The existing V30 boot has not been verified' }
     Assert-CatBootloader $Serial
+    Assert-CatBootloaderIdentity $Serial $global:CatS22Installer.AndroidSerial
     foreach ($entry in @(@('vbmeta', 'vbmeta-disabled.img'), @('dtbo', 'dtbo.img'), @('boot', 'boot.img'), @('recovery', 'recovery.img'), @('super', 'super.img'))) {
         $result = Invoke-CatTool $global:CatS22Installer.Fastboot @('-s', $Serial, 'flash', $entry[0], (Join-Path $global:CatS22Installer.Root $entry[1])) -Timeout 300
         if ($result.ExitCode -ne 0) { throw "Flash failed: $($entry[0])" }

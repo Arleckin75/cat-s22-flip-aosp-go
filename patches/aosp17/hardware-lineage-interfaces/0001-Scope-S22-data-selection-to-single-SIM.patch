@@ -1,0 +1,52 @@
+From: CAT S22 Flip project <203157419+Arleckin75@users.noreply.github.com>
+Subject: [PATCH] Keep S22 single-SIM data selection on its physical modem
+
+The legacy config 1.0 fallback enumerates every advertised radio and sends
+setDataAllowed(false) to non-selected instances before enabling the chosen
+one. S22 is explicitly single-SIM, but its donor RIL advertises slot2 as
+well. Do not send a data-disable command to that extra instance while the
+physical modem initializes its packet domain.
+
+Limit enumeration to the first radio only for s22a64 with explicit ssss.
+Other products, DSDS configurations and the real config 1.1 backend retain
+their existing behavior. Invalid modem IDs still receive INVALID_ARGUMENTS.
+Keep the existing data-enable request and response path; no radio reset or
+IMS/carrier override is introduced. Device validation remains required.
+
+diff --git a/hardware/lineage/interfaces/radio/config/1.1-wrapper/RadioConfig.cpp b/hardware/lineage/interfaces/radio/config/1.1-wrapper/RadioConfig.cpp
+--- a/hardware/lineage/interfaces/radio/config/1.1-wrapper/RadioConfig.cpp
++++ b/hardware/lineage/interfaces/radio/config/1.1-wrapper/RadioConfig.cpp
+@@ -7,6 +7,7 @@
+ #define LOG_TAG "RadioConfigWrapper"
+ 
+ #include <android-base/logging.h>
++#include <android-base/properties.h>
+ 
+ #include "RadioConfig.h"
+ #include "hidl-utils.h"
+@@ -122,6 +123,12 @@
+ 
+     std::vector<sp<IRadio>> radios;
+ 
++    // The S22 has one physical SIM. Its donor RIL still publishes slot2;
++    // disabling that instance can race the active modem's data-domain setup.
++    const bool singleSimS22 =
++            android::base::GetProperty("ro.product.vendor.device", "") == "s22a64" &&
++            android::base::GetProperty("persist.radio.multisim.config", "") == "ssss";
++
+     uint8_t numSlots = 0;
+     while (true) {
+         auto radio = getRadioForModemId(numSlots);
+@@ -132,6 +139,12 @@
+         radios.push_back(radio);
+ 
+         numSlots++;
++        if (singleSimS22) break;
++    }
++
++    if (singleSimS22) {
++        LOG(INFO) << "S22: single-SIM data selection, modemId=" << unsigned(modemId)
++                  << ", radioCount=" << radios.size();
+     }
+ 
+     LOG(DEBUG) << __func__ << ": modemId = " << std::to_string(modemId)

@@ -1,0 +1,139 @@
+From: CAT S22 Flip project <203157419+Arleckin75@users.noreply.github.com>
+Subject: [PATCH] Use the legacy initial-attach request on S22's HIDL radio
+
+The S22/QM215 donor RIL has separate handlers for the original HIDL attach
+request and the newer 1.4/1.5 request. On S22 the newer request can remain
+pending across the framework wake-lock timeout during boot; a later request
+fails the old pending transaction instead of completing normal attachment.
+
+Use the original HIDL request only for vendor device s22a64 without HAL 1.6.
+Preserve the APN, authentication, both PDP protocols and modem-cognitive flag.
+The existing legacy response callback already forwards the original serial.
+Do not reset the radio or change IMS/carrier configuration. Other devices
+and newer HALs retain the existing request path.
+
+This is a candidate compatibility fix; physical boot registration must be
+verified separately. Compilation and conversion checks alone do not prove
+that the donor handler completes correctly on the modem.
+
+diff --git a/radio/aidl/compat/libradiocompat/data/RadioData.cpp b/radio/aidl/compat/libradiocompat/data/RadioData.cpp
+--- a/radio/aidl/compat/libradiocompat/data/RadioData.cpp
++++ b/radio/aidl/compat/libradiocompat/data/RadioData.cpp
+@@ -19,6 +19,9 @@
+ #include "commonStructs.h"
+ #include "debug.h"
+ #include "structs.h"
++#include "LegacyInitialAttach.h"
++
++#include <android-base/properties.h>
+ 
+ #include "collections.h"
+ 
+@@ -125,6 +128,34 @@
+ ScopedAStatus RadioData::setInitialAttachApn(int32_t serial,
+                                              const std::optional<aidl::DataProfileInfo>& info) {
+     LOG_CALL << serial;
++    // The S22 donor RIL has separate legacy and 1.4/1.5 attach handlers. The
++    // latter leaves its request pending during initial QM215 registration.
++    if (useLegacyInitialAttach(::android::base::GetProperty("ro.product.vendor.device", ""),
++                               static_cast<bool>(mHal1_6))) {
++        // The old request cannot clear the attach profile. Do not dereference
++        // the absent profile or report a clear operation as successful.
++        if (!info) {
++            respond()->setInitialAttachApnResponse(notSupported(serial));
++            return ok();
++        }
++        const auto legacy = legacyInitialAttachProfile(toHidl(*info));
++        if (!legacy) {
++            auto response = notSupported(serial);
++            response.error = aidlCommon::RadioError::INVALID_ARGUMENTS;
++            respond()->setInitialAttachApnResponse(response);
++            return ok();
++        }
++        LOG(INFO) << "S22: legacy initial-attach request, serial=" << serial;
++        // Since RIL v15 the profile contains both protocol variants, so the
++        // legacy isRoaming flag does not select or replace the supplied APN.
++        const auto status = mHal1_5->setInitialAttachApn(serial, *legacy, info->persistent, false);
++        if (!status.isOk()) {
++            auto response = notSupported(serial);
++            response.error = aidlCommon::RadioError::RADIO_NOT_AVAILABLE;
++            respond()->setInitialAttachApnResponse(response);
++        }
++        return ok();
++    }
+     mHal1_5->setInitialAttachApn_1_5(serial, toHidl(info.value()));
+     return ok();
+ }
+diff --git a/radio/aidl/compat/libradiocompat/data/LegacyInitialAttach.h b/radio/aidl/compat/libradiocompat/data/LegacyInitialAttach.h
+new file mode 100644
+--- /dev/null
++++ b/radio/aidl/compat/libradiocompat/data/LegacyInitialAttach.h
+@@ -0,0 +1,68 @@
++/*
++ * Copyright (C) 2026 The CAT S22 Flip AOSP Go project
++ * SPDX-License-Identifier: Apache-2.0
++ */
++#pragma once
++
++#include <android/hardware/radio/1.0/types.h>
++#include <android/hardware/radio/1.5/types.h>
++
++#include <algorithm>
++#include <optional>
++#include <string_view>
++
++namespace android::hardware::radio::compat {
++
++inline bool useLegacyInitialAttach(std::string_view device, bool hasHal16) {
++    return device == "s22a64" && !hasHal16;
++}
++
++inline std::optional<const char*> legacyAttachProtocol(V1_4::PdpProtocolType protocol) {
++    switch (protocol) {
++        case V1_4::PdpProtocolType::IP:
++            return "IP";
++        case V1_4::PdpProtocolType::IPV6:
++            return "IPV6";
++        case V1_4::PdpProtocolType::IPV4V6:
++            return "IPV4V6";
++        case V1_4::PdpProtocolType::PPP:
++            return "PPP";
++        case V1_4::PdpProtocolType::NON_IP:
++            return "NON-IP";
++        case V1_4::PdpProtocolType::UNSTRUCTURED:
++            return "UNSTRUCTURED";
++        default:
++            return std::nullopt;
++    }
++}
++
++inline std::optional<V1_0::DataProfileInfo> legacyInitialAttachProfile(
++        const V1_5::DataProfileInfo& profile) {
++    const auto protocol = legacyAttachProtocol(profile.protocol);
++    const auto roamingProtocol = legacyAttachProtocol(profile.roamingProtocol);
++    if (!protocol || !roamingProtocol) return std::nullopt;
++
++    V1_0::DataProfileInfo legacy{};
++    legacy.profileId = profile.profileId;
++    legacy.apn = profile.apn;
++    legacy.protocol = *protocol;
++    legacy.roamingProtocol = *roamingProtocol;
++    legacy.authType = profile.authType;
++    legacy.user = profile.user;
++    legacy.password = profile.password;
++    legacy.type = profile.type;
++    legacy.maxConnsTime = profile.maxConnsTime;
++    legacy.maxConns = profile.maxConns;
++    legacy.waitTime = profile.waitTime;
++    legacy.enabled = profile.enabled;
++    legacy.supportedApnTypesBitmap = profile.supportedApnTypesBitmap;
++    legacy.bearerBitmap = profile.bearerBitmap;
++    // The old request has one MTU. Keep the smaller configured value when both exist.
++    legacy.mtu = profile.mtuV4 > 0 && profile.mtuV6 > 0
++            ? std::min(profile.mtuV4, profile.mtuV6)
++            : std::max({profile.mtuV4, profile.mtuV6, 0});
++    legacy.mvnoType = V1_0::MvnoType::NONE;
++    return legacy;
++}
++
++}  // namespace android::hardware::radio::compat

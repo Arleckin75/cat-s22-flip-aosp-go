@@ -1,123 +1,102 @@
-# AOSP 17 for CAT S22 Flip
+# Android 17 for CAT S22 Flip
 
-**English** | [Русский](README.ru.md)
+**English** · [Русский](README.ru.md)
 
-A custom 64-bit Android 17 ROM for the CAT S22 Flip, with Android Go memory
-settings, support for the keypad and flip cover, and a working outer display.
-This repository contains the Android device tree, compatibility patches,
-build scripts and documentation. Kernel sources are maintained
-[separately](https://github.com/Arleckin75/cat-s22-flip-kernel).
+A custom ROM for the CAT S22 Flip: 64-bit Android 17, Android Go memory
+settings, keypad and flip-cover support, and a working outer display.
 
-## Current status
+Development happens on **`develop`**. The latest private tester build is
+**`s22a17.20261215.02`**, a signed `user` build with SELinux Enforcing.
+Images are shared privately while testing continues; there is no public
+binary release.
 
-As of December 14, 2026, the tester package uses **`s22a17.20261214.06` with
-kernel #12**. It is a signed `user` build with SELinux Enforcing. Boot,
-basic system checks, release signatures and VINTF compatibility checks pass.
-The owner confirmed that installation through the script was tested and works.
+## What works
 
-**Development branch: `develop`.** Ready-to-flash images are shared privately
-with testers; there is no public image release yet.
+- Main display, touch, keypad, key backlight and lid handling.
+- Outer-screen clock, date, battery indicator and wake controls.
+- Programmable button actions and vibration.
+- Front and rear photos, rear 1080p video with sound.
+- Speaker, microphone, Wi-Fi, Bluetooth music playback, GPS and rotation.
+- MTP file transfer, PTP photo import and power-off charging.
+
+With an A1 Bulgaria SIM, `.15.02` registered LTE and IMS automatically after
+two boots. Mobile internet worked with Wi-Fi off; incoming and outgoing
+VoLTE calls had sound in both directions, and SMS were delivered both ways
+over IMS. Airtel data and VoLTE have also been reported by a tester on an
+earlier build. Jio VoLTE remains under investigation.
+
+These checks span several A17 builds. The [test notes](docs/AOSP17.md)
+record which version was used for each check.
+
+## What still needs work
+
+- **USB OTG:** a flash drive is not detected. Investigation is paused.
+- **Hardware-backed keys:** KeyMint/Gatekeeper use software protection;
+  the hardware-key experiment is paused.
+- **DRM:** Widevine currently reports L3; L1 is not working.
+- **Battery:** the Q2805 profile has been corrected to 2000 mAh, but charge
+  reporting and battery life with that correction still need phone testing.
+- Sleep drain, alarms and hotspot need acceptance testing. Not every sensor
+  has been checked physically. Outer-screen brightness is fixed.
+
+VoWiFi and operators other than A1 were not retested during the latest
+LTE repair. The complete `.15.02` installer package has passed offline
+checks, but its clean-install and data-preserving update paths have not yet
+been run on a phone. The `.15.02` phone tests updated only `super`.
 
 ## Installation
 
-**Installation starts from stock V30.** Restoration uses the existing
-[CAT S22 Flip stock restore project](https://github.com/Arleckin75/cat-s22-flip-stock-restore).
+Use the private tester archive, extract it into a new folder, then run
+**`install-clean.cmd`** on Windows. The launcher offers Russian and English
+and three choices:
 
-1. Extract the tester archive into a new folder and run **`install-clean.cmd`**.
-   This is the only launch file; choose Russian or English in its menu.
-2. Choose to restore complete V30, or skip restoration if V30 is already
-   installed. The installer verifies the running V30 before continuing.
-3. Follow the prompts to install A17 from scratch. Complete Android setup,
-   enable USB debugging and authorize the computer when requested so the
-   installer can verify actual Android boot.
+| Choice | Use it when | Data |
+| --- | --- | --- |
+| 1 | Restore stock V30, then install A17 | Erased |
+| 2 | Verify V30 already on the phone, then install A17 | Erased |
+| 3 | Update a supported signed A17 build from this project | Preserved |
 
-**Installation erases internal user data. Keep the bootloader unlocked.**
-V29/V30 packages are downloaded by the stock restore script only when needed
-for restoration; they are not included in the archive. Skipping restoration
-also skips those downloads. Internal scripts are in `installer/` and do not
-need to be launched separately.
+Back up important data and keep the bootloader unlocked. The updater checks
+the installed build and signature before writing. Unsupported builds are
+rejected; the installer does not switch them to a clean install.
 
-Detailed instructions: [installation guide](docs/FLASHING_A17.md).
-The tester archive includes both English and Russian instructions.
+V30 restoration uses the [stock restore project](https://github.com/Arleckin75/cat-s22-flip-stock-restore).
+Its V29/V30 packages are downloaded only when restoration is selected; they
+are not bundled in the tester archive. Updating A17 skips V30 entirely.
 
-## Tested functionality
+See the [installation guide](docs/FLASHING_A17.md) for supported source builds
+and the [installer README](scripts/aosp17/tester/README.md) for Windows details.
 
-| Area | Confirmed result |
-| --- | --- |
-| Main display and keypad | Display, touch, key backlight and lid handling work |
-| Outer display | Clock, date, battery, lid/volume wake, timeout and on/off setting work |
-| Programmable button and vibration | Short/long actions and physical vibration confirmed by the owner |
-| Cameras | Front/rear photos and rear 1080p video with recorded sound and Gallery playback |
-| Audio and wireless | Speaker/microphone checks, Wi-Fi connection/reconnection and Bluetooth A2DP playback |
-| GPS and sensors | Autonomous outdoor GPS fixes and automatic rotation confirmed |
-| Mobile network | Tester reports: data/VoLTE work on Airtel; Jio VoLTE concern under investigation (calls work on stock V30) |
-| USB file transfer | MTP: 4 MiB copied PC → phone → PC with matching SHA-256 on `.06`; spacedesk USB capture had to be disabled |
-| USB photo transfer | PTP: JPEG copied phone → PC, matching SHA-256 and valid 1920×1080 image on `.06`; spacedesk USB capture disabled during test |
-| Charging | Power-off charging confirmed by the owner |
+## Building and contributing
 
-These results were collected across A17 builds, not all repeated on the
-current `user` package. Detailed test coverage is recorded in
-[the A17 development notes](docs/AOSP17.md).
-
-## Known limitations
-
-- **OTG does not work.** A USB drive is not detected; investigation is paused.
-  The owner reported testing USB tethering; traffic was not independently
-  verified. MTP/PTP results are listed above.
-- **Keys use software protection.** Hardware-backed KeyMint/Gatekeeper is not
-  restored on A17; the hardware-key experiment is paused.
-- **Widevine L1 is not working.** The current port falls back to L3.
-- **Outer-display brightness is fixed.** Ineffective brightness and night-mode
-  controls were removed.
-- Sleep, battery drain, alarm and hotspot acceptance checks remain outstanding;
-  not every sensor has been physically tested.
-
-## Development and sources
-
-The active product is `aosp_cat_s22a64`, based on AOSP 17
-(`android-17.0.0_r1`) with a custom 4.19 kernel. Apps are arm64; some hardware
-services remain 32-bit. The older 32-bit Go ROM is on
+The active target is `aosp_cat_s22a64`, based on `android-17.0.0_r1` with a
+custom 4.19 kernel. Apps are arm64; some hardware services remain 32-bit.
+Kernel sources live in [cat-s22-flip-kernel](https://github.com/Arleckin75/cat-s22-flip-kernel).
+The older 32-bit ROM is kept on
 [`cat-s22-flip-aosp-go-32`](https://github.com/Arleckin75/cat-s22-flip-aosp-go/tree/cat-s22-flip-aosp-go-32).
-
-For A17 builds, follow the [preserved build workflow](docs/AOSP17.md#preserved-build-work)
-and use `scripts/aosp17/`. The A16 baseline instructions are in
-[the device documentation](docs/S22A64.md). These are development workflows,
-not a complete installer for a fresh source checkout.
-
-Source fixes now handle the flashlight tile on devices without adjustable
-brightness and enable Jio's HD indication flag. The flashlight fix passed a
-signed `.07` build and offline checks but is not phone-tested; the Jio flag
-has resource checks only and is not included in `.07`. The tester package
-remains `.06`. See [validation details](docs/AOSP17.md).
-
-Production kernels require `CAT_S22_KERNEL_VARIANT=user` with debugfs disabled;
-VINTF also requires FHANDLE disabled. Rebuild the kernel and refresh the private
-`device/cat/s22a64/prebuilt/Image.gz-dtb` before building matching images.
-Stock and donor binary dependencies are described in the device documentation.
 
 | Path | Contents |
 | --- | --- |
-| `device/cat/s22a64/` | Device/product configuration and hardware integration |
-| `vendor/cat/lineage-compat/` | Compatibility files for LineageOS-based dependencies |
-| `scripts/aosp17/` | A17 build, signing, validation and installer source |
-| `patches/aosp17/` | A17 compatibility patches and their application order |
+| `device/cat/s22a64/` | Device configuration and hardware integration |
+| `vendor/cat/lineage-compat/` | Compatibility files for LineageOS dependencies |
+| `scripts/aosp17/` | Build, signing, validation and installer scripts |
+| `patches/aosp17/` | A17 patches and their application order |
 | `manifest/`, `patches/SERIES` | AOSP 16 baseline |
-| `docs/` | Build instructions, test results and technical history |
+| `docs/` | Build instructions, test results and development notes |
 
-## Documentation
-
-- [Installation](docs/FLASHING_A17.md) and [Windows installer](scripts/aosp17/tester/README.md).
-- [A17 status and development history](docs/AOSP17.md).
-- [Device configuration, dependencies and build details](docs/S22A64.md).
-- [Release signing and validation](docs/RELEASE_A17.md).
-- [Offline GPS/sensor test app](tools/field-check/README.md), a separate development tool.
+Start with the [A17 build workflow](docs/AOSP17.md#preserved-build-work) and
+[device documentation](docs/S22A64.md). The scripts describe the existing
+build setup; a fresh checkout also needs the documented binary dependencies.
+For release kernels, use `CAT_S22_KERNEL_VARIANT=user` for both build and
+packaging. See the [release guide](docs/RELEASE_A17.md) for signing and validation.
 
 ## Licenses
 
-Original project files use [Apache License 2.0](LICENSE). Adapted LineageOS /
-Mi-Thorium files retain their license headers; the audio configuration includes
-BSD-3-Clause material. The separate kernel repository uses GPL-2.0.
+Original project code is licensed under [Apache 2.0](LICENSE). Adapted
+LineageOS and Mi-Thorium files retain their license notices; parts of the
+audio configuration use BSD-3-Clause. The kernel is maintained separately
+under GPL-2.0.
 
-Proprietary CAT/Qualcomm/Xiaomi binaries are not stored in this repository.
-Tester images contain proprietary dependencies and remain private. See
-[the device documentation](docs/S22A64.md) for component origins.
+Proprietary CAT, Qualcomm and Xiaomi binaries are not stored here. Tester
+images include proprietary dependencies and remain private. Their origins
+are listed in the [device documentation](docs/S22A64.md).

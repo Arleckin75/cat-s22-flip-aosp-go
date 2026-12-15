@@ -1,6 +1,32 @@
 # A17 release preparation
 
-Status: signed `user` clean installation, actual boot and standard smoke passed;
+Private tester package **s22a17.20261215.02**, revision `telephony`, includes
+the LTE startup fixes and Q2805 2000mAh calibration in both DTB copies and
+DTBO, preserving kernel executable #12. Signed `user` images passed signature,
+image and full VINTF checks. With A1 BG, the system passed two automatic LTE/IMS
+registrations, mobile internet with Wi-Fi off, incoming/outgoing VoLTE with
+two-way audio and SMS in both directions over IMS after a super-only flash.
+Full package installation, clean installation, four-image update and battery
+behavior have **not** been tested on the phone.
+
+Run the single `install-clean.cmd`: modes 1/2 perform a clean installation and
+erase data; mode 3 preserves data and accepts exactly `s22a17.20261213.01`–`.05`,
+`s22a17.20261214.06`–`.08`, `s22a17.20261215.01` and `.02`. The source signed
+framework and security state are checked; unknown builds are refused without
+a wipe fallback. Existing ADB/WinUSB and Android/bootloader identity checks
+remain enabled. V29/V30 OTA packages are not bundled; the existing stock
+downloader is used only when restoration is selected. Other operators and
+VoWiFi remain untested. The archive is private.
+
+Earlier December 14 private archive: signed `.08` with kernel #12 in both boot
+and recovery, clean-install options 1/2 and data-preserving update option 3 in
+one `install-clean.cmd`. The owner explicitly added update support, superseding
+the earlier clean-only scope. The known `.01–.08` source signing metadata and
+APK/APEX roles match `.08`. Offline build/signature/image/VINTF and simulated
+installer checks pass; `.08` clean/update on a phone remain untested. See the
+[installer](../scripts/aosp17/tester/README.md) for precise update gates and writes.
+
+Earlier validation: signed `user` clean installation, actual boot and standard smoke passed;
 no public image release yet.
 The software KeyMint/Gatekeeper product is the release base. The failed
 hardware-key experiment is excluded. No release files have been published.
@@ -17,7 +43,7 @@ properties, Enforcing, unlocked user, non-root authorized ADB, F2FS data/ext4
 metadata, no debugfs, and Framework/SystemUI/ART hashes matching the audited
 images. Telephony was skipped without a SIM; publication remains pending.
 
-December 14 tester packaging retains `.06` super/DTBO/recovery and installs the
+Earlier December 14 tester packaging retained `.06` super/DTBO/recovery and installed the
 separately boot/smoke-tested #12 normal-boot image. Recovery retains #11; the
 same-kernel statement above describes the original December 13 set. The private
 archive includes a common V30-to-A17 launcher and EN/RU instructions. Official
@@ -182,7 +208,18 @@ Never lock the CAT bootloader for these custom images.
 
 ## Clean installation validation
 
-Release scope: signing, a real `user` build and clean installation.
+Build-host preparation (December 15): the private Image.gz-dtb, base DTB and
+DTBO inputs now match battery2, retaining the tested #12 executable. Historical
+`.08` manifests/reports stay frozen; a new prepared-source manifest records
+the changed inputs. For kernel build and packaging, use the same exported
+`CAT_S22_KERNEL_VARIANT=user` or explicitly select one `OUT` for both commands.
+The shared path helper selects `out-<branch>-user`; the packer rejects missing
+configuration or user configurations with DEBUG_FS/FHANDLE enabled.
+These source/input checks did not build or install a new Android release.
+
+Clean-install scope: signing, a real `user` build and clean installation.
+Updates from known signed project A17 releases use option 3 without these
+formats or V30 restoration; see the current installer rules above.
 The installation procedure starts from a verified V30 firmware base and
 uses an explicitly approved userdata/metadata wipe.
 Per the owner's December 14 instruction, the common tester launcher offers
