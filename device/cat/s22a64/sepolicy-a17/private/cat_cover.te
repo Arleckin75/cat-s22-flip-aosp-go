@@ -11,3 +11,15 @@ dontaudit platform_app self:capability net_admin;
 # DeviceDefaults.java reads persist.cat.s22.ui_defaults (set by older builds).
 system_internal_prop(cat_s22_ui_prop)
 get_prop(platform_app, cat_s22_ui_prop)
+
+# Only the existing init-controlled keylight service is toggled by Cover settings.
+system_internal_prop(cat_s22_keylight_prop)
+set_prop(platform_app, cat_s22_keylight_prop)
+system_internal_prop(cat_s22_glove_prop)
+set_prop(platform_app, cat_s22_glove_prop)
+
+# The CHSC driver reports only the last acknowledged sensitivity state.
+type sysfs_cat_glove, fs_type, sysfs_type;
+allow init sysfs_cat_glove:file rw_file_perms;
+allow init sysfs_cat_glove:file relabelto;
+allow platform_app sysfs_cat_glove:file r_file_perms;

@@ -8,4 +8,9 @@
         <permission name="android.permission.READ_SMS" fixed="false"/>
         <permission name="android.permission.READ_CONTACTS" fixed="false"/>
     </exception>
+    <!-- The built-in clock must post its alarm/full-screen notification on a
+         clean install. The owner can revoke this ordinary permission later. -->
+    <exception package="com.android.deskclock">
+        <permission name="android.permission.POST_NOTIFICATIONS" fixed="false"/>
+    </exception>
 </exceptions>

@@ -4,6 +4,8 @@ import android.content.BroadcastReceiver;
 import android.content.ContentResolver;
 import android.content.ContentValues;
 import android.content.Context;
+import android.content.ComponentName;
+import android.app.NotificationManager;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
@@ -43,6 +45,18 @@ public final class DeviceDefaults extends BroadcastReceiver {
         Settings.Secure.putInt(cr, "incall_power_button_behavior", 2);
         applyUiDefaultsOnce(c, cr);
         grantSmsPermissions(c);
+        SharedPreferences defaults = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        if (!defaults.getBoolean("cover_alarm_access", false)) {
+            // Built-in, platform-signed companion. Apply once; later user
+            // revocation in Notification access must remain effective.
+            try {
+                c.getSystemService(NotificationManager.class).setNotificationListenerAccessGranted(
+                        new ComponentName(c, CoverNotifications.class), true);
+                defaults.edit().putBoolean("cover_alarm_access", true).apply();
+            } catch (RuntimeException e) {
+                Log.w(TAG, "cover alarm notification access", e);
+            }
+        }
     }
 
     /**

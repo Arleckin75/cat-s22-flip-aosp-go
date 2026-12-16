@@ -159,6 +159,10 @@ final class StateTracker {
 
         refreshCounts();
         updateSignal();
+        new OuterStatus(mContext, mHandler, values -> {
+            mState.putAll(values);
+            write();
+        }).start();
     }
 
     private static void registerObserver(ContentResolver resolver, Uri uri,
@@ -228,6 +232,7 @@ final class StateTracker {
     private final class Callback extends TelephonyCallback implements
             TelephonyCallback.CallStateListener,
             TelephonyCallback.SignalStrengthsListener,
+            TelephonyCallback.MessageWaitingIndicatorListener,
             TelephonyCallback.ServiceStateListener {
         @Override
         public void onCallStateChanged(int state) {
@@ -245,7 +250,15 @@ final class StateTracker {
         public void onServiceStateChanged(ServiceState state) {
             mInService = state.getState() == ServiceState.STATE_IN_SERVICE;
             mState.put("operator", mInService ? nonNull(state.getOperatorAlphaShort()) : "");
+            int network = state.getDataNetworkType();
+            if (network == TelephonyManager.NETWORK_TYPE_UNKNOWN) network = state.getVoiceNetworkType();
+            mState.put("network_type", Integer.toString(mInService ? network : 0));
             updateSignal();
+        }
+
+        @Override public void onMessageWaitingIndicatorChanged(boolean waiting) {
+            mState.put("voicemail", waiting ? "1" : "0");
+            write();
         }
     }
 

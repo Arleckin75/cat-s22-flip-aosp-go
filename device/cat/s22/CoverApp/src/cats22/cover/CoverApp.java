@@ -20,6 +20,7 @@ public class CoverApp extends Application {
     public void onCreate() {
         super.onCreate();
         Config.write(this);
+        CoverWallpaper.restore(this);
         mPrefsListener = (prefs, key) -> Config.write(this);
         Config.prefs(this).registerOnSharedPreferenceChangeListener(mPrefsListener);
         registerReceiver(new BroadcastReceiver() {
@@ -32,6 +33,7 @@ public class CoverApp extends Application {
         mTracker = new StateTracker(this);
         mTracker.start();
         new KeyActions(this).start();
+        SpeakerActions.start(this);
         new LidActions(this).start();
     }
 }

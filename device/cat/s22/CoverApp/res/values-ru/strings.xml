@@ -1,5 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="pref_wallpaper">Выбрать обои внешнего экрана</string>
+    <string name="pref_wallpaper_reset">Чёрный фон внешнего экрана</string>
+    <string name="wallpaper_failed">Не удалось загрузить изображение</string>
+    <string name="pref_wake_on_open">Пробуждать при открытии крышки</string>
+    <string name="pref_keyboard_light">Подсветка клавиш</string>
+    <string name="pref_glove_mode">Режим перчаток</string>
+    <string name="pref_glove_mode_summary">Повышенная чувствительность сенсорного экрана</string>
+    <string name="pref_glove_kernel_required">Требуется ядро с поддержкой режима перчаток</string>
+    <string name="pref_glove_failed">Не удалось подтвердить изменение чувствительности</string>
     <string name="title">Внешний экран</string>
     <string name="summary">Часы, звонки и сообщения на внешнем экране</string>
     <string name="pref_enabled">Использовать внешний экран</string>

@@ -14,3 +14,5 @@
 
 # A17 removed the path, but the S22 Adreno driver still uses legacy ION.
 /dev/ion u:object_r:ion_device:s0
+/sys/devices(/platform)?/soc/78b7000\.i2c/i2c-3/3-002e/glove_mode u:object_r:sysfs_cat_glove:s0
+/sys/module/leds_msm_gpio_keyboard_light/parameters/follow_lid u:object_r:sysfs_cat_kb_control:s0

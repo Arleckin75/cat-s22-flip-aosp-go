@@ -1,0 +1,236 @@
+From: CAT S22 project <noreply@openai.com>
+Subject: [PATCH] Camera2: select phone or removable MediaStore volume for photos and videos
+
+diff --git a/res/values/cats22_storage.xml b/res/values/cats22_storage.xml
+new file mode 100644
+--- /dev/null
++++ b/res/values/cats22_storage.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright 2026 CAT S22 port contributors. SPDX-License-Identifier: Apache-2.0 -->
++<resources>
++    <string name="cats22_storage_title">Save photos and videos to</string>
++    <string name="cats22_storage_phone">Phone</string>
++    <string name="cats22_storage_unavailable">Card unavailable — saving to phone</string>
++</resources>
+diff --git a/res/values-ru/cats22_storage.xml b/res/values-ru/cats22_storage.xml
+new file mode 100644
+--- /dev/null
++++ b/res/values-ru/cats22_storage.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright 2026 CAT S22 port contributors. SPDX-License-Identifier: Apache-2.0 -->
++<resources>
++    <string name="cats22_storage_title">Сохранять фото и видео на</string>
++    <string name="cats22_storage_phone">Телефон</string>
++    <string name="cats22_storage_unavailable">Карта недоступна — сохранение на телефон</string>
++</resources>
+diff --git a/res/xml/camera_preferences.xml b/res/xml/camera_preferences.xml
+--- a/res/xml/camera_preferences.xml
++++ b/res/xml/camera_preferences.xml
+@@ -17,6 +17,11 @@
+ 
+ <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+         android:key="prefscreen_top">
++
++  <com.android.camera.settings.StoragePreference
++      android:key="pref_camera_storage_volume"
++      android:title="@string/cats22_storage_title"
++      android:defaultValue="external_primary" />
+ 
+   <!-- Resolutions and Quality -->
+   <PreferenceScreen
+diff --git a/src/com/android/camera/settings/StoragePreference.java b/src/com/android/camera/settings/StoragePreference.java
+new file mode 100644
+--- /dev/null
++++ b/src/com/android/camera/settings/StoragePreference.java
+@@ -0,0 +1,57 @@
++/* Copyright 2026 CAT S22 port contributors. SPDX-License-Identifier: Apache-2.0 */
++package com.android.camera.settings;
++
++import android.app.AlertDialog;
++import android.content.Context;
++import android.os.Environment;
++import android.os.storage.StorageManager;
++import android.os.storage.StorageVolume;
++import android.preference.ListPreference;
++import android.provider.MediaStore;
++import android.util.AttributeSet;
++import com.android.camera2.R;
++import java.util.ArrayList;
++
++/** Use volume identifiers, never filesystem paths supplied by a preference. */
++public final class StoragePreference extends ListPreference {
++    public StoragePreference(Context context, AttributeSet attrs) {
++        super(context, attrs);
++        reloadVolumes();
++        setSummary("%s");
++    }
++
++    private void reloadVolumes() {
++        ArrayList<CharSequence> labels = new ArrayList<>();
++        ArrayList<CharSequence> values = new ArrayList<>();
++        labels.add(getContext().getString(R.string.cats22_storage_phone));
++        values.add(MediaStore.VOLUME_EXTERNAL_PRIMARY);
++        for (StorageVolume volume : getContext().getSystemService(StorageManager.class)
++                .getStorageVolumes()) {
++            String name = volume.getMediaStoreVolumeName();
++            if (volume.isRemovable() && Environment.MEDIA_MOUNTED.equals(volume.getState())
++                    && name != null && !values.contains(name)) {
++                labels.add(volume.getDescription(getContext()));
++                values.add(name);
++            }
++        }
++        String saved = getPersistedString(MediaStore.VOLUME_EXTERNAL_PRIMARY);
++        if (!values.contains(saved)) {
++            labels.add(getContext().getString(R.string.cats22_storage_unavailable));
++            values.add(saved);
++        }
++        setEntries(labels.toArray(new CharSequence[0]));
++        setEntryValues(values.toArray(new CharSequence[0]));
++    }
++
++    @Override protected void onSetInitialValue(boolean restoreValue, Object defaultValue) {
++        super.onSetInitialValue(restoreValue, defaultValue);
++        // Persistence is not available in the constructor. Include a saved,
++        // currently absent card before rendering the initial summary.
++        reloadVolumes();
++    }
++
++    @Override protected void onPrepareDialogBuilder(AlertDialog.Builder builder) {
++        reloadVolumes();
++        super.onPrepareDialogBuilder(builder);
++    }
++}
+diff --git a/src/com/android/camera/Storage.java b/src/com/android/camera/Storage.java
+--- a/src/com/android/camera/Storage.java
++++ b/src/com/android/camera/Storage.java
+@@ -26,6 +26,10 @@
+ import android.net.Uri;
+ import android.os.Environment;
+ import android.os.StatFs;
++import android.os.storage.StorageManager;
++import android.os.storage.StorageVolume;
++import android.preference.PreferenceManager;
++import android.provider.MediaStore;
+ import android.provider.MediaStore.Images.Media;
+ import android.util.LruCache;
+ 
+@@ -47,6 +51,8 @@
+ 
+ public class Storage {
+     public final String DIRECTORY;
++    public static final String KEY_STORAGE_VOLUME = "pref_camera_storage_volume";
++    private final Context mContext;
+     public static final String JPEG_POSTFIX = ".jpg";
+     public static final String GIF_POSTFIX = ".gif";
+     public static final long UNAVAILABLE = -1L;
+@@ -79,7 +85,34 @@
+     }
+ 
+     private Storage(Context context) {
++        mContext = context.getApplicationContext();
+         DIRECTORY = context.getExternalFilesDir(Environment.DIRECTORY_PICTURES).getPath();
++    }
++
++    /** Resolve at capture time: an ejected card falls back to phone storage.
++     * Keep the preference so reinserting the same card restores the choice. */
++    public String getCaptureVolume() {
++        String selected = PreferenceManager.getDefaultSharedPreferences(mContext)
++                .getString(KEY_STORAGE_VOLUME, MediaStore.VOLUME_EXTERNAL_PRIMARY);
++        for (StorageVolume volume : mContext.getSystemService(StorageManager.class)
++                .getStorageVolumes()) {
++            if (Environment.MEDIA_MOUNTED.equals(volume.getState())
++                    && selected.equals(volume.getMediaStoreVolumeName())) {
++                return selected;
++            }
++        }
++        return MediaStore.VOLUME_EXTERNAL_PRIMARY;
++    }
++
++    private File getCaptureDirectory() {
++        String selected = getCaptureVolume();
++        for (StorageVolume volume : mContext.getSystemService(StorageManager.class)
++                .getStorageVolumes()) {
++            if (selected.equals(volume.getMediaStoreVolumeName())) {
++                return volume.getDirectory();
++            }
++        }
++        return null;
+     }
+ 
+     /**
+@@ -164,7 +197,7 @@
+ 
+         Uri uri = null;
+         try {
+-            uri = resolver.insert(Media.EXTERNAL_CONTENT_URI, values);
++            uri = resolver.insert(Media.getContentUri(getCaptureVolume()), values);
+             writeBitmap(uri, exif, bitmap, resolver);
+         } catch (Throwable th)  {
+             // This can happen when the external volume is already mounted, but
+@@ -176,6 +209,7 @@
+             if (uri != null) {
+                 resolver.delete(uri, null, null);
+             }
++            uri = null;
+         }
+         return uri;
+     }
+@@ -208,6 +242,7 @@
+ 
+         if (isPending) {
+             values.put(Media.IS_PENDING, 1);
++            values.put(Media.RELATIVE_PATH, Environment.DIRECTORY_DCIM + "/Camera");
+         } else {
+             values.put(Media.IS_PENDING, 0);
+         }
+@@ -450,24 +485,12 @@
+     }
+ 
+     public long getAvailableSpace() {
+-        String state = Environment.getExternalStorageState();
+-        Log.d(TAG, "External storage state=" + state);
+-        if (Environment.MEDIA_CHECKING.equals(state)) {
+-            return PREPARING;
+-        }
+-        if (!Environment.MEDIA_MOUNTED.equals(state)) {
+-            return UNAVAILABLE;
+-        }
+-
+-        File dir = new File(DIRECTORY);
+-        dir.mkdirs();
+-        if (!dir.isDirectory() || !dir.canWrite()) {
+-            Log.d(TAG, DIRECTORY + " mounted, but isn't directory or cannot write");
+-            return UNAVAILABLE;
+-        }
++        File dir = getCaptureDirectory();
++        if (dir == null || !Environment.MEDIA_MOUNTED.equals(
++                Environment.getExternalStorageState(dir))) return UNAVAILABLE;
+ 
+         try {
+-            StatFs stat = new StatFs(DIRECTORY);
++            StatFs stat = new StatFs(dir.getPath());
+             return stat.getAvailableBlocks() * (long) stat.getBlockSize();
+         } catch (Exception e) {
+             Log.i(TAG, "Fail to access external storage", e);
+diff --git a/src/com/android/camera/VideoModule.java b/src/com/android/camera/VideoModule.java
+--- a/src/com/android/camera/VideoModule.java
++++ b/src/com/android/camera/VideoModule.java
+@@ -1114,7 +1114,7 @@
+         } else {
+             generateVideoValues();
+             Uri videoTable = MediaStore.Video.Media.getContentUri(
+-                   MediaStore.VOLUME_EXTERNAL_PRIMARY);
++                   Storage.instance().getCaptureVolume());
+             Uri videoUri = mContentResolver.insert(videoTable, mCurrentVideoValues);
+ 
+             try {
+@@ -1233,6 +1233,7 @@
+                 Integer.toString(mProfile.videoFrameWidth) + "x" +
+                 Integer.toString(mProfile.videoFrameHeight));
+         mCurrentVideoValues.put(Video.Media.IS_PENDING, 1);
++        mCurrentVideoValues.put(Video.Media.RELATIVE_PATH, "DCIM/Camera");
+         Location loc = mLocationManager.getCurrentLocation();
+         if (loc != null) {
+             mCurrentVideoValues.put(Video.Media.LATITUDE, loc.getLatitude());

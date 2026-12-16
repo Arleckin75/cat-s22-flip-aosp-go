@@ -23,6 +23,7 @@ final class SelfPermissions {
             "android.permission.READ_CALL_LOG",
             "android.permission.READ_SMS",
             "android.permission.READ_CONTACTS",
+            "android.permission.BLUETOOTH_CONNECT",
     };
     private static final int KEEP_FLAGS = PackageManager.FLAG_PERMISSION_USER_SET
             | PackageManager.FLAG_PERMISSION_USER_FIXED

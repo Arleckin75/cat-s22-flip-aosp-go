@@ -30,3 +30,9 @@ device/xiaomi/mithorium-common device-xiaomi-mithorium-common/0005-Keep-CAT-USB-
 frameworks/base frameworks-base/0001-Route-S22-programmable-keys-to-cover-app.patch
 frameworks/base frameworks-base/0002-Toggle-binary-flashlights-on-tile-click.patch
 device/xiaomi/mithorium-common device-xiaomi-mithorium-common/0006-Enable-Jio-HD-status-indication.patch
+
+frameworks/base frameworks-base/0003-Add-S22-lid-wake-and-speaker-key-policy.patch
+frameworks/base frameworks-base/0004-Allow-closed-S22-volume-without-active-media.patch
+
+packages/apps/Camera2 packages-apps-camera2/0001-Select-removable-MediaStore-capture-volume.patch
+packages/apps/Camera2 packages-apps-camera2/0002-Keep-settings-below-the-visible-action-bar.patch

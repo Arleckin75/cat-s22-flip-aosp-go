@@ -2,6 +2,8 @@ package cats22.cover;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.os.SystemProperties;
+import android.provider.Settings;
 import android.util.Log;
 
 import java.io.File;
@@ -26,6 +28,18 @@ final class Config {
 
     static void write(Context context) {
         SharedPreferences p = prefs(context);
+        // The framework checks this only for the lid wake source; power and
+        // calls retain their normal wake behaviour.
+        Settings.Secure.putInt(context.getContentResolver(), "cat_s22_wake_on_open",
+                p.getBoolean("wake_on_open", true) ? 1 : 0);
+        String keylight = p.getBoolean("keyboard_light", true) ? "1" : "0";
+        if (!keylight.equals(SystemProperties.get("persist.cat.s22.keylight"))) {
+            SystemProperties.set("persist.cat.s22.keylight", keylight);
+        }
+        String glove = p.getBoolean("glove_mode", false) ? "1" : "0";
+        if (!glove.equals(SystemProperties.get("persist.cat.s22.glove"))) {
+            SystemProperties.set("persist.cat.s22.glove", glove);
+        }
         StringBuilder out = new StringBuilder();
         line(out, "enabled", p.getBoolean("enabled", true) ? "1" : "0");
         line(out, "timeout_s", p.getString("timeout_s", "10"));

@@ -5,3 +5,5 @@
 # SPDX-License-Identifier: Apache-2.0
 # Read by CatS22Cover (DeviceDefaults.java), set by older 32-bit builds.
 persist.cat.s22.ui_defaults u:object_r:cat_s22_ui_prop:s0 exact bool
+persist.cat.s22.keylight u:object_r:cat_s22_keylight_prop:s0 exact bool
+persist.cat.s22.glove u:object_r:cat_s22_glove_prop:s0 exact bool

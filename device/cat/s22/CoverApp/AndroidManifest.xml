@@ -12,6 +12,10 @@
          AudioManager.setRingerModeInternal checks; signature, so the platform
          certificate grants it, like START_ACTIVITIES_FROM_BACKGROUND. -->
     <uses-permission android:name="android.permission.STATUS_BAR_SERVICE" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <uses-permission android:name="android.permission.INJECT_EVENTS" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <uses-permission android:name="android.permission.MANAGE_NOTIFICATION_LISTENERS" />
     <uses-permission android:name="android.permission.START_ACTIVITIES_FROM_BACKGROUND" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <!-- AnswerVibration: DIALING/ALERTING -> ACTIVE of an outgoing call
@@ -37,6 +41,13 @@
         android:defaultToDeviceProtectedStorage="true"
         android:allowBackup="false"
         android:theme="@android:style/Theme.DeviceDefault.DayNight">
+
+        <service android:name=".CoverNotifications" android:exported="true"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
 
         <!-- Injected into Settings > Display. -->
         <activity

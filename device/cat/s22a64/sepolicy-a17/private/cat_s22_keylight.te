@@ -23,3 +23,9 @@ allow cat_s22_keylight sysfs_leds:lnk_file read;
 # init relabels it at boot (cat-s22a64.rc).
 type sysfs_cat_kb_light, fs_type, sysfs_type;
 allow init sysfs_cat_kb_light:file relabelto;
+allow init sysfs_cat_kb_light:file rw_file_perms;
+
+# Only the keyboard driver's fallback switch is writable, not module
+# parameters in general. Other ROMs can retain the kernel's default fallback.
+type sysfs_cat_kb_control, fs_type, sysfs_type;
+allow init sysfs_cat_kb_control:file { rw_file_perms relabelto };
