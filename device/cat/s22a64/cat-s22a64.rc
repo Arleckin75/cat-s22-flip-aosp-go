@@ -53,10 +53,26 @@ on property:persist.cat.s22.keypad=0
     stop cat_s22_keypad
 
 on property:sys.boot_completed=1 && property:persist.cat.s22.keylight=1
+    # The kernel fallback is useful before Android starts. Hand ownership to
+    # the daemon once its user preference can be honoured.
+    restorecon /sys/module/leds_msm_gpio_keyboard_light/parameters/follow_lid
+    write /sys/module/leds_msm_gpio_keyboard_light/parameters/follow_lid 0
     start cat_s22_keylight
 
 on property:persist.cat.s22.keylight=0
+    restorecon /sys/module/leds_msm_gpio_keyboard_light/parameters/follow_lid
+    write /sys/module/leds_msm_gpio_keyboard_light/parameters/follow_lid 0
     stop cat_s22_keylight
+    write /sys/class/leds/keyboard_light/brightness 0
+
+# Only this driver attribute is written; no raw I2C device access is exposed.
+on property:sys.boot_completed=1 && property:persist.cat.s22.glove=0
+    restorecon /sys/bus/i2c/devices/3-002e/glove_mode
+    write /sys/bus/i2c/devices/3-002e/glove_mode 0
+
+on property:sys.boot_completed=1 && property:persist.cat.s22.glove=1
+    restorecon /sys/bus/i2c/devices/3-002e/glove_mode
+    write /sys/bus/i2c/devices/3-002e/glove_mode 1
 
 on property:sys.boot_completed=1 && property:persist.cat.s22.outer=1
     start cat_s22_outer

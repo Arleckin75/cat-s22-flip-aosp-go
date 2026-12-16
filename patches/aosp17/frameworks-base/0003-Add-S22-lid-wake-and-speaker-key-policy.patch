@@ -1,0 +1,36 @@
+From: CAT S22 project <noreply@openai.com>
+Subject: [PATCH] policy: honour S22 lid wake setting and route speaker hold
+
+diff --git a/services/core/java/com/android/server/policy/PhoneWindowManager.java b/services/core/java/com/android/server/policy/PhoneWindowManager.java
+--- a/services/core/java/com/android/server/policy/PhoneWindowManager.java
++++ b/services/core/java/com/android/server/policy/PhoneWindowManager.java
+@@ -4295,7 +4295,10 @@
+         updateRotation(true);
+ 
+         if (lidOpen) {
+-            mWindowWakeUpPolicy.wakeUpFromLid();
++            if (Settings.Secure.getIntForUser(mContext.getContentResolver(),
++                    "cat_s22_wake_on_open", 1, UserHandle.USER_CURRENT) != 0) {
++                mWindowWakeUpPolicy.wakeUpFromLid();
++            }
+         } else if (getLidBehavior() != LID_BEHAVIOR_SLEEP) {
+             mPowerManager.userActivity(mInjector.getUptimeMillis(), false);
+         }
+@@ -4897,6 +4900,17 @@
+                 result &= ~ACTION_PASS_TO_USER;
+                 break;
+             case KeyEvent.KEYCODE_MACRO_3:
++                // Dedicated hold of the S22 speaker key. The signature receiver
++                // selects speakerphone in a call and Menu outside a call.
++                if (down && event.getRepeatCount() == 0) {
++                    mHandler.post(() -> mContext.sendBroadcastAsUser(
++                            new Intent("cats22.cover.action.SPEAKER_KEY")
++                                    .setPackage("cats22.cover")
++                                    .addFlags(Intent.FLAG_RECEIVER_FOREGROUND),
++                            UserHandle.SYSTEM));
++                }
++                result &= ~ACTION_PASS_TO_USER;
++                break;
+             case KeyEvent.KEYCODE_MACRO_4:
+                 result &= ~ACTION_PASS_TO_USER;
+                 break;

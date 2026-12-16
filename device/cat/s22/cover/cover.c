@@ -90,6 +90,9 @@ typedef struct {
     char missed_name[96], sms_name[96], sms_body[160];
     int signal, wifi;         /* -1 none, 0..4 */
     char operator_name[48];
+    int bluetooth, headset, hotspot, location, vowifi, ringer, voicemail;
+    int alarm_set, alarm_firing, network_type, volume, volume_max;
+    long long volume_seq;
     long long seq;            /* bumps on every new missed call / SMS */
 } state_t;
 
@@ -97,10 +100,13 @@ static volatile sig_atomic_t stopping;
 static config_t cfg;
 static state_t st;
 static uint32_t canvas[W * H];
+static uint32_t wallpaper[W * H];
+static bool has_wallpaper;
 static int fb_fd = -1;
 static uint32_t *fb_map;
 static struct fb_var_screeninfo vinfo;
 static bool lit;
+static int64_t volume_until;
 
 /* ---------- helpers ---------- */
 
@@ -269,6 +275,19 @@ static void on_state(const char *k, const char *v) {
     else if (!strcmp(k, "signal")) st.signal = atoi(v);
     else if (!strcmp(k, "wifi")) st.wifi = atoi(v);
     else if (!strcmp(k, "operator")) copy(st.operator_name, sizeof(st.operator_name), v);
+    else if (!strcmp(k, "bluetooth")) st.bluetooth = atoi(v);
+    else if (!strcmp(k, "headset")) st.headset = atoi(v);
+    else if (!strcmp(k, "hotspot")) st.hotspot = atoi(v);
+    else if (!strcmp(k, "location")) st.location = atoi(v);
+    else if (!strcmp(k, "vowifi")) st.vowifi = atoi(v);
+    else if (!strcmp(k, "ringer")) st.ringer = atoi(v);
+    else if (!strcmp(k, "voicemail")) st.voicemail = atoi(v);
+    else if (!strcmp(k, "alarm_set")) st.alarm_set = atoi(v);
+    else if (!strcmp(k, "alarm_firing")) st.alarm_firing = atoi(v);
+    else if (!strcmp(k, "network_type")) st.network_type = atoi(v);
+    else if (!strcmp(k, "volume")) st.volume = atoi(v);
+    else if (!strcmp(k, "volume_max")) st.volume_max = atoi(v);
+    else if (!strcmp(k, "volume_seq")) st.volume_seq = atoll(v);
     else if (!strcmp(k, "seq")) st.seq = atoll(v);
 }
 
@@ -282,6 +301,7 @@ static void load_config(void) {
 static void state_defaults(void) {
     memset(&st, 0, sizeof(st));
     st.signal = st.wifi = -1;
+    st.ringer = 2;  /* normal */
 }
 
 static void load_state(void) {
@@ -295,12 +315,33 @@ static void load_state(void) {
  * lines. A message replaces the whole config or state, as the files did. */
 static int state_messages;  /* state messages received since start */
 
+static int hex_digit(char c) {
+    if (c >= '0' && c <= '9') return c - '0';
+    if (c >= 'a' && c <= 'f') return c - 'a' + 10;
+    return -1;
+}
+
+static void apply_wallpaper(const char *text) {
+    if (!*text) { has_wallpaper = false; return; }
+    if (strlen(text) != W * H * 4) return;
+    for (int i = 0; i < W * H * 4; ++i) if (hex_digit(text[i]) < 0) return;
+    for (int i = 0; i < W * H; ++i) {
+        unsigned value = 0;
+        for (int n = 0; n < 4; ++n) value = value * 16 + hex_digit(text[i * 4 + n]);
+        /* Dim the photo so white clock and status symbols stay legible. */
+        wallpaper[i] = RGB(((value >> 11) & 31) * 3, ((value >> 5) & 63) * 3 / 2,
+                           (value & 31) * 3);
+    }
+    has_wallpaper = true;
+}
+
 static void apply_message(char *msg) {
     char *body = strchr(msg, '\n');
     if (!body) return;
     *body++ = 0;
     if (!strcmp(msg, "config")) { config_defaults(); parse_text(body, on_config); }
     else if (!strcmp(msg, "state")) { state_defaults(); parse_text(body, on_state); ++state_messages; }
+    else if (!strcmp(msg, "wallpaper")) apply_wallpaper(body);
 }
 
 /* ---------- drawing ---------- */
@@ -475,6 +516,55 @@ static void draw_status_row(void) {
                  !strcmp(status, "Charging") || !strcmp(status, "Full"));
 }
 
+/* Own 7x7 symbols: B=Bluetooth, headset, AP, location, W=Wi-Fi calling,
+ * ringer mode, voicemail and alarm. No stock resources are embedded. */
+static const char *const I_BT[] = {"...#...","...##..",".#.#.#.","..###..",".#.#.#.","...##..","...#..."};
+static const char *const I_HS[] = {"..###..",".#...#.","#.....#","#.....#","##...##","##...##","......."};
+static const char *const I_AP[] = {".#####.","#.....#","..###..",".#...#.","...#...","..###..","..###.."};
+static const char *const I_LOC[] = {"..###..",".#####.",".##.##.",".#####.","..###..","...#...","...#..."};
+static const char *const I_WFC[] = {"#.....#","#.....#","#..#..#","#..#..#",".#.#.#.",".#.#.#.","..#.#.."};
+static const char *const I_VIB[] = {".#...#.","#..#..#","#.#.#.#","#.#.#.#","#.#.#.#","#..#..#",".#...#."};
+static const char *const I_MUTE[] = {"...#..#","..##.#.","####...","###....","##.##..",".#.##..","#..#..."};
+static const char *const I_VM[] = {".......",".......",".##.##.","#..#..#","#..#..#",".#####.","......."};
+static const char *const I_ALARM[] = {".#...#.","..###..",".#.#.#.",".#.###.",".#...#.","..###..",".#...#."};
+
+static const char *network_label(int type) {
+    switch (type) {
+        case 20: return "5G";
+        case 13: case 19: return "4G";
+        case 3: case 5: case 6: case 8: case 9: case 10: case 12:
+        case 14: case 15: case 17: return "3G";
+        case 1: case 2: case 4: case 7: case 11: case 16: return "2G";
+        default: return "";
+    }
+}
+
+static void draw_extra_status(void) {
+    int x = 3;
+    const char *label = network_label(st.network_type);
+    if (*label) { draw_text(&font_small, x, 25, label, C_DIM); x += text_width(&font_small, label) + 3; }
+#define STATUS_ICON(condition, icon, color) \
+    do { if ((condition) && x + 7 <= W - 2) { draw_icon(x, 17, icon, 7, color); x += 10; } } while (0)
+    STATUS_ICON(st.bluetooth, I_BT, st.bluetooth == 2 ? C_GOOD : C_DIM);
+    STATUS_ICON(st.headset, I_HS, C_TEXT);
+    STATUS_ICON(st.hotspot, I_AP, C_TEXT);
+    STATUS_ICON(st.location, I_LOC, C_DIM);
+    STATUS_ICON(st.vowifi, I_WFC, C_GOOD);
+    STATUS_ICON(st.ringer != 2, st.ringer == 1 ? I_VIB : I_MUTE, C_ACCENT);
+    STATUS_ICON(st.voicemail, I_VM, C_ACCENT);
+    STATUS_ICON(st.alarm_set || st.alarm_firing, I_ALARM, st.alarm_firing ? C_ALERT : C_TEXT);
+#undef STATUS_ICON
+}
+
+static void draw_volume(void) {
+    if (now_ms() >= volume_until || st.volume_max <= 0) return;
+    int value = st.volume < 0 ? 0 : st.volume > st.volume_max ? st.volume_max : st.volume;
+    fill(0, 109, W, 19, C_BG);
+    draw_text(&font_small, 3, 123, "VOL", C_TEXT);
+    fill(35, 115, 89, 6, RGB(60, 60, 60));
+    fill(35, 115, 89 * value / st.volume_max, 6, C_GOOD);
+}
+
 static void draw_counter_row(int y, const char *const *icon, int icon_rows, int count,
                              const char *who, uint32_t color) {
     draw_icon(4, y - 9, icon, icon_rows, color);
@@ -487,6 +577,7 @@ static void draw_counter_row(int y, const char *const *icon, int icon_rows, int 
 
 static void render_idle(const struct tm *tm) {
     draw_status_row();
+    draw_extra_status();
     char clock[8];
     snprintf(clock, sizeof(clock), "%02d:%02d", tm->tm_hour, tm->tm_min);
     draw_text(&font_clock, (W - text_width(&font_clock, clock)) / 2, 60, clock, C_TEXT);
@@ -576,7 +667,9 @@ static void compose(void) {
     struct tm tm;
     localtime_r(&t, &tm);
     clear();
+    if (has_wallpaper) memcpy(canvas, wallpaper, sizeof(canvas));
     if (cfg.show_call && st.call) render_call(&tm); else render_idle(&tm);
+    draw_volume();
 }
 
 static void render(void) {
@@ -753,7 +846,7 @@ static void drop_client(int epoll, int *clients, int *count, int fd) {
  * sets *gone when the app hung up. */
 static bool drain_client(int fd, bool *gone) {
     bool changed = false;
-    char buf[4096];
+    char buf[W * H * 4 + 32];
     for (;;) {
         ssize_t n = recv(fd, buf, sizeof(buf) - 1, MSG_DONTWAIT);
         if (n > 0) {
@@ -816,6 +909,8 @@ int main(int argc, char **argv) {
     int64_t wake_until = lid == 0 ? now_ms() + cfg.timeout_s * 1000LL : 0;
     int prev_call = st.call;
     long long prev_seq = st.seq;
+    long long prev_volume_seq = 0;
+    int prev_alarm = 0;
     bool synced = false;
     note("start_lid", lid);
 
@@ -836,7 +931,7 @@ int main(int argc, char **argv) {
             wake_until = lid == 0 ? now_ms() + cfg.timeout_s * 1000LL : 0;
         }
         int64_t now = now_ms();
-        bool calling = cfg.show_call && st.call != 0;
+        bool calling = (cfg.show_call && st.call != 0) || st.alarm_firing;
         bool want = cfg.enabled && lid == 0 && (calling || now < wake_until);
         if (want && !lit) screen_on();
         if (!want && lit) screen_off();
@@ -887,9 +982,15 @@ int main(int argc, char **argv) {
             synced = true;
             prev_seq = st.seq;
             prev_call = st.call;
+            prev_volume_seq = st.volume_seq;
         }
         if (app_changed) {
             int64_t t = now_ms();
+            if (st.volume_seq != prev_volume_seq && st.volume_seq != 0 && lid == 0) {
+                volume_until = t + 3000;
+                wake_until = t + cfg.timeout_s * 1000LL;
+            }
+            if (prev_alarm && !st.alarm_firing) wake_until = t + cfg.timeout_s * 1000LL;
             if (st.seq > prev_seq && (cfg.show_missed || cfg.show_sms)) {
                 note("new_event", st.seq);
                 wake_until = t + cfg.timeout_s * 1000LL;
@@ -898,6 +999,8 @@ int main(int argc, char **argv) {
             if (st.call != prev_call) note("call", st.call);
             prev_seq = st.seq;
             prev_call = st.call;
+            prev_volume_seq = st.volume_seq;
+            prev_alarm = st.alarm_firing;
         }
     }
     screen_off();

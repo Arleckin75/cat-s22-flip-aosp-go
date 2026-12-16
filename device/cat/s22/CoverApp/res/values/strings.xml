@@ -6,6 +6,9 @@
     <string name="pref_enabled_summary">Turns on when the lid closes, on calls and new messages</string>
     <string name="pref_timeout">Show for</string>
     <string name="cat_show">Show</string>
+    <string name="pref_wallpaper">Choose cover wallpaper</string>
+    <string name="pref_wallpaper_reset">Use black cover background</string>
+    <string name="wallpaper_failed">Could not load this image</string>
     <string name="pref_show_call">Calls</string>
     <string name="pref_show_call_summary">Name or number while a call rings and during the call</string>
     <string name="pref_show_missed">Missed calls</string>
@@ -17,6 +20,12 @@
     <string name="cover_unknown">Unknown</string>
     <string name="cover_no_service">No service</string>
     <string name="cat_lid">Lid</string>
+    <string name="pref_wake_on_open">Wake by opening the lid</string>
+    <string name="pref_keyboard_light">Keypad backlight</string>
+    <string name="pref_glove_mode">Glove mode</string>
+    <string name="pref_glove_mode_summary">Higher touch sensitivity for gloves</string>
+    <string name="pref_glove_kernel_required">Requires a kernel with glove mode support</string>
+    <string name="pref_glove_failed">Could not confirm the touch sensitivity change</string>
     <string name="pref_lid_answer">Answer by opening the lid</string>
     <string name="pref_lid_end">End the call by closing the lid</string>
     <string name="pref_lid_end_summary">Turn off if you close the lid to talk on a headset or speaker</string>

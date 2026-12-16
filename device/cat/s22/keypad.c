@@ -23,7 +23,8 @@
  * (Generic.kl applies to it).
  *
  * Two keys have no useful Android meaning and are translated on release:
- *   - speaker key (KEY_MICMUTE): short press Tab, long press Menu;
+ *   - speaker key (KEY_MICMUTE): short press Tab, hold 800ms sends MACRO3
+ *     for context-sensitive speakerphone/Menu handling in the cover app;
  *   - programmable key (KEY_NUMERIC_B, CAT "PTT"): short press KEY_MACRO1,
  *     long press KEY_MACRO2; the framework hands both to the cover app.
  *
@@ -114,7 +115,7 @@ static int create_clean(int src) {
     ioctl(ui, UI_SET_EVBIT, EV_SYN);
     for (int code = 0; code < KEY_CNT; ++code)
         if (test_bit(bits, code)) ioctl(ui, UI_SET_KEYBIT, code);
-    static const int extra[] = {KEY_TAB, KEY_MENU, KEY_MACRO1, KEY_MACRO2};
+    static const int extra[] = {KEY_TAB, KEY_MENU, KEY_MACRO1, KEY_MACRO2, KEY_MACRO3};
     for (unsigned i = 0; i < sizeof(extra) / sizeof(extra[0]); ++i)
         ioctl(ui, UI_SET_KEYBIT, extra[i]);
 
@@ -154,7 +155,7 @@ static void handle_key(int ui, int code, int value, long long t) {
     int short_code, long_code;
     if (code == KEY_MICMUTE) {
         short_code = KEY_TAB;
-        long_code = KEY_MENU;
+        long_code = KEY_MACRO3;
     } else if (code == KEY_NUMERIC_B) {
         short_code = KEY_MACRO1;
         long_code = KEY_MACRO2;
@@ -162,8 +163,10 @@ static void handle_key(int ui, int code, int value, long long t) {
         send_key(ui, code, value);
         return;
     }
-    if (value == 0)
-        tap(ui, t - keys[code].pressed_ms >= LONG_PRESS_MS ? long_code : short_code);
+    if (value == 0) {
+        int threshold = code == KEY_MICMUTE ? 800 : LONG_PRESS_MS;
+        tap(ui, t - keys[code].pressed_ms >= threshold ? long_code : short_code);
+    }
 }
 
 int main(void) {

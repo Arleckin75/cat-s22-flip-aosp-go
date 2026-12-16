@@ -1,0 +1,61 @@
+From: CAT S22 project <noreply@openai.com>
+Subject: [PATCH] policy: route closed S22 volume without the main display UI
+
+diff --git a/services/core/java/com/android/server/policy/PhoneWindowManager.java b/services/core/java/com/android/server/policy/PhoneWindowManager.java
+--- a/services/core/java/com/android/server/policy/PhoneWindowManager.java
++++ b/services/core/java/com/android/server/policy/PhoneWindowManager.java
+@@ -4560,6 +4560,10 @@
+             case KeyEvent.KEYCODE_VOLUME_DOWN:
+             case KeyEvent.KEYCODE_VOLUME_UP:
+             case KeyEvent.KEYCODE_VOLUME_MUTE: {
++                final boolean s22ClosedVolume = "s22a64".equals(SystemProperties.get(
++                        "ro.product.device"))
++                        && mDefaultDisplayPolicy.getLidState() == LID_CLOSED
++                        && (keyCode == KEYCODE_VOLUME_UP || keyCode == KEYCODE_VOLUME_DOWN);
+                 int gestureType = keyCode == KEYCODE_VOLUME_DOWN
+                         ? KeyGestureEvent.KEY_GESTURE_TYPE_VOLUME_DOWN
+                         : keyCode == KEYCODE_VOLUME_UP
+@@ -4606,6 +4610,19 @@
+                     }
+                     boolean isInCall = (telecomManager != null && telecomManager.isInCall()) ||
+                             audioMode == AudioManager.MODE_IN_COMMUNICATION;
++                    if (s22ClosedVolume) {
++                        // Sample the applied level even at min/max, when AudioService
++                        // emits no volume-change broadcast. Incoming ring silencing
++                        // has already returned above; ordinary call routing stays below.
++                        final int volumeStream = isInCall ? AudioManager.STREAM_VOICE_CALL
++                                : AudioManager.STREAM_MUSIC;
++                        mHandler.postDelayed(() -> mContext.sendBroadcastAsUser(
++                                new Intent("cats22.cover.action.VOLUME_KEY")
++                                        .setPackage("cats22.cover")
++                                        .putExtra("stream", volumeStream)
++                                        .addFlags(Intent.FLAG_RECEIVER_FOREGROUND),
++                                UserHandle.SYSTEM), 100);
++                    }
+                     if (isInCall && (result & ACTION_PASS_TO_USER) == 0) {
+                         // If we are in call but we decided not to pass the key to
+                         // the application, just pass it to the session service.
+@@ -4622,8 +4639,21 @@
+                     // If we aren't passing to the user and no one else
+                     // handled it send it to the session manager to
+                     // figure out.
+-                    MediaSessionLegacyHelper.getHelper(mContext).sendVolumeKeyEvent(
+-                            event, AudioManager.USE_DEFAULT_STREAM_TYPE, true);
++                    if (s22ClosedVolume) {
++                        if (down) {
++                            // SHOW_UI waits for the main VolumeDialog to become
++                            // visible and suppresses adjustment while it is asleep.
++                            // The outer display supplies the UI for these keys.
++                            MediaSessionLegacyHelper.getHelper(mContext).sendAdjustVolumeBy(
++                                    AudioManager.STREAM_MUSIC,
++                                    keyCode == KEYCODE_VOLUME_UP ? AudioManager.ADJUST_RAISE
++                                            : AudioManager.ADJUST_LOWER,
++                                    AudioManager.FLAG_FROM_KEY);
++                        }
++                    } else {
++                        MediaSessionLegacyHelper.getHelper(mContext).sendVolumeKeyEvent(
++                                event, AudioManager.USE_DEFAULT_STREAM_TYPE, true);
++                    }
+                 }
+                 break;
+             }

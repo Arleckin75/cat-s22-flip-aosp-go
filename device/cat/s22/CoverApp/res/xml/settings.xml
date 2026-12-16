@@ -17,6 +17,10 @@
         android:defaultValue="10" />
 
     <PreferenceCategory android:title="@string/cat_show">
+        <Preference android:key="wallpaper" android:title="@string/pref_wallpaper"
+            android:dependency="enabled" />
+        <Preference android:key="wallpaper_reset" android:title="@string/pref_wallpaper_reset"
+            android:dependency="enabled" />
         <SwitchPreference
             android:key="show_call"
             android:dependency="enabled"
@@ -43,6 +47,19 @@
 
     <!-- Not tied to the cover screen switch. -->
     <PreferenceCategory android:title="@string/cat_lid">
+        <SwitchPreference
+            android:key="wake_on_open"
+            android:title="@string/pref_wake_on_open"
+            android:defaultValue="true" />
+        <SwitchPreference
+            android:key="keyboard_light"
+            android:title="@string/pref_keyboard_light"
+            android:defaultValue="true" />
+        <SwitchPreference
+            android:key="glove_mode"
+            android:title="@string/pref_glove_mode"
+            android:summary="@string/pref_glove_mode_summary"
+            android:defaultValue="false" />
         <SwitchPreference
             android:key="lid_answer"
             android:title="@string/pref_lid_answer"

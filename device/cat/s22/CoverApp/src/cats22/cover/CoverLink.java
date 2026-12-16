@@ -26,6 +26,8 @@ final class CoverLink {
     private static final Object sLock = new Object();
     private static String sConfig;
     private static String sState;
+    private static String sWallpaper = "";
+    private static boolean sWallpaperDirty;
     private static boolean sConfigDirty, sStateDirty;
     private static boolean sConnected;
     private static int sGeneration;  // ignores a late hang-up of an old socket
@@ -38,6 +40,7 @@ final class CoverLink {
         synchronized (sLock) {
             if ("config.txt".equals(name)) { sConfig = content; sConfigDirty = true; }
             else if ("state.txt".equals(name)) { sState = content; sStateDirty = true; }
+            else if ("wallpaper.txt".equals(name)) { sWallpaper = content; sWallpaperDirty = true; }
             else return;
             if (sThread == null) {
                 sThread = new Thread(CoverLink::run, "CoverLink");
@@ -62,23 +65,27 @@ final class CoverLink {
                     // A new connection gets everything: the service may be new.
                     sConfigDirty = sConfig != null;
                     sStateDirty = sState != null;
+                    sWallpaperDirty = true;
                 }
                 Thread watcher = new Thread(() -> watch(in, generation), "CoverLinkWatch");
                 watcher.setDaemon(true);
                 watcher.start();
                 Log.i(TAG, "connected to " + SOCKET);
                 while (true) {
-                    String config, state;
+                    String config, state, wallpaper;
                     synchronized (sLock) {
-                        while (sConnected && !sConfigDirty && !sStateDirty) sLock.wait();
+                        while (sConnected && !sConfigDirty && !sStateDirty && !sWallpaperDirty) sLock.wait();
                         if (!sConnected) break;
                         config = sConfigDirty ? sConfig : null;
                         state = sStateDirty ? sState : null;
+                        wallpaper = sWallpaperDirty ? sWallpaper : null;
+                        sWallpaperDirty = false;
                         sConfigDirty = sStateDirty = false;
                     }
                     // Each write() on a SEQPACKET socket is one message.
                     if (config != null) out.write(message("config", config));
                     if (state != null) out.write(message("state", state));
+                    if (wallpaper != null) out.write(message("wallpaper", wallpaper));
                 }
             } catch (IOException e) {
                 Log.i(TAG, SOCKET + ": " + e.getMessage());

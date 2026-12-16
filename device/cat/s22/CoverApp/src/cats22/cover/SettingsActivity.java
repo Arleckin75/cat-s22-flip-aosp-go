@@ -79,6 +79,31 @@ public class SettingsActivity extends Activity {
             super.onCreate(savedInstanceState);
             getPreferenceManager().setStorageDeviceProtected();
             addPreferencesFromResource(R.xml.settings);
+            findPreference("wallpaper").setOnPreferenceClickListener(pref -> {
+                startActivityForResult(new android.content.Intent(android.content.Intent.ACTION_OPEN_DOCUMENT)
+                        .addCategory(android.content.Intent.CATEGORY_OPENABLE).setType("image/*"), 128);
+                return true;
+            });
+            findPreference("wallpaper_reset").setOnPreferenceClickListener(pref -> {
+                Config.atomicWrite(getActivity(), "wallpaper.txt", "");
+                return true;
+            });
+            GlovePreference.attach((android.preference.SwitchPreference) findPreference("glove_mode"));
+        }
+
+        @Override public void onActivityResult(int request, int result, android.content.Intent data) {
+            super.onActivityResult(request, result, data);
+            if (request != 128 || result != Activity.RESULT_OK || data == null || data.getData() == null) return;
+            android.content.Context context = getActivity().getApplicationContext();
+            new Thread(() -> {
+                try { CoverWallpaper.save(context, data.getData()); }
+                catch (Exception e) {
+                    android.util.Log.w("CatS22Cover", "wallpaper", e);
+                    new android.os.Handler(android.os.Looper.getMainLooper()).post(() ->
+                            android.widget.Toast.makeText(context, R.string.wallpaper_failed,
+                                    android.widget.Toast.LENGTH_LONG).show());
+                }
+            }, "CoverWallpaper").start();
         }
     }
 }

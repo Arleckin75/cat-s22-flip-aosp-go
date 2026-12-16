@@ -1,0 +1,63 @@
+From: CAT S22 project <noreply@openai.com>
+Subject: [PATCH] Camera2: keep settings below the visible action bar
+
+diff --git a/src/com/android/camera/settings/CameraSettingsActivity.java b/src/com/android/camera/settings/CameraSettingsActivity.java
+--- a/src/com/android/camera/settings/CameraSettingsActivity.java
++++ b/src/com/android/camera/settings/CameraSettingsActivity.java
+@@ -33,6 +33,9 @@
+ import android.preference.PreferenceScreen;
+ import androidx.fragment.app.FragmentActivity;
+ import android.view.MenuItem;
++import android.view.View;
++import android.view.WindowInsets;
++import android.graphics.Insets;
+ 
+ import com.android.camera.FatalErrorHandler;
+ import com.android.camera.FatalErrorHandlerImpl;
+@@ -118,6 +121,19 @@
+         actionBar.setDisplayHomeAsUpEnabled(true);
+         actionBar.setTitle(R.string.mode_settings);
+ 
++        // The legacy preference fragment does not consume edge-to-edge insets.
++        // Reserve only the visible bar area still overlapping the content.
++        View content = findViewById(android.R.id.content);
++        content.setOnApplyWindowInsetsListener((view, insets) -> {
++            mSystemBars = insets.getInsets(WindowInsets.Type.systemBars()
++                    | WindowInsets.Type.displayCutout());
++            insetSettingsContent(view);
++            return WindowInsets.CONSUMED;
++        });
++        getWindow().getDecorView().addOnLayoutChangeListener(
++                (view, l, t, r, b, ol, ot, or, ob) -> insetSettingsContent(content));
++        content.requestApplyInsets();
++
+         String prefKey = getIntent().getStringExtra(PREF_SCREEN_EXTRA);
+         CameraSettingsFragment dialog = new CameraSettingsFragment();
+         Bundle bundle = new Bundle(1);
+@@ -125,6 +141,26 @@
+         bundle.putBoolean(HIDE_ADVANCED_SCREEN, hideAdvancedScreen);
+         dialog.setArguments(bundle);
+         getFragmentManager().beginTransaction().replace(android.R.id.content, dialog).commit();
++    }
++
++    private Insets mSystemBars = Insets.NONE;
++
++    private void insetSettingsContent(View content) {
++        int top = mSystemBars.top;
++        int barId = getResources().getIdentifier("action_bar_container", "id", "android");
++        View bar = barId == 0 ? null : getWindow().getDecorView().findViewById(barId);
++        if (bar != null && bar.getVisibility() == View.VISIBLE) {
++            int[] barPosition = new int[2];
++            int[] contentPosition = new int[2];
++            bar.getLocationInWindow(barPosition);
++            content.getLocationInWindow(contentPosition);
++            top = Math.max(top, barPosition[1] + bar.getHeight() - contentPosition[1]);
++        }
++        if (content.getPaddingLeft() != mSystemBars.left || content.getPaddingTop() != top
++                || content.getPaddingRight() != mSystemBars.right
++                || content.getPaddingBottom() != mSystemBars.bottom) {
++            content.setPadding(mSystemBars.left, top, mSystemBars.right, mSystemBars.bottom);
++        }
+     }
+ 
+     @Override

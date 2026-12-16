@@ -5,10 +5,20 @@
 A custom ROM for the CAT S22 Flip: 64-bit Android 17, Android Go memory
 settings, keypad and flip-cover support, and a working outer display.
 
-Development happens on **`develop`**. The latest private tester build is
-**`s22a17.20261215.02`**, a signed `user` build with SELinux Enforcing.
+Development happens on **`develop`**. The owner's phone runs
+**`s22a17.20261216.03`**, a signed `user` build with SELinux Enforcing,
+updated through super-only diagnostics after clean installation of `.15.03`.
 Images are shared privately while testing continues; there is no public
 binary release.
+
+The selected stock V30 features include lid-wake and keypad-light settings,
+CHSC glove-mode control, outer-screen wallpaper, indicators and volume,
+context-sensitive speaker-key handling, camera storage selection and
+adoptable microSD support. On `.16.03`, an alarm from cached/frozen Clock
+passed with the built-in power exemption: sound and 28 seconds of continuous
+cover light. The physical asleep-volume check also passed. Boot, signatures,
+VINTF, data continuity and SD sample hashes pass. See the
+[feature matrix and remaining validation](docs/A17_STOCK_PARITY.md).
 
 ## What works
 
@@ -36,7 +46,7 @@ record which version was used for each check.
 - **DRM:** Widevine currently reports L3; L1 is not working.
 - **Battery:** the Q2805 profile has been corrected to 2000 mAh, but charge
   reporting and battery life with that correction still need phone testing.
-- Sleep drain, alarms and hotspot need acceptance testing. Not every sensor
+- Sleep drain, broader alarm scenarios and hotspot need acceptance testing. Not every sensor
   has been checked physically. Outer-screen brightness is fixed.
 
 VoWiFi and operators other than A1 were not retested during the latest
