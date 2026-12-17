@@ -1,22 +1,26 @@
 # A17 release preparation
 
-Private tester package **s22a17.20261215.02**, revision `telephony`, includes
-the LTE startup fixes and Q2805 2000mAh calibration in both DTB copies and
-DTBO, preserving kernel executable #12. Signed `user` images passed signature,
-image and full VINTF checks. With A1 BG, the system passed two automatic LTE/IMS
-registrations, mobile internet with Wi-Fi off, incoming/outgoing VoLTE with
-two-way audio and SMS in both directions over IMS after a super-only flash.
-Full package installation, clean installation, four-image update and battery
-behavior have **not** been tested on the phone.
+Private tester package **s22a17.20261217.01**, revision `battery-vmbms`,
+restores the missing V30 VM-BMS estimator. Signed-build, strict ELF,
+signature/image/full-VINTF checks and all 18 passive phone checks pass. The
+owner updated only super over the existing clean `.15.03` lineage: data
+continuity passed and the charging indicator rose from 73 to 77%, with owner
+confirmation on screen. Kernel #13, DTBO and SELinux policy match `.16.03`.
+Powered-off charging, battery life, complete-package clean installation and
+four-image update have not been tested on this exact version.
 
-Run the single `install-clean.cmd`: modes 1/2 perform a clean installation and
-erase data; mode 3 preserves data and accepts exactly `s22a17.20261213.01`–`.05`,
-`s22a17.20261214.06`–`.08`, `s22a17.20261215.01` and `.02`. The source signed
-framework and security state are checked; unknown builds are refused without
-a wipe fallback. Existing ADB/WinUSB and Android/bootloader identity checks
-remain enabled. V29/V30 OTA packages are not bundled; the existing stock
-downloader is used only when restoration is selected. Other operators and
-VoWiFi remain untested. The archive is private.
+One `install-clean.cmd` supports V30 restoration plus clean install, verification
+of existing V30 plus clean install, and a data-preserving update from signed
+project `.13.01`–`.13.05`, `.14.06`–`.14.08`, `.15.01`–`.15.03` and
+`.16.01`–`.16.03`, plus `.17.01`. Reapplying `.17.01` is allowed. Existing signature/security,
+device identity and driver gates remain enabled. V29/V30 OTAs are not bundled;
+only the selected V30 restoration mode invokes the existing downloader.
+
+All images and links remain private. SIM-dependent functions, real-glove
+sensitivity, complete SD adoption and battery life were not retested here.
+The Android security patch level stays 2026-06-05. See the
+[installer instructions](../scripts/aosp17/tester/README.md) and
+[feature validation matrix](A17_STOCK_PARITY.md).
 
 Earlier December 14 private archive: signed `.08` with kernel #12 in both boot
 and recovery, clean-install options 1/2 and data-preserving update option 3 in

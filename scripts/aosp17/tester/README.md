@@ -4,7 +4,7 @@ This folder contains the installer source for the private CAT S22 Flip tester
 archive. To install the ROM, use the packaged **`install-clean.cmd`**; the
 source checkout does not include firmware or the required Google tools.
 
-The current target is `s22a17.20261215.02`, package revision `telephony`.
+The current target is `s22a17.20261217.01`, package revision `battery-vmbms`.
 The archive contains CAT/vendor files and must remain private.
 
 ## Before starting
@@ -36,11 +36,13 @@ first. Allow 12 GiB free working space. Modes 2/3 skip those downloads.
 
 ## Updating without erasing data
 
-Mode 3 accepts these signed project builds, including reapplying `.15.02`:
+Mode 3 accepts these signed project builds, including reapplying `.17.01`:
 
 - `s22a17.20261213.01` through `s22a17.20261213.05`;
 - `s22a17.20261214.06` through `s22a17.20261214.08`;
-- `s22a17.20261215.01` and `s22a17.20261215.02`.
+- `s22a17.20261215.01` through `s22a17.20261215.03`;
+- `s22a17.20261216.01` through `s22a17.20261216.03`;
+- `s22a17.20261217.01`.
 
 Boot the installed Android, enable USB debugging, authorize the PC and unlock
 the phone. The installer checks the build, signed framework and security
@@ -60,22 +62,26 @@ the bundled stock helper, downloads nothing and stops on UAC refusal.
 
 After A17 boots, unlock it, authorize ADB if asked and press Enter. The script
 checks the target build, `user`/`release-keys`, Enforcing, unlocked user and
-kernel #12. Updates also compare the device and a hash of the user-0 Android
+kernel #13. Updates also compare the device and a hash of the user-0 Android
 ID. This continuity check does not verify every app or file. Keep
 `installer-logs` private.
 
 ## Verification
 
-The `.15.02` system passed two automatic LTE/IMS registrations with A1 BG,
-mobile internet with Wi-Fi off, both VoLTE call directions with two-way audio,
-and both SMS directions over IMS. Those phone tests flashed **super only**.
-Full-package clean installation and the four-image update remain untested.
+Signed `.17.01` restores the missing private V30 VM-BMS estimator. Build,
+strict ARM32 ELF checks, signatures, image roundtrip, full VINTF and 18 phone
+boot checks pass. The super-only update preserved the data marker and the
+indicator rose from 73 to 77%, with owner confirmation on screen. VM-BMS and
+system_server kept their PIDs. Powered-off charging and battery-life
+improvement remain untested. The full-package clean installation and
+four-image update have not been tested on this exact version.
 
-Installer tests use mocked transport. Signed-image, APK/APEX and VINTF checks
-passed. The package retains the Q2805 2000 mAh battery correction and kernel
-executable #12; corrected charge reporting and battery life still need phone
-testing. Other operators and VoWiFi were not tested in this cycle. See the
-[ROM README](../../../README.md) for other limitations.
+Earlier `.16.03` passed the background Clock alarm and physical asleep-volume
+checks; `.15.02` passed LTE/IMS, data, VoLTE and SMS with A1 BG. Those physical
+tests were not repeated on `.17.01`. Real-glove sensitivity, actual SD
+adoption and every cover-status transition remain untested. No SD is
+automatically formatted. Android security patch level is 2026-06-05; no new
+security fixes are included. See the [feature matrix](../../../docs/A17_STOCK_PARITY.md).
 
 The package includes Google platform-tools 37.0.3. `SHA256SUMS` covers the
 payload, `INSTALLER-SHA256SUMS` covers scripts and instructions, and the adjacent

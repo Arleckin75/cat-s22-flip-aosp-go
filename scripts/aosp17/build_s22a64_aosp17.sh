@@ -111,9 +111,19 @@ for path in \
     device/cat/s22a64/perf-stock/lib/libqti-perfd.so \
     device/cat/s22a64/perf-stock/etc/perf/targetconfig.xml \
     device/cat/s22a64/perf-stock/perf-stock.mk \
-    device/cat/s22a64/perf-stock/Android.bp; do
+    device/cat/s22a64/perf-stock/Android.bp \
+    device/cat/s22a64/battery/Android.bp \
+    device/cat/s22a64/battery/cat-s22-vm-bms.rc \
+    device/cat/s22a64/battery/stock/vm_bms; do
     test -s "$path" || { echo "Missing required input: $path" >&2; exit 1; }
 done
+python3 - <<'PY'
+import hashlib
+from pathlib import Path
+binary = Path('device/cat/s22a64/battery/stock/vm_bms')
+if hashlib.sha256(binary.read_bytes()).hexdigest() != 'ef79e2df75b18a6054995e11264ce145f23ce949576df9e0ded3351729288b86':
+    raise SystemExit('Import the pinned private V30 VM-BMS before building')
+PY
 # overrides removes the donor from product packages, but Soong still emits
 # its symbols-install edge unless the duplicate prebuilt definition is dropped.
 if grep -q 'name: "vendor.qti.hardware.perf@2.2-service"' \

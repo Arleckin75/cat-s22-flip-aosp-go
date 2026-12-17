@@ -17,7 +17,7 @@ try {
     # Verify the full stock payload too, even if restoration will be skipped.
     $null = Test-ChecksumList $PackageRoot '__PAYLOAD_SHA256__'
     Write-InstallerMessage 'All payload hashes and Google tool signatures: PASS.' 'Хеши всех файлов прошивки и подписи инструментов Google: PASS.'
-    Write-InstallerMessage 'Package: A17 .15.02. LTE, VoLTE and SMS tested with A1 BG. Full package installation has not been tested.' 'Пакет: A17 .15.02. LTE, VoLTE и SMS проверены с A1 BG. Установка полного пакета ещё не проверена.'
+    Write-InstallerMessage 'Package: A17 .17.01. Charging percentage rises with Android running. Powered-off charging and full-package clean/update installation have not been tested on this version.' 'Пакет: A17 .17.01. Рост процента при включённом Android проверен. Выключенная зарядка, чистая установка и обновление полным пакетом этой версии ещё не проверены.'
     if ($VerifyOnly) { Write-Host 'VERIFY ONLY PASS. No phone commands or downloads.'; exit 0 }
     $runId = [Guid]::NewGuid().ToString('N')
     $logs = Join-Path $PackageRoot 'installer-logs'

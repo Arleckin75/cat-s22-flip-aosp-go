@@ -1,9 +1,11 @@
 # Selected stock V30 behaviour for A17
 
-Work in progress, December 16, 2026. The owner now runs signed `user` `.16.03`
-after approved super-only diagnostic updates over clean `.15.03`. Data marker,
-SD sample hashes and 18 boot checks pass. Results below distinguish actual
-phone observations from pending tests.
+Work in progress, December 17, 2026. The owner now runs signed `user` `.17.01`
+after approved super-only updates over clean `.15.03`. The data marker and
+18 passive boot checks pass. The restored VM-BMS estimator kept running and
+SOC rose from 73 to 77%, with owner confirmation on screen. Powered-off
+charging and battery life were not tested. Prior SD hashes and physical
+feature results below belong to their explicitly named earlier builds.
 
 Diagnostic `.16.01` was installed super-only with the owner's explicit approval.
 Data marker, portable SD test-file hashes, 18 boot checks and the camera menu
