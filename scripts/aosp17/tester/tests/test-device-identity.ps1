@@ -1,4 +1,4 @@
-# Copyright (C) 2026 The CAT S22 Flip AOSP Go project
+﻿# Copyright (C) 2026 The CAT S22 Flip AOSP Go project
 # SPDX-License-Identifier: Apache-2.0
 # Real write entrypoints with a mocked fastboot transport. No device commands.
 param([Parameter(Mandatory=$true)][string]$TestRoot)
@@ -25,7 +25,7 @@ function Must-Fail([scriptblock]$Body) {
 # A genuine supported source snapshot: only the attached bootloader is wrong.
 $global:CatS22Installer.UpdateSource=@{
     'sys.boot_completed'='1';selinux='Enforcing';'ro.build.version.sdk'='37';
-    'ro.build.version.incremental'='s22a17.20261215.02';'ro.build.type'='user';
+    'ro.build.version.incremental'='s22a17.20261217.01';'ro.build.type'='user';
     'ro.build.tags'='release-keys';'ro.debuggable'='0';'ro.secure'='1';'ro.adb.secure'='1';
     user_state='RUNNING_UNLOCKED';'ro.boot.flash.locked'='0';
     'ro.product.system.device'='s22a64';'ro.product.system.name'='aosp_cat_s22a64';

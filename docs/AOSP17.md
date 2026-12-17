@@ -1,6 +1,38 @@
 # Android 17 bring-up for s22a64
 
-Private tester package **s22a17.20261215.02**, revision `telephony`, includes
+## VM-BMS charging restoration, December 17
+
+Installed `s22a17.20261217.01` restores the V30 userspace consumer required
+by the Q2805/OCV mode. Without it, FIFO samples are not converted into fresh
+OCV/current and SOC can remain stale. Hardware OCV updates after suspend and
+end-of-charge events do not replace this consumer during ordinary operation.
+The physical charging rate has not been established by the indicator diagnosis.
+
+After deploying the public `device/cat/s22a64/battery` module into the prepared
+tree, import only the builder-owned V30 input:
+
+```sh
+python3 scripts/s22a64/s22a64_install_stock_battery.py \
+  --root ~/aosp17 --stock-vendor ~/repro/stock/v30/vendor.img --apply
+```
+
+The importer pins the original ARM32 ELF SHA256, rejects changed existing
+inputs and symlinked destinations, and writes only the ignored
+`battery/stock/vm_bms`. The A17 wrapper requires that hash before Soong.
+The prebuilt module keeps ELF dependency checks enabled. A single
+`vendor.vm_bms` uses the existing Qualcomm SELinux domain and V30 identity;
+`on charger` starts that same service when class main is not started.
+Kernel #13, calibration, DTBO and SELinux policy are unchanged. The signed
+`user` build, strict checks against the seven actual ARM32 dependencies,
+package signature audit, signed-image roundtrip and full VINTF checks pass.
+The final EROFS image contains the exact V30 binary and one Android/charger
+service. All 18 passive boot checks pass after the super-only update; the data marker
+was preserved and SOC rose from 73 to 77%, with owner confirmation on screen.
+Powered-off charging was deferred and battery life was not measured. A
+nonblocking denial reading the optional VM-BMS debug property remains; the
+estimator stayed running. The private tester package uses these same images.
+
+Earlier private tester package **s22a17.20261215.02**, revision `telephony`, includes
 the LTE startup fixes and Q2805 2000mAh calibration in both DTB copies and
 DTBO, preserving kernel executable #12. Signed `user` images passed signature,
 image and full VINTF checks. With A1 BG, the system passed two automatic LTE/IMS

@@ -814,6 +814,9 @@ ifeq ($(PLATFORM_VERSION),17)
 # apps and zygote remain ARM64 and the donor HIDL clients stay unchanged.
 $(call inherit-product, device/cat/s22a64/perf-stock/perf-stock.mk)
 PRODUCT_PACKAGES += cat_s22_perf_service
+# The restored VM-BMS profile/OCV mode requires its V30 FIFO consumer, both
+# during Android operation and offline charging. Only the importer is public.
+PRODUCT_PACKAGES += cat_s22_vm_bms
 # The shade trace is CPU-bound in Compose layout/recomposition. Compile
 # SystemUI fully at build time instead of waiting for runtime/JIT profiles.
 PRODUCT_DEXPREOPT_SPEED_APPS += SystemUI

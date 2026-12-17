@@ -1,0 +1,16 @@
+// Copyright (C) 2026 The CAT S22 Flip AOSP Go project
+// SPDX-License-Identifier: Apache-2.0
+
+// Imported unchanged from the builder's own V30 vendor by
+// scripts/s22a64/s22a64_install_stock_battery.py; never stored in git.
+cc_prebuilt_binary {
+    name: "cat_s22_vm_bms",
+    stem: "vm_bms",
+    srcs: ["stock/vm_bms"],
+    vendor: true,
+    compile_multilib: "32",
+    stl: "none",
+    shared_libs: ["libcutils", "liblog", "libutils", "libc++"],
+    strip: { none: true },
+    init_rc: ["cat-s22-vm-bms.rc"],
+}

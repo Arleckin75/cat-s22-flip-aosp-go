@@ -1,0 +1,15 @@
+# Copyright (C) 2026 The CAT S22 Flip AOSP Go project
+# SPDX-License-Identifier: Apache-2.0
+
+# The VM-BMS kernel driver delivers FIFO samples to this single reader.
+# It writes the calculated current and OCV back to the BMS power supply.
+# Keep the V30 service name: the binary uses vendor.vm_bms control properties.
+service vendor.vm_bms /vendor/bin/vm_bms
+    class main
+    user root
+    group system wakelock
+
+# Charger mode does not start class main. It needs the same estimator so
+# the displayed percentage can follow charging while Android is powered off.
+on charger
+    start vendor.vm_bms

@@ -6,10 +6,17 @@ A custom ROM for the CAT S22 Flip: 64-bit Android 17, Android Go memory
 settings, keypad and flip-cover support, and a working outer display.
 
 Development happens on **`develop`**. The owner's phone runs
-**`s22a17.20261216.03`**, a signed `user` build with SELinux Enforcing,
+**`s22a17.20261217.01`**, a signed `user` build with SELinux Enforcing,
 updated through super-only diagnostics after clean installation of `.15.03`.
 Images are shared privately while testing continues; there is no public
 binary release.
+
+Installed `.17.01` restores V30's missing VM-BMS estimator for the Q2805/OCV
+mode. The signed build, ELF/signature/image/VINTF checks and 18 phone boot
+checks pass. During the super-only update test, ADB recorded 73 to 77%; the
+owner confirmed 73 to 76% on screen. Powered-off charging and
+battery-life improvement remain untested. The private `.17.01` tester package
+uses the same restored estimator and single Android/charger service.
 
 The selected stock V30 features include lid-wake and keypad-light settings,
 CHSC glove-mode control, outer-screen wallpaper, indicators and volume,
@@ -19,6 +26,12 @@ passed with the built-in power exemption: sound and 28 seconds of continuous
 cover light. The physical asleep-volume check also passed. Boot, signatures,
 VINTF, data continuity and SD sample hashes pass. See the
 [feature matrix and remaining validation](docs/A17_STOCK_PARITY.md).
+
+The private `.17.01` tester package uses one Windows launcher for V30 restore
+and clean install, verified-V30 clean install, or a data-preserving update
+from an exact supported signed A17. Installer tests and packaged VerifyOnly
+pass; full-package clean installation and four-image update on this version
+have not yet been run on a phone. See the [installer instructions](scripts/aosp17/tester/README.md).
 
 ## What works
 
