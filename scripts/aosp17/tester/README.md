@@ -58,7 +58,8 @@ write must report Sending/Writing OKAY; an error stops the script.
 
 If the bootloader driver is missing, Windows may ask for administrator
 permission to configure its built-in Microsoft WinUSB driver. This step uses
-the bundled stock helper, downloads nothing and stops on UAC refusal.
+the bundled stock helper, downloads nothing and stops on UAC refusal. The elevated
+step re-checks the helper's SHA256 in memory and compiles exactly those bytes.
 
 After A17 boots, unlock it, authorize ADB if asked and press Enter. The script
 checks the target build, `user`/`release-keys`, Enforcing, unlocked user and

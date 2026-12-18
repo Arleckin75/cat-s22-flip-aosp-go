@@ -133,14 +133,22 @@ function Repair-CatBootloaderDriver {
     if ($id -notmatch '^USB\\VID_18D1&PID_D00D\\[A-Za-z0-9&_-]+$') { throw 'Unexpected bootloader USB instance' }
     $root = $global:CatS22Installer.Root
     # Reuse the unchanged stock project's helper only, never its restore workflow.
-    $null = Test-ChecksumList $root '__PAYLOAD_SHA256__' @('stock-restore/WinUsbDriver.cs')
+    $verified = Test-ChecksumList $root '__PAYLOAD_SHA256__' @('stock-restore/WinUsbDriver.cs')
+    $helperHash = $verified['stock-restore/WinUsbDriver.cs']
+    if ($helperHash -cnotmatch '^[0-9a-f]{64}$') { throw 'Missing verified WinUSB helper hash; no images written' }
     $helper = (Join-Path $root 'stock-restore/WinUsbDriver.cs').Replace("'", "''")
     $logs = Join-Path $root 'installer-logs'
     [void](New-Item -ItemType Directory -Force -Path $logs)
     $log = (Join-Path $logs 'winusb-install.log').Replace("'", "''")
     $lines = @('$ErrorActionPreference = ''Stop''', 'try {')
     if ($devices[0].NeedsDriver) {
-        $lines += "Add-Type -Path '$helper'"
+        # The elevated process must not trust the user-writable package folder:
+        # read the helper once, re-check its hash in memory, then compile those bytes.
+        $lines += ('$bytes = [IO.File]::ReadAllBytes(''' + $helper + ''')')
+        $lines += '$sha = [Security.Cryptography.SHA256]::Create()'
+        $lines += '$actual = ([BitConverter]::ToString($sha.ComputeHash($bytes)) -replace ''-'', '''').ToLowerInvariant()'
+        $lines += ('if ($actual -cne ''' + $helperHash + ''') { throw ''WinUSB helper changed after verification'' }')
+        $lines += 'Add-Type -TypeDefinition ([Text.Encoding]::UTF8.GetString($bytes).TrimStart([char]0xFEFF))'
         $lines += "[CatS22.WinUsbDriver]::Install('$id') | Out-File -LiteralPath '$log' -Encoding UTF8"
     }
     $lines += "`$key = 'HKLM:\SYSTEM\CurrentControlSet\Enum\$id\Device Parameters'"
