@@ -14,8 +14,9 @@ binary release.
 Installed `.17.01` restores V30's missing VM-BMS estimator for the Q2805/OCV
 mode. The signed build, ELF/signature/image/VINTF checks and 18 phone boot
 checks pass. During the super-only update test, ADB recorded 73 to 77%; the
-owner confirmed 73 to 76% on screen. Powered-off charging and
-battery-life improvement remain untested. The private `.17.01` tester package
+owner confirmed 73 to 76% on screen. The owner also confirmed that charging
+of the powered-off phone works (not measured); battery-life improvement
+remains untested. The private `.17.01` tester package
 uses the same restored estimator and single Android/charger service.
 
 The selected stock V30 features include lid-wake and keypad-light settings,

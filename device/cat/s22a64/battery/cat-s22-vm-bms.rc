@@ -10,7 +10,7 @@ service vendor.vm_bms /vendor/bin/vm_bms
     group system wakelock
 
 # Charger mode does not start class main. The stock V30 image starts the same
-# estimator here, so it is started too. Powered-off charging is NOT yet tested
-# on the S22; do not assume the percentage follows charging in this mode.
+# estimator here, so it is started too. The owner confirmed that charging of
+# the powered-off S22 works (2026-12-18); no current/SOC measurements exist.
 on charger
     start vendor.vm_bms

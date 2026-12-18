@@ -72,8 +72,8 @@ Signed `.17.01` restores the missing private V30 VM-BMS estimator. Build,
 strict ARM32 ELF checks, signatures, image roundtrip, full VINTF and 18 phone
 boot checks pass. The super-only update preserved the data marker and the
 indicator rose from 73 to 77%, with owner confirmation on screen. VM-BMS and
-system_server kept their PIDs. Powered-off charging and battery-life
-improvement remain untested. The full-package clean installation and
+system_server kept their PIDs. Powered-off charging was confirmed working by the
+owner on 2026-12-18 (not measured); battery-life improvement remains untested. The full-package clean installation and
 four-image update have not been tested on this exact version.
 
 Earlier `.16.03` passed the background Clock alarm and physical asleep-volume

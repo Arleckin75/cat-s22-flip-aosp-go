@@ -28,7 +28,8 @@ package signature audit, signed-image roundtrip and full VINTF checks pass.
 The final EROFS image contains the exact V30 binary and one Android/charger
 service. All 18 passive boot checks pass after the super-only update; the data marker
 was preserved and SOC rose from 73 to 77%, with owner confirmation on screen.
-Powered-off charging was deferred and battery life was not measured. A
+Powered-off charging: the owner confirmed on 2026-12-18 that it works (no
+current/SOC measurements); battery life was not measured. A
 nonblocking denial reading the optional VM-BMS debug property remains; the
 estimator stayed running. The private tester package uses these same images.
 
