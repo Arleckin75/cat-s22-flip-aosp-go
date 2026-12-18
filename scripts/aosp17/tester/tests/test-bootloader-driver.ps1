@@ -39,6 +39,8 @@ Check (($global:DriverEvents -join ',') -ceq 'checksum,elevate') 'Elevation befo
 Check ($global:DriverProgram -match 'Add-Type' -and $global:DriverProgram -match 'Select-Object -Unique') 'Missing helper or existing-interface preservation'
 Check ($global:DriverProgram -match 'Add-Type -TypeDefinition' -and $global:DriverProgram -notmatch 'Add-Type -Path') 'Elevated helper is not compiled from verified bytes'
 Check ($global:DriverProgram -match [regex]::Escape(('ab' * 32)) -and $global:DriverProgram -match 'changed after verification') 'Elevated process does not re-check the helper hash'
+Check ($global:DriverProgram -notmatch 'installer-logs' -and $global:DriverProgram -notmatch [regex]::Escape($TestRoot)) 'Elevated script touches the user-writable package folder'
+Check ($global:DriverProgram -match "GetFolderPath\('Windows'\)" -and $global:DriverProgram -match 'Logs\\CatS22-winusb-[0-9a-f]{32}\.log') 'Elevated log is not in the protected Windows Logs folder'
 Must-Fail { Repair-CatBootloaderDriver }
 Check ($global:DriverEvents.Count -eq 2) 'Repeated driver install was allowed'
 $global:DriverEvents.Clear();$global:CatS22Installer.DriverTried=$false
