@@ -39,7 +39,10 @@ MODULES = {
 
 
 def generated_files():
-    blueprint = ['// Private V30 inputs; never publish this directory.\n']
+    blueprint = ['// Private V30 inputs; never publish this directory.\n'
+                 '// check_elf_files is false for these unchanged V30 binaries (ELF/linkage\n'
+                 '// problems would only show at runtime): verify the hwkeys image on the\n'
+                 '// phone before relying on it. Unlike VM-BMS, no ELF check guards them.\n']
     for name, source in MODULES.items():
         binary = source.startswith('bin/')
         kind = 'cc_prebuilt_binary' if binary else 'cc_prebuilt_library_shared'

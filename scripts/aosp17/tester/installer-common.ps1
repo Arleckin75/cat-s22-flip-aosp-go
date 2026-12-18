@@ -75,6 +75,19 @@ function Test-ChecksumList([string]$Root, [string]$ExpectedListHash, [string[]]$
         $seen[$relative] = $expected
     }
     foreach ($requiredPath in $RequiredPaths) { if (-not $seen.ContainsKey($requiredPath)) { throw "Required file missing: $requiredPath" } }
+    if (-not $RequiredPaths) {
+        # Full-payload check: tools load code from their own folders, so an extra
+        # executable/script that SHA256SUMS does not list must not slip in beside them.
+        $executable = '\.(exe|dll|sys|ocx|scr|com|cmd|bat|ps1|psm1|psd1|cs|vbs|js|msi|lnk|inf|cat)$'
+        foreach ($tree in @('platform-tools', 'stock-restore')) {
+            $treePath = Join-Path $rootPath $tree
+            if (-not (Test-Path -LiteralPath $treePath)) { continue }
+            foreach ($file in Get-ChildItem -LiteralPath $treePath -Recurse -File -Force) {
+                $relative = $file.FullName.Substring($rootPath.Length + 1).Replace('\', '/')
+                if ($relative -match $executable -and -not $listed.ContainsKey($relative)) { throw "Unlisted executable file in package: $relative" }
+            }
+        }
+    }
     return ,$seen
 }
 function Test-InstallerPackage([string]$Root) {
