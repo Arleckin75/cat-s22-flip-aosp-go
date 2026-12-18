@@ -152,8 +152,14 @@ function Repair-CatBootloaderDriver {
     $helper = (Join-Path $root 'stock-restore/WinUsbDriver.cs').Replace("'", "''")
     $logs = Join-Path $root 'installer-logs'
     [void](New-Item -ItemType Directory -Force -Path $logs)
-    $log = (Join-Path $logs 'winusb-install.log').Replace("'", "''")
-    $lines = @('$ErrorActionPreference = ''Stop''', 'try {')
+    # The elevated process must not write into the user-writable package folder (a
+    # junction/symlink there would redirect an administrator write). Log under
+    # %WINDIR%\Logs, where ordinary users cannot create or link files, and copy the
+    # result back as the unprivileged user afterwards.
+    $logName = 'CatS22-winusb-' + [Guid]::NewGuid().ToString('N') + '.log'
+    $lines = @('$ErrorActionPreference = ''Stop''',
+        ('$log = Join-Path ([Environment]::GetFolderPath(''Windows'')) ''Logs\' + $logName + ''''),
+        'try {')
     if ($devices[0].NeedsDriver) {
         # The elevated process must not trust the user-writable package folder:
         # read the helper once, re-check its hash in memory, then compile those bytes.
@@ -162,17 +168,24 @@ function Repair-CatBootloaderDriver {
         $lines += '$actual = ([BitConverter]::ToString($sha.ComputeHash($bytes)) -replace ''-'', '''').ToLowerInvariant()'
         $lines += ('if ($actual -cne ''' + $helperHash + ''') { throw ''WinUSB helper changed after verification'' }')
         $lines += 'Add-Type -TypeDefinition ([Text.Encoding]::UTF8.GetString($bytes).TrimStart([char]0xFEFF))'
-        $lines += "[CatS22.WinUsbDriver]::Install('$id') | Out-File -LiteralPath '$log' -Encoding UTF8"
+        $lines += "[CatS22.WinUsbDriver]::Install('$id') | Out-File -LiteralPath `$log -Encoding UTF8"
     }
     $lines += "`$key = 'HKLM:\SYSTEM\CurrentControlSet\Enum\$id\Device Parameters'"
     $lines += "`$guids = @((Get-ItemProperty -LiteralPath `$key -Name DeviceInterfaceGUIDs -ErrorAction SilentlyContinue).DeviceInterfaceGUIDs)"
     $lines += "`$guids = @(`$guids | Where-Object { `$_ }) + '{F72FE0D4-CBCB-407d-8814-9ED673D0DD6B}'"
     $lines += 'New-ItemProperty -Force -LiteralPath $key -Name DeviceInterfaceGUIDs -PropertyType MultiString -Value @($guids | Select-Object -Unique) | Out-Null'
-    $lines += "& pnputil.exe /restart-device '$id' | Out-File -LiteralPath '$log' -Append -Encoding UTF8"
+    $lines += "& pnputil.exe /restart-device '$id' | Out-File -LiteralPath `$log -Append -Encoding UTF8"
     $lines += 'if ($LASTEXITCODE -ne 0) { throw ''Windows device restart failed'' }; exit 0'
-    $lines += "} catch { `$_ | Out-File -LiteralPath '$log' -Append -Encoding UTF8; exit 1 }"
+    $lines += "} catch { `$_ | Out-File -LiteralPath `$log -Append -Encoding UTF8; exit 1 }"
     Write-InstallerMessage 'Setting up Windows built-in WinUSB for the bootloader. Allow the Windows administrator prompt. No downloads or firmware writes in this step.' 'Настройка встроенного драйвера WinUSB для загрузчика. Разрешите запрос администратора Windows. На этом шаге нет загрузок и записи прошивки.'
-    Invoke-CatDriverElevation ([Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($lines -join "`n")))
+    $adminLog = Join-Path ([Environment]::GetFolderPath('Windows')) ('Logs\' + $logName)
+    try {
+        Invoke-CatDriverElevation ([Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($lines -join "`n")))
+    } finally {
+        if (Test-Path -LiteralPath $adminLog) {
+            Copy-Item -LiteralPath $adminLog -Destination (Join-Path $logs 'winusb-install.log') -Force
+        }
+    }
 }
 function Assert-CatBootloader([string]$Serial) {
     foreach ($entry in @(@('product', 'msm8937'), @('unlocked', 'yes'), @('is-userspace', 'no'))) {
