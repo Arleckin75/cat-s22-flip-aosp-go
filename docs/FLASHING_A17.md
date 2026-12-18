@@ -6,8 +6,9 @@ signature/image/full-VINTF checks and all 18 passive phone checks pass. The
 owner updated only super over the existing clean `.15.03` lineage: data
 continuity passed and the charging indicator rose from 73 to 77%, with owner
 confirmation on screen. Kernel #13, DTBO and SELinux policy match `.16.03`.
-Powered-off charging, battery life, complete-package clean installation and
-four-image update have not been tested on this exact version.
+Powered-off charging was confirmed working by the owner on 2026-12-18 (not
+measured). Battery life, complete-package clean installation and four-image
+update have not been tested on this exact version.
 
 One `install-clean.cmd` supports V30 restoration plus clean install, verification
 of existing V30 plus clean install, and a data-preserving update from signed
