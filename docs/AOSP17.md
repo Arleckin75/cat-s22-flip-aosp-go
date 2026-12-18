@@ -1,8 +1,17 @@
 # Android 17 bring-up for s22a64
 
+## USB suspend and `.18.03`, December 18
+
+Signed `user` `.18.03` uses kernel #15 (kernel repository commit `8444b13`).
+It asks runtime PM to suspend the USB PHY after a cable disconnect and drops
+the host role when a WUSB3801 read fails. A tester's hang with the
+`78db000.usb` wakeup source held was not reproduced. Signature, image and full
+VINTF checks pass, and the data-preserving update with the private package
+passed on the owner's phone. Clean installation was not run.
+
 ## VM-BMS charging restoration, December 17
 
-Installed `s22a17.20261217.01` restores the V30 userspace consumer required
+`s22a17.20261217.01` restores the V30 userspace consumer required
 by the Q2805/OCV mode. Without it, FIFO samples are not converted into fresh
 OCV/current and SOC can remain stale. Hardware OCV updates after suspend and
 end-of-charge events do not replace this consumer during ordinary operation.
