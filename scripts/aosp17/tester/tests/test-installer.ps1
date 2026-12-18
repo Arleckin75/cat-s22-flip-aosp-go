@@ -91,6 +91,22 @@ Expect-Error { Test-ChecksumList $fixture $listHash }
 $listHash = (Get-FileHash -LiteralPath (Join-Path $fixture 'SHA256SUMS') -Algorithm SHA256).Hash.ToLowerInvariant()
 Expect-Error { Test-ChecksumList $fixture $listHash }
 Write-Host 'PASS: altered input and escaping checksum paths rejected'
+$tools = Join-Path $fixture 'platform-tools'
+[void](New-Item -ItemType Directory -Force -Path $tools)
+[IO.File]::WriteAllText((Join-Path $tools 'adb.exe'), 'synthetic tool')
+[IO.File]::WriteAllText((Join-Path $fixture 'file.txt'), 'synthetic input')
+$toolHash = (Get-FileHash -LiteralPath (Join-Path $tools 'adb.exe') -Algorithm SHA256).Hash.ToLowerInvariant()
+[IO.File]::WriteAllText((Join-Path $fixture 'SHA256SUMS'), "$hash  file.txt`
+$toolHash  platform-tools/adb.exe`
+")
+$listHash = (Get-FileHash -LiteralPath (Join-Path $fixture 'SHA256SUMS') -Algorithm SHA256).Hash.ToLowerInvariant()
+[void](Test-ChecksumList $fixture $listHash)
+[IO.File]::WriteAllText((Join-Path $tools 'readme.txt'), 'not executable')
+[void](Test-ChecksumList $fixture $listHash)
+[IO.File]::WriteAllText((Join-Path $tools 'version.dll'), 'planted')
+Expect-Error { Test-ChecksumList $fixture $listHash }
+[void](Test-ChecksumList $fixture $listHash @('file.txt'))
+Write-Host 'PASS: unlisted executable beside the tools is rejected by the full payload check'
 $codeRoot = Split-Path $PSScriptRoot -Parent
 Assert-Test (Get-CleanInstallRestoreChoice '') 'Empty choice must restore V30'
 Assert-Test (Get-CleanInstallRestoreChoice '1') 'Choice 1 must restore V30'

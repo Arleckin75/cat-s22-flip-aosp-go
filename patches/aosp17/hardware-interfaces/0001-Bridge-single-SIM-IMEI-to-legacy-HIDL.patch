@@ -110,7 +110,7 @@ index 6e1a962..15814fb 100644
  
  #include "commonStructs.h"
  #include "debug.h"
-@@ -53,6 +55,19 @@ Return<void> RadioResponse::getDeviceIdentityResponse(  //
+@@ -53,6 +55,25 @@ Return<void> RadioResponse::getDeviceIdentityResponse(  //
          const V1_0::RadioResponseInfo& info, const hidl_string& imei, const hidl_string& imeisv,
          const hidl_string& esn, const hidl_string& meid) {
      LOG_CALL << info.serial;
@@ -124,7 +124,13 @@ index 6e1a962..15814fb 100644
 +                    .svn = imeisv.c_str(),
 +            };
 +        }
-+        modemCb()->getImeiResponse(toAidl(info), identity);
++        auto aidlInfo = toAidl(info);
++        // A final success without an identity would reach the framework as SUCCESS
++        // with a null ImeiInfo; report it as an error instead.
++        if (complete && !identity && info.error == V1_0::RadioError::NONE) {
++            aidlInfo.error = ::aidl::android::hardware::radio::RadioError::INTERNAL_ERR;
++        }
++        modemCb()->getImeiResponse(aidlInfo, identity);
 +        return {};
 +    }
      modemCb()->getDeviceIdentityResponse(toAidl(info), imei, imeisv, esn, meid);
