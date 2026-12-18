@@ -15,6 +15,7 @@ function Test-ChecksumList([string]$Root,[string]$ExpectedListHash,[string[]]$Re
     if ($RequiredPaths.Count -ne 1 -or $RequiredPaths[0] -cne 'stock-restore/WinUsbDriver.cs') { throw 'Unpinned driver dependency' }
     $global:DriverEvents.Add('checksum')
     if ($global:BadHelper) { throw 'Wrong helper hash' }
+    return @{ 'stock-restore/WinUsbDriver.cs' = ('ab' * 32) }
 }
 function Invoke-CatDriverElevation([string]$EncodedCommand) {
     $global:DriverEvents.Add('elevate')
@@ -36,6 +37,8 @@ $global:UsbState[0].NeedsDriver=$true
 Repair-CatBootloaderDriver
 Check (($global:DriverEvents -join ',') -ceq 'checksum,elevate') 'Elevation before helper validation'
 Check ($global:DriverProgram -match 'Add-Type' -and $global:DriverProgram -match 'Select-Object -Unique') 'Missing helper or existing-interface preservation'
+Check ($global:DriverProgram -match 'Add-Type -TypeDefinition' -and $global:DriverProgram -notmatch 'Add-Type -Path') 'Elevated helper is not compiled from verified bytes'
+Check ($global:DriverProgram -match [regex]::Escape(('ab' * 32)) -and $global:DriverProgram -match 'changed after verification') 'Elevated process does not re-check the helper hash'
 Must-Fail { Repair-CatBootloaderDriver }
 Check ($global:DriverEvents.Count -eq 2) 'Repeated driver install was allowed'
 $global:DriverEvents.Clear();$global:CatS22Installer.DriverTried=$false

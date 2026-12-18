@@ -20,7 +20,7 @@ index 5870ccc..7ac1426 100644
  #include <sys/epoll.h>
  #include <utils/Errors.h>
  #include <utils/StrongPointer.h>
-@@ -82,8 +83,23 @@ std::string convertRoletoString(PortRole role) {
+@@ -82,8 +83,25 @@ std::string convertRoletoString(PortRole role) {
      return "none";
  }
  
@@ -35,16 +35,18 @@ index 5870ccc..7ac1426 100644
          const PortRole& newRole) {
 +    if (isCatS22CoupledPort(std::string(portName.c_str())) &&
 +            newRole.type != PortRoleType::MODE) {
-+        Return<void> ret = mCallback->notifyRoleSwitchStatus(
-+                portName, newRole, Status::ERROR);
-+        if (!ret.isOk())
-+            ALOGE("RoleSwitchStatus error %s", ret.description().c_str());
++        if (mCallback != NULL) {
++            Return<void> ret = mCallback->notifyRoleSwitchStatus(
++                    portName, newRole, Status::ERROR);
++            if (!ret.isOk())
++                ALOGE("RoleSwitchStatus error %s", ret.description().c_str());
++        }
 +        return Void();
 +    }
      std::string filename = appendRoleNodeHelper(std::string(portName.c_str()),
          newRole.type);
      std::ofstream file(filename);
-@@ -206,6 +222,9 @@ rescan:
+@@ -206,6 +224,9 @@ rescan:
  }
  
  bool canSwitchRoleHelper(const std::string portName, PortRoleType type)  {
