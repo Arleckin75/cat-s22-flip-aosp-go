@@ -17,7 +17,7 @@ function Event([string]$Name) {
     $global:Events.Add($Name)
     $global:Events | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $PSScriptRoot 'events.json') -Encoding UTF8
 }
-function Test-InstallerPackage([string]$Root) { Event 'package'; return @{build='s22a17.20261217.01';package_revision='battery-vmbms';images=@{}} }
+function Test-InstallerPackage([string]$Root) { Event 'package'; return @{build='s22a17.20261218.03';package_revision='battery-vmbms';images=@{}} }
 function Test-ChecksumList([string]$Root, [string]$ExpectedListHash) { Event 'stock-payload'; return @{} }
 function Start-Transcript { param([string]$LiteralPath) Event 'transcript' }
 function Stop-Transcript { Event 'stop-transcript' }

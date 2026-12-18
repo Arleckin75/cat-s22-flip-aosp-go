@@ -1,19 +1,17 @@
 # Clean installation: stock V30, then signed A17 user
 
-Private tester package **s22a17.20261217.01**, revision `battery-vmbms`,
-restores the missing V30 VM-BMS estimator. Signed-build, strict ELF,
-signature/image/full-VINTF checks and all 18 passive phone checks pass. The
-owner updated only super over the existing clean `.15.03` lineage: data
-continuity passed and the charging indicator rose from 73 to 77%, with owner
-confirmation on screen. Kernel #13, DTBO and SELinux policy match `.16.03`.
-Powered-off charging was confirmed working by the owner on 2026-12-18 (not
-measured). Battery life, complete-package clean installation and four-image
-update have not been tested on this exact version.
+Private tester package **s22a17.20261218.03**, revision `battery-vmbms`,
+carries kernel #15 with the USB suspend change (not confirmed against the
+tester's hang), the IMEI and USB HAL fixes, and the V30 VM-BMS estimator from
+`.17.01`. Signed-build, signature/image/full-VINTF and packaged installer
+checks pass. On the owner's phone, mode 3 updated dtbo/boot/recovery/super
+over `.17.01` and the installer verified the actual boot. Clean installation
+with this package has not been tested.
 
 One `install-clean.cmd` supports V30 restoration plus clean install, verification
 of existing V30 plus clean install, and a data-preserving update from signed
 project `.13.01`–`.13.05`, `.14.06`–`.14.08`, `.15.01`–`.15.03` and
-`.16.01`–`.16.03`, plus `.17.01`. Reapplying `.17.01` is allowed. Existing signature/security,
+`.16.01`–`.16.03`, plus `.17.01` and `.18.03`. Reapplying `.18.03` is allowed. Existing signature/security,
 device identity and driver gates remain enabled. V29/V30 OTAs are not bundled;
 only the selected V30 restoration mode invokes the existing downloader.
 

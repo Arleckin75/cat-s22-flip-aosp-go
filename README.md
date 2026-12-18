@@ -6,18 +6,18 @@ A custom ROM for the CAT S22 Flip: 64-bit Android 17, Android Go memory
 settings, keypad and flip-cover support, and a working outer display.
 
 Development happens on **`develop`**. The owner's phone runs
-**`s22a17.20261217.01`**, a signed `user` build with SELinux Enforcing,
-updated through super-only diagnostics after clean installation of `.15.03`.
-Images are shared privately while testing continues; there is no public
-binary release.
+**`s22a17.20261218.03`**, a signed `user` build with SELinux Enforcing and
+kernel #15, updated with mode 3 of the private tester package; internal data
+was kept. Images are shared privately while testing continues; there is no
+public binary release.
 
-Installed `.17.01` restores V30's missing VM-BMS estimator for the Q2805/OCV
-mode. The signed build, ELF/signature/image/VINTF checks and 18 phone boot
-checks pass. During the super-only update test, ADB recorded 73 to 77%; the
-owner confirmed 73 to 76% on screen. The owner also confirmed that charging
-of the powered-off phone works (not measured); battery-life improvement
-remains untested. The private `.17.01` tester package
-uses the same restored estimator and single Android/charger service.
+Kernel #15 asks the USB PHY to suspend again after a cable is removed. One
+tester reported the `78db000.usb` wakeup source held until a reboot; that hang
+was not reproduced, so the fix is unconfirmed against it. This build also
+reports an empty IMEI reply as an error and fixes a USB HAL role switch. It
+keeps the V30 VM-BMS battery estimator restored in `.17.01`; powered-off
+charging was confirmed by the owner (not measured) and battery life was not
+measured.
 
 The selected stock V30 features include lid-wake and keypad-light settings,
 CHSC glove-mode control, outer-screen wallpaper, indicators and volume,
@@ -28,11 +28,11 @@ cover light. The physical asleep-volume check also passed. Boot, signatures,
 VINTF, data continuity and SD sample hashes pass. See the
 [feature matrix and remaining validation](docs/A17_STOCK_PARITY.md).
 
-The private `.17.01` tester package uses one Windows launcher for V30 restore
+The private `.18.03` tester package uses one Windows launcher for V30 restore
 and clean install, verified-V30 clean install, or a data-preserving update
-from an exact supported signed A17. Installer tests and packaged VerifyOnly
-pass; full-package clean installation and four-image update on this version
-have not yet been run on a phone. See the [installer instructions](scripts/aosp17/tester/README.md).
+from an exact supported signed A17. The update mode passed on the owner's
+phone; clean installation with this package has not been run. See the
+[installer instructions](scripts/aosp17/tester/README.md).
 
 ## What works
 
