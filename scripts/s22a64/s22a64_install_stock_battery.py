@@ -11,6 +11,7 @@ import hashlib
 from pathlib import Path
 import struct
 import subprocess
+import sys
 
 
 EXPECTED_SHA256 = 'ef79e2df75b18a6054995e11264ce145f23ce949576df9e0ded3351729288b86'
@@ -51,9 +52,15 @@ def main():
     parser.add_argument('--apply', action='store_true')
     args = parser.parse_args()
     image = args.stock_vendor.resolve(strict=True)
-    data = subprocess.run(['debugfs', '-R', 'cat /bin/vm_bms', str(image)],
-                          check=True, stdout=subprocess.PIPE,
-                          stderr=subprocess.PIPE).stdout
+    result = subprocess.run(['debugfs', '-R', 'cat /bin/vm_bms', str(image)],
+                            check=True, stdout=subprocess.PIPE,
+                            stderr=subprocess.PIPE)
+    data = result.stdout
+    if not data:
+        # debugfs exits 0 for a missing file or an unreadable (e.g. sparse) image.
+        raise ValueError('Cannot read /bin/vm_bms from ' + str(image) + ': ' +
+                         (result.stderr.decode(errors='replace').strip() or 'empty output; '
+                          'expected a raw ext4 V30 vendor.img'))
     import_binary(args.root, data, args.apply)
     print(('Imported' if args.apply else 'Validated'), 'pinned V30 VM-BMS;',
           'no downloads, phone changes or redistributed binary')

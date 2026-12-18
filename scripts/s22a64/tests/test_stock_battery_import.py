@@ -74,6 +74,18 @@ class BatteryImportChecks(unittest.TestCase):
             battery.import_binary(self.root, self.data, True)
         self.assertEqual(list(redirected.iterdir()), [])
 
+    def test_missing_binary_in_vendor_image_is_reported(self):
+        image = self.base / 'vendor.img'
+        image.write_bytes(b'not an image')
+        done = battery.subprocess.CompletedProcess(
+            [], 0, stdout=b'', stderr=b'/bin/vm_bms: File not found by ext2_lookup')
+        argv = ['prog', '--root', str(self.root), '--stock-vendor', str(image)]
+        with patch.object(battery.sys, 'argv', argv), \
+                patch.object(battery.subprocess, 'run', return_value=done):
+            with self.assertRaisesRegex(ValueError, 'Cannot read /bin/vm_bms.*not found'):
+                battery.main()
+        self.assertFalse(self.dest.parent.exists())
+
 
 if __name__ == '__main__':
     unittest.main()
