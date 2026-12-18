@@ -9,7 +9,8 @@ service vendor.vm_bms /vendor/bin/vm_bms
     user root
     group system wakelock
 
-# Charger mode does not start class main. It needs the same estimator so
-# the displayed percentage can follow charging while Android is powered off.
+# Charger mode does not start class main. The stock V30 image starts the same
+# estimator here, so it is started too. Powered-off charging is NOT yet tested
+# on the S22; do not assume the percentage follows charging in this mode.
 on charger
     start vendor.vm_bms
