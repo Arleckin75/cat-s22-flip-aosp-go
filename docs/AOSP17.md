@@ -24,7 +24,7 @@ Signed `user` `.19.03` was installed on the owner's phone by writing `boot`,
 The owner checked touch after screen off and lid close, the keypad and USB
 file copying. Wallpaper before unlock, calls, SMS, tethering, MIDI, recovery
 adb, powered-off charging and clean installation were not tested. The kernel
-changes of build #17 are not yet published in the kernel repository.
+sources of build #17 are kernel repository commit [`e3824b6`](https://github.com/Arleckin75/cat-s22-flip-kernel/commit/e3824b6).
 
 ## USB suspend and `.18.03`, December 18
 

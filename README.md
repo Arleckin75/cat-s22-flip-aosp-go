@@ -14,9 +14,8 @@ public binary release.
 `.19.03` fixes switching to MTP/PTP, powers the touch controller down while the
 main screen is off, keeps call and message text off the disk, shows the cover
 wallpaper only after unlock and adds `/data` to recovery's fstab. Touch, keypad
-and USB file copying were checked on the phone; calls were not (no SIM). The
-kernel changes of build #17 are not yet published. Details are in the
-[test notes](docs/AOSP17.md).
+and USB file copying were checked on the phone; calls were not (no SIM).
+Details are in the [test notes](docs/AOSP17.md).
 
 Kernel #15 asks the USB PHY to suspend again after a cable is removed. One
 tester reported the `78db000.usb` wakeup source held until a reboot; that hang
