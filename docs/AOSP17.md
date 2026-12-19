@@ -1,5 +1,31 @@
 # Android 17 bring-up for s22a64
 
+## Audit fixes and USB modes, `.19.03`, December 19
+
+Signed `user` `.19.03` was installed on the owner's phone by writing `boot`,
+`recovery` and `super`; data was kept.
+
+- MTP/PTP could fail to switch: `androidboot.usbconfigfs=true` made the init
+  scripts configure the gadget next to the USB gadget HAL. It is removed from
+  the command line. Switching MTP, PTP and back, and copying a file, passed.
+- The touch controller is held in reset while the main screen is off (kernel
+  build #17); the keypad daemon no longer drops quick repeated presses.
+- Recovery's fstab lists `/data`, `/metadata` and `/cache`.
+- Call and message text is no longer written to disk. The cover wallpaper is
+  in credential storage and appears after the first unlock.
+- SELinux: the `vm_bms` denials are gone. Three wakeup sources are labelled,
+  but 20 `system_suspend` denials remain on other nodes. `ims` denials on
+  `diag_device` were seen; calls were not tested (no SIM).
+- The tester installer requires 30% battery and resumes an interrupted
+  update. This is not in the `.18.03` package.
+- The 32-bit product was removed from `device/cat/s22`; the shared daemons,
+  cover app and overlays remain.
+
+The owner checked touch after screen off and lid close, the keypad and USB
+file copying. Wallpaper before unlock, calls, SMS, tethering, MIDI, recovery
+adb, powered-off charging and clean installation were not tested. The kernel
+changes of build #17 are not yet published in the kernel repository.
+
 ## USB suspend and `.18.03`, December 18
 
 Signed `user` `.18.03` uses kernel #15 (kernel repository commit `8444b13`).
@@ -638,10 +664,10 @@ after preserving the booted port; the first Enforcing image has now booted.
 
 ## SELinux Enforcing work
 
-The A17-only policy is in `device/cat/s22a64/sepolicy-a17/`, selected by
-the second A17 BoardConfig patch. The A16 policy is kept separately because
-A17 removed ION policy that remains in A16. The candidate removes the
-permissive boot argument and sets `SELINUX_IGNORE_NEVERALLOWS=false`.
+The A17 policy is in `device/cat/s22a64/sepolicy-a17/`, selected by
+`BoardConfig.mk`, which boots enforcing with `SELINUX_IGNORE_NEVERALLOWS=false`.
+Both used to be an A17 patch layer on top of an A16 base; the base and its
+`sepolicy/` directory were removed on 2026-12-19, so `develop` builds A17 only.
 
 The policy restores the exact `/dev/ion` label and access for the legacy
 graphics/media clients; exports the cover/keylight domains so vendor policy
@@ -1282,8 +1308,7 @@ Inputs to that setup:
 1. A plain `android-17.0.0_r1` checkout, the project's device trees and
    `vendor/cat/lineage-compat`, and the A16 Mi-Thorium/LineageOS dependency
    setup described in [S22A64.md](S22A64.md#what-the-build-needs-besides-this-repository).
-   A17's copy of `device/cat/s22a64/BoardConfig.mk` additionally applies the
-   WLAN-selection patch in A17 SERIES; the shared A16 source is unchanged.
+   `device/cat/s22a64/BoardConfig.mk` is used as it is in the repository.
 2. The builder's kernel, DTB, DTBO, V30 amplifier profile and camera stack
    in the same private input locations as A16. They are not stored here.
 3. Restored source inputs from the existing A16 tree:

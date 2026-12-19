@@ -6,10 +6,17 @@ A custom ROM for the CAT S22 Flip: 64-bit Android 17, Android Go memory
 settings, keypad and flip-cover support, and a working outer display.
 
 Development happens on **`develop`**. The owner's phone runs
-**`s22a17.20261218.03`**, a signed `user` build with SELinux Enforcing and
-kernel #15, updated with mode 3 of the private tester package; internal data
-was kept. Images are shared privately while testing continues; there is no
+**`s22a17.20261219.03`**, a signed `user` build with SELinux Enforcing and
+kernel #17; its data was kept. The private tester package is still `.18.03`.
+Images are shared privately while testing continues; there is no
 public binary release.
+
+`.19.03` fixes switching to MTP/PTP, powers the touch controller down while the
+main screen is off, keeps call and message text off the disk, shows the cover
+wallpaper only after unlock and adds `/data` to recovery's fstab. Touch, keypad
+and USB file copying were checked on the phone; calls were not (no SIM). The
+kernel changes of build #17 are not yet published. Details are in the
+[test notes](docs/AOSP17.md).
 
 Kernel #15 asks the USB PHY to suspend again after a cable is removed. One
 tester reported the `78db000.usb` wakeup source held until a reboot; that hang

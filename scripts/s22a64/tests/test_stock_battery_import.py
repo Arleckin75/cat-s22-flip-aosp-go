@@ -1,6 +1,7 @@
 # Copyright (C) 2026 The CAT S22 Flip AOSP Go project
 # SPDX-License-Identifier: Apache-2.0
 """Private input containment/failure checks; no firmware fixtures or phone access."""
+import os
 import hashlib
 import importlib.util
 from pathlib import Path
@@ -12,6 +13,16 @@ SOURCE = Path(__file__).resolve().parents[1] / 's22a64_install_stock_battery.py'
 spec = importlib.util.spec_from_file_location('stock_battery', SOURCE)
 battery = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(battery)
+
+
+def can_symlink():
+    # Windows needs a privilege for symlinks; skip those tests without it.
+    with tempfile.TemporaryDirectory() as directory:
+        try:
+            os.symlink(directory, os.path.join(directory, 'link'), target_is_directory=True)
+        except OSError:
+            return False
+    return True
 
 
 class BatteryImportChecks(unittest.TestCase):
@@ -58,6 +69,7 @@ class BatteryImportChecks(unittest.TestCase):
             battery.import_binary(self.root, self.data, True)
         self.assertEqual(self.dest.read_bytes(), b'local edit')
 
+    @unittest.skipUnless(can_symlink(), 'symlinks need a privilege here')
     def test_internal_symlink_is_rejected(self):
         redirected = self.root / 'redirected'
         redirected.mkdir()
@@ -66,6 +78,7 @@ class BatteryImportChecks(unittest.TestCase):
             battery.import_binary(self.root, self.data, True)
         self.assertEqual(list(redirected.iterdir()), [])
 
+    @unittest.skipUnless(can_symlink(), 'symlinks need a privilege here')
     def test_external_symlink_is_rejected(self):
         redirected = self.base / 'outside'
         redirected.mkdir()

@@ -1,5 +1,9 @@
 # Hardware notes
 
+These notes were collected on the 32-bit ROM. That ROM now lives only in the
+`cat-s22-flip-aosp-go-32` branch; `develop` builds `s22a64` and keeps the shared
+services and cover app from `device/cat/s22`.
+
 Facts found on the device with stock V30 kernel 4.9.227 and vendor V30.
 
 ## Platform
@@ -18,7 +22,7 @@ Facts found on the device with stock V30 kernel 4.9.227 and vendor V30.
 
 ## Early boot steps
 
-[cat-s22.rc](../device/cat/s22/cat-s22.rc) replaces TrebleDroid's generic
+[cat-s22.rc](https://github.com/Arleckin75/cat-s22-flip-aosp-go/blob/cat-s22-flip-aosp-go-32/device/cat/s22/cat-s22.rc) replaces TrebleDroid's generic
 `rw-system.sh` with the steps this phone needs (found by tracing
 `rw-system.sh` on a real boot). Init does them itself; no script runs as
 root:
@@ -28,7 +32,7 @@ root:
   `install-recovery.sh` behind empty tmpfs entries; binds `/persist`; sets
   graphics, composer and USB properties.
 - After boot: starts `media.swcodec`, stops `storageproxyd`, and
-  [cat-s22-wifi-conf.sh](../device/cat/s22/cat-s22-wifi-conf.sh) creates the
+  [cat-s22-wifi-conf.sh](https://github.com/Arleckin75/cat-s22-flip-aosp-go/blob/cat-s22-flip-aosp-go-32/device/cat/s22/cat-s22-wifi-conf.sh) creates the
   Wi-Fi supplicant configs if missing (user `wifi`, group `system`, domain
   `cat_s22_wifi_conf`).
 - **Keymaster: nothing to do.** Earlier builds, like TrebleDroid, bind-mounted
@@ -50,7 +54,7 @@ the AOSP stack it pairs with Pixel Buds 2a but audio stays on the speaker
 (tested 2026-11-29). `persist.bluetooth.system_audio_hal.enabled=true` selects
 the system provider `IBluetoothAudioProviderFactory/sysbta` instead.
 
-[bluetooth/](../device/cat/s22/bluetooth) builds the provider and audio-session
+[bluetooth/](https://github.com/Arleckin75/cat-s22-flip-aosp-go/blob/cat-s22-flip-aosp-go-32/device/cat/s22/bluetooth) builds the provider and audio-session
 libraries from `hardware/interfaces/bluetooth/audio`, the legacy audio module
 from `packages/modules/Bluetooth/system/audio_bluetooth_hw`, and HIDL audio
 wrappers from `hardware/interfaces/audio/core/all-versions/default`. Own
@@ -98,7 +102,7 @@ fix. Other domains can still have unrelated denials.
 
 ## Offline charging
 
-[charger/](../device/cat/s22/charger) replaces TrebleDroid's init file and
+[charger/](https://github.com/Arleckin75/cat-s22-flip-aosp-go/blob/cat-s22-flip-aosp-go-32/device/cat/s22/charger) replaces TrebleDroid's init file and
 Pixel animation resources. The executable is AOSP's `/system/bin/charger`;
 the battery and failure images are unchanged AOSP `system/core/healthd` assets.
 Own animation configuration uses all six 120x186 frames with 750 ms timings,
@@ -140,10 +144,10 @@ charging controls are unchanged.
 
 ## Lid (hall sensor)
 
-- The input device `hall_sensor` (`/dev/input/eventN`) advertises `SW_LID`
-  but **never reports it**. `getevent` stays silent while the lid opens and
-  closes, and the switch state always reads 0.
-- The working source is `/sys/devices/virtual/switch_hall/hall_switch/state`:
+- On the stock V30 kernel the input device `hall_sensor` advertises `SW_LID`
+  but **never reports it**. The ROM's 4.19 kernel has its own driver: the
+  device is `s22_lid` and reports `SW_LID` on every change.
+- The ROM's services read `/sys/devices/virtual/switch_hall/hall_switch/state`:
   `1` = open (`hall far` in dmesg), `0` = closed (`hall near`). Every change
   also comes with a kernel uevent.
 - The kernel itself blanks and unblanks the main panel with the lid, so no
@@ -151,7 +155,7 @@ charging controls are unchanged.
 - The cover app answers a ringing call when the lid opens and, if enabled,
   ends the call when it closes (Settings → Display → Cover screen → Lid;
   answering is on by default, ending off). It listens to the same uevents
-  through `UEventObserver`; [cat_cover.te](../device/cat/s22/sepolicy/cat_cover.te)
+  through `UEventObserver`; [cat_cover.te](https://github.com/Arleckin75/cat-s22-flip-aosp-go/blob/cat-s22-flip-aosp-go-32/device/cat/s22/sepolicy/cat_cover.te)
   lets `platform_app` receive kernel uevents (receive only: app domains may
   never send them). Answering by opening the lid works on a real call
   (2026-11-13), and ending a call by closing the lid works on a tester's phone
@@ -188,7 +192,9 @@ charging controls are unchanged.
 - `CatS22Cover` ([CoverApp](../device/cat/s22/CoverApp), package
   `cats22.cover`, system_ext, persistent) reads call state, the call log, SMS
   and contacts, and keeps `config.txt` and `state.txt` in
-  `/data/user_de/0/cats22.cover/files`. It sends both to the service over
+  `/data/user_de/0/cats22.cover/files` (the saved copy has no names, numbers or
+  message text; the wallpaper is kept in `/data/user/0/cats22.cover/files` and
+  appears only after the first unlock). It sends both to the service over
   the init socket `/dev/socket/cat_s22_cover` (`SOCK_SEQPACKET`, one message
   per update: first line `config` or `state`, then the key=value lines;
   [CoverLink.java](../device/cat/s22/CoverApp/src/cats22/cover/CoverLink.java)).
@@ -208,7 +214,8 @@ charging controls are unchanged.
 
 ## Keypad
 
-- `cat_s22_keypad` grabs `soc:matrix_keypad` and re-emits debounced events
+- `cat_s22_keypad` grabs `soc:matrix_keypad` (debounced by the kernel; the
+  service adds no time filter) and re-emits the events
   through a virtual `Cat_Keypad_Clean` device. It uses AOSP's `Generic.kl`:
   the stock CAT layout names keycodes AOSP does not have (`PTT`, `MICMUTE`),
   so Android rejected it as a whole and fell back to `Generic.kl` anyway.
@@ -253,7 +260,7 @@ charging controls are unchanged.
   permissions; without it, `system_server` aborts at boot.
 - V30's vendor `seapp_contexts` labels it `vendor_qtelephony`. Android 15 and
   later reject that for an app on `system`, so
-  [sepolicy/seapp_contexts](../device/cat/s22/sepolicy/seapp_contexts) maps
+  [sepolicy/seapp_contexts](https://github.com/Arleckin75/cat-s22-flip-aosp-go/blob/cat-s22-flip-aosp-go-32/device/cat/s22/sepolicy/seapp_contexts) maps
   it to `priv_app`. The binder rules toward `rild` are kept narrow.
 - Tested on A1 Bulgaria (2026-11-13, see [TESTING.md](TESTING.md)): IMS
   registers over LTE, VoLTE calls work both ways with HD voice, VoWiFi works
@@ -290,7 +297,7 @@ charging controls are unchanged.
 
 - The phone is an Android Go device: the stock V30 vendor already sets
   `ro.config.low_ram=true`.
-- [go_profile.mk](../device/cat/s22/go_profile.mk) adds the rest of the AOSP Go
+- [go_profile.mk](https://github.com/Arleckin75/cat-s22-flip-aosp-go/blob/cat-s22-flip-aosp-go-32/device/cat/s22/go_profile.mk) adds the rest of the AOSP Go
   profile that `go_defaults_common.mk` would put on vendor: Java heap
   256m/128m instead of V30's 512m/196m, Go LMK tuning, leaner debug info,
   the Go launcher (`Launcher3QuickStepGo`) and the `android.hardware.ram.low`

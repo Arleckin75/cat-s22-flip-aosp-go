@@ -275,11 +275,42 @@ function Invoke-A17ImageUpdate([string]$Serial) {
     Assert-CatBootloaderIdentity $Serial $global:CatS22Installer.AndroidSerial
     # Deliberately separate from clean installation: no vbmeta, erase or format.
     foreach ($partition in @('dtbo','boot','recovery','super')) {
-        $result = Invoke-CatTool $global:CatS22Installer.Fastboot @('-s',$Serial,'flash',$partition,(Join-Path $global:CatS22Installer.Root ($partition+'.img'))) -Timeout 300
+        $result = Invoke-CatTool $global:CatS22Installer.Fastboot @('-s',$Serial,'flash',$partition,(Join-Path $global:CatS22Installer.Root ($partition+'.img'))) -Timeout 1800
         if ($result.ExitCode -ne 0) { throw "Update failed: $partition" }
         Assert-PartitionWrite $result.Text $partition
     }
     [void](Invoke-CatTool $global:CatS22Installer.Fastboot @('-s',$Serial,'reboot'))
+}
+function Assert-CatBattery([string]$Serial) {
+    $text = (Invoke-CatTool $global:CatS22Installer.Adb @('-s',$Serial,'shell','dumpsys','battery') -Quiet).Text
+    if ($text -notmatch '(?m)^\s*level:\s*(\d+)') { throw 'Cannot read the battery level; no images written / Не удалось прочитать заряд; образы не записаны' }
+    if ([int]$Matches[1] -lt 30) { throw "Battery $($Matches[1])%: charge to at least 30% and run again / Заряд $($Matches[1])%: зарядите не меньше чем до 30% и запустите снова" }
+}
+function Wait-CatBootloaderSerial {
+    $deadline = [DateTime]::UtcNow.AddSeconds(120)
+    do {
+        $phones = @(Get-CatFastbootCandidates)
+        if ($phones.Count -gt 1) { throw 'Multiple CAT bootloaders: stop and connect only one CAT' }
+        if ($phones.Count -eq 1) { return $phones[0] }
+        Repair-CatBootloaderDriver; Start-Sleep -Seconds 1
+    } while ([DateTime]::UtcNow -lt $deadline)
+    throw 'CAT bootloader did not appear; no A17 images written'
+}
+# An interrupted update leaves a phone that may not boot Android, so what was
+# verified before the first write is kept until the new system has booted.
+function Get-PendingUpdate([string]$Path, $Manifest) {
+    if (-not (Test-Path -LiteralPath $Path)) { return $null }
+    try { $saved = Get-Content -LiteralPath $Path -Raw -Encoding UTF8 | ConvertFrom-Json }
+    catch { return $null }   # cut off while being written: nothing was flashed yet
+    if ($saved.build -cne $Manifest.build -or $saved.super_sha256 -cne $Manifest.images.'super.img'.sha256) { return $null }
+    $snapshot = @{}
+    foreach ($property in $saved.source_boot.PSObject.Properties) { $snapshot[$property.Name] = [string]$property.Value }
+    return @{ Serial = [string]$saved.android_serial; Snapshot = $snapshot; Marker = [string]$saved.data_marker }
+}
+function Save-PendingUpdate([string]$Path, $Manifest, $Source, [string]$Marker) {
+    @{ build = $Manifest.build; super_sha256 = $Manifest.images.'super.img'.sha256
+       android_serial = $Source.Serial; source_boot = $Source.Snapshot; data_marker = $Marker } |
+        ConvertTo-Json -Depth 4 | Set-Content -LiteralPath $Path -Encoding UTF8
 }
 function Write-AndroidConnectionHelp([string]$DeviceList, [int]$CandidateCount) {
     if ($CandidateCount -gt 1) {
@@ -333,7 +364,7 @@ function Invoke-A17ImageInstall([string]$Serial) {
     Assert-CatBootloader $Serial
     Assert-CatBootloaderIdentity $Serial $global:CatS22Installer.AndroidSerial
     foreach ($entry in @(@('vbmeta', 'vbmeta-disabled.img'), @('dtbo', 'dtbo.img'), @('boot', 'boot.img'), @('recovery', 'recovery.img'), @('super', 'super.img'))) {
-        $result = Invoke-CatTool $global:CatS22Installer.Fastboot @('-s', $Serial, 'flash', $entry[0], (Join-Path $global:CatS22Installer.Root $entry[1])) -Timeout 300
+        $result = Invoke-CatTool $global:CatS22Installer.Fastboot @('-s', $Serial, 'flash', $entry[0], (Join-Path $global:CatS22Installer.Root $entry[1])) -Timeout 1800
         if ($result.ExitCode -ne 0) { throw "Flash failed: $($entry[0])" }
         Assert-PartitionWrite $result.Text $entry[0]
     }

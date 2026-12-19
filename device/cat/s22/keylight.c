@@ -5,8 +5,7 @@
  * the framework cannot drive keyboard_light itself. Both inputs are
  * event-driven, there is no periodic polling:
  *   - lid: /sys/devices/virtual/switch_hall/hall_switch/state (1 open, 0
- *     closed), re-read on kernel uevents. The hall_sensor input device never
- *     reports SW_LID on this kernel.
+ *     closed), re-read on kernel uevents.
  *   - panel: mdss show_blank_event ("panel_power_on = N"), which the driver
  *     sysfs_notify()s on every blank/unblank.
  */

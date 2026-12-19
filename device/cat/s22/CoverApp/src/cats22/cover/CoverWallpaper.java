@@ -13,12 +13,24 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 
-/** Copy only a bounded, cropped 128x128 RGB565 image into device-protected storage. */
+/**
+ * Copy only a bounded, cropped 128x128 RGB565 image into credential-encrypted
+ * storage: the user's photo is not readable, or shown, before the first unlock.
+ */
 final class CoverWallpaper {
+    /** Call once the user is unlocked. */
     static void restore(Context context) {
-        File file = new File(context.createDeviceProtectedStorageContext().getFilesDir(), "wallpaper.txt");
-        if (!file.isFile()) return;
+        File file = new File(context.createCredentialProtectedStorageContext().getFilesDir(),
+                "wallpaper.txt");
         try {
+            // Earlier builds kept the picture in device-protected storage.
+            File old = new File(context.createDeviceProtectedStorageContext().getFilesDir(),
+                    "wallpaper.txt");
+            if (old.isFile()) {
+                if (!file.isFile()) Files.copy(old.toPath(), file.toPath());
+                Files.delete(old.toPath());
+            }
+            if (!file.isFile()) return;
             if (file.length() == 65536) CoverLink.update("wallpaper.txt",
                     new String(Files.readAllBytes(file.toPath()), StandardCharsets.US_ASCII));
         } catch (Exception e) { Log.w("CatS22Cover", "restore wallpaper", e); }

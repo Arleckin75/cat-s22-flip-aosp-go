@@ -74,10 +74,9 @@ trap 'exit 130' INT
 setsid bash "$HOME/scripts/mem_guard_aosp17.sh" 9>&- &
 guard_pid=$!
 cd "$HOME/aosp17"
-# The repository keeps an A16 base BoardConfig plus the published A17 patch
-# layer. Copying that base alone drops the working WLAN/policy configuration.
-# Refuse before Soong, rather than rediscovering duplicate modules or booting
-# the wrong SELinux policy. Apply patches/aosp17/device-cat-s22a64 first.
+# A stale BoardConfig drops the working WLAN/policy configuration. Refuse
+# before Soong, rather than rediscovering duplicate modules or booting the
+# wrong SELinux policy.
 python3 - <<'PY'
 from pathlib import Path
 text = Path('device/cat/s22a64/BoardConfig.mk').read_text()
@@ -89,7 +88,7 @@ required = [
     'SELINUX_IGNORE_NEVERALLOWS := false',
 ]
 if any(line not in text for line in required) or 'androidboot.selinux=permissive' in text:
-    raise SystemExit('Missing preserved A17 BoardConfig patch layer; apply patches/aosp17/device-cat-s22a64 before building')
+    raise SystemExit('device/cat/s22a64/BoardConfig.mk is stale; copy it from the repository')
 policy = Path('frameworks/base/services/core/java/com/android/server/policy/PhoneWindowManager.java').read_text()
 if 'cats22.cover.action.PROGRAMMABLE_KEY' not in policy:
     raise SystemExit('Missing A17 programmable-key routing patch; apply patches/aosp17/frameworks-base before building')
@@ -99,6 +98,8 @@ for path in \
     device/cat/s22a64/prebuilt/dtb/qm215-cats22-base.dtb \
     device/cat/s22a64/prebuilt/dtbo.img \
     device/cat/s22a64/audio-stock/firmware/aw881xx_acf.bin \
+    device/cat/s22a64/camera-stock/camera-stock.mk \
+    device/cat/s22a64/camera-stock/lib/hw/camera.msm8937.so \
     device/cat/s22a64/audio/mixer_paths.xml \
     device/cat/s22a64/audio/audio_platform_info_intcodec.xml \
     device/cat/s22a64/sensors-stock/lib/sensors.ssc.so \

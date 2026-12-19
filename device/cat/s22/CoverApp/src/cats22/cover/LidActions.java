@@ -7,8 +7,8 @@ import android.util.Log;
 
 /**
  * Answers a ringing call when the lid opens and, if enabled, ends the call
- * when it closes. The hall sensor's input device never reports SW_LID, so the
- * lid comes from the switch_hall uevents, like in cat_s22_cover.
+ * when it closes. The lid comes from the switch_hall uevents, like in
+ * cat_s22_cover.
  */
 final class LidActions {
     private static final String TAG = "CatS22Cover";

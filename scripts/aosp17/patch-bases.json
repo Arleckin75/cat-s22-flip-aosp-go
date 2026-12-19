@@ -50,5 +50,13 @@
   {
     "path": "vendor/xiaomi/mithorium-common-4.19",
     "head": "7dcd4a3aa6020e0ee4c98aca78e8b67d87df9144"
+  },
+  {
+    "path": "frameworks/base",
+    "head": "94b4c163b7dfe5ce3607f7bb8456f9573f7de57d"
+  },
+  {
+    "path": "packages/apps/Camera2",
+    "head": "3adb5275b9791c2128e78969579a69f03fe1ac00"
   }
 ]

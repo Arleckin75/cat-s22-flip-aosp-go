@@ -51,6 +51,12 @@ state. Type UPDATE to write dtbo/boot/recovery/super. It does not write vbmeta,
 format data or restore V30. Unknown, later, stock and userdebug builds are
 rejected. Do not select a clean mode to bypass an error unless you intend to wipe.
 
+The phone needs at least 30% battery (all modes). If an update stops between
+the first write and the first successful boot, run the same extracted package
+again, choose mode 3, hold the phone in the bootloader and type RESUME: the
+same four images are written again and data is kept. The saved state is in
+`installer-logs/update-pending.json`. (Added after the `.18.03` package.)
+
 ## During installation
 
 Keep USB connected. The installer checks that Android and the bootloader

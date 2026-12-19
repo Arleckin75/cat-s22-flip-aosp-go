@@ -1,0 +1,4 @@
+# The stock V30 vm_bms reads its debug switch on every pass. The legacy
+# policy lets only userdebug builds see it; a user build behaves as "off",
+# so just keep the refusals out of the log.
+dontaudit vm_bms vendor_vm_bms_debug_prop:file r_file_perms;

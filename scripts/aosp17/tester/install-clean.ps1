@@ -34,6 +34,15 @@ try {
     $restore = $false
     if (-not $update) { $restore = Get-CleanInstallRestoreChoice $choice }
     $expectedSerial = ''
+    $pendingPath = Join-Path $logs 'update-pending.json'
+    $resume = $null
+    if ($update) {
+        $pending = Get-PendingUpdate $pendingPath $manifest
+        if ($pending) {
+            Write-InstallerMessage 'An earlier update of this phone did not finish. If it no longer boots Android, hold it in the bootloader and type RESUME to write the same four images again; data is kept.' 'Прошлое обновление этого телефона не завершилось. Если Android не загружается, переведите телефон в загрузчик и введите RESUME: те же четыре образа будут записаны снова, данные сохранятся.'
+            if ((Read-InstallerInput 'RESUME, or Enter to check the running Android as usual' 'RESUME или Enter для обычной проверки Android') -ceq 'RESUME') { $resume = $pending }
+        }
+    }
     if ($restore) {
         Write-InstallerMessage 'V30 restoration downloads v29.zip (1,229,912,590 bytes) and v30.zip (73,419,178 bytes) from the official ota.googlezip.net server when not cached. They are NOT included in this archive. Stock progress messages are in English.' 'Восстановление V30 скачивает v29.zip (1 229 912 590 байт) и v30.zip (73 419 178 байт) с официального сервера ota.googlezip.net, если их ещё нет в кеше. Эти пакеты НЕ включены в архив. Сообщения stock-скрипта — на английском.'
         Confirm-InstallerAction 'START' 'Allow these downloads and start the existing V30 restore project. A further V30 confirmation precedes writes.' 'Разрешить эти загрузки и запустить существующий проект восстановления V30. Перед записью потребуется отдельное подтверждение V30.'
@@ -43,9 +52,15 @@ try {
         $receipt = Get-Content -LiteralPath $receiptPath -Raw -Encoding UTF8 | ConvertFrom-Json
         $expectedSerial = $receipt.bootloader_serial
     }
-    if ($update) {
+    if ($resume) {
+        Assert-AndroidSnapshot $resume.Snapshot 'UpdateSource'
+        $sourceAndroid = [pscustomobject]@{ Serial = $resume.Serial; Snapshot = $resume.Snapshot }
+        $dataMarker = $resume.Marker
+        $global:CatS22Installer.UpdateSource = $resume.Snapshot
+    } elseif ($update) {
         Write-InstallerMessage 'Back up important data first. Only the signed project A17 builds listed in README are accepted. Stock, test-keys and unknown builds are rejected.' 'Сначала сохраните резервную копию важных данных. Принимаются только подписанные A17 проекта, перечисленные в README. Стоковые, test-keys и неизвестные сборки не принимаются.'
         $sourceAndroid = Wait-VerifiedAndroid 'UpdateSource'
+        Assert-CatBattery $sourceAndroid.Serial
         $dataMarker = Get-UserDataMarker $sourceAndroid.Serial
         $global:CatS22Installer.UpdateSource = $sourceAndroid.Snapshot
         foreach ($filename in @('dtbo.img','boot.img','recovery.img','super.img')) { Write-Host ($filename + '  ' + $manifest.images.$filename.sha256) }
@@ -55,26 +70,24 @@ try {
         # Both clean-install paths require a real, authorized Android 11 V30 boot.
         $sourceAndroid = Wait-VerifiedAndroid 'V30'
         $global:CatS22Installer.V30Verified = $true
+        Assert-CatBattery $sourceAndroid.Serial
         foreach ($filename in @('vbmeta-disabled.img','dtbo.img','boot.img','recovery.img','super.img')) { Write-Host ($filename + '  ' + $manifest.images.$filename.sha256) }
         Confirm-InstallerAction 'A17' 'V30 boot verified. Write vbmeta/dtbo/boot/recovery/super, format metadata ext4 and userdata F2FS: ALL DATA WILL BE ERASED.' 'Загрузка V30 проверена. Запись vbmeta/dtbo/boot/recovery/super, metadata ext4 и userdata F2FS: ВСЕ ДАННЫЕ БУДУТ СТЁРТЫ.'
     }
     $global:CatS22Installer.AndroidSerial = $sourceAndroid.Serial
-    [void](Invoke-CatTool $global:CatS22Installer.Adb @('-s', $sourceAndroid.Serial, 'reboot', 'bootloader'))
-    $deadline = [DateTime]::UtcNow.AddSeconds(120)
-    $bootloaderSerial = ''
-    do {
-        $phones = @(Get-CatFastbootCandidates)
-        if ($phones.Count -gt 1) { throw 'Multiple CAT bootloaders: stop and connect only one CAT' }
-        if ($phones.Count -eq 1) { $bootloaderSerial = $phones[0] }
-        if (-not $bootloaderSerial) { Repair-CatBootloaderDriver; Start-Sleep -Seconds 1 }
-    } while (-not $bootloaderSerial -and [DateTime]::UtcNow -lt $deadline)
-    if (-not $bootloaderSerial) { throw 'CAT bootloader did not appear; no A17 images written' }
+    if (-not $resume) {
+        [void](Invoke-CatTool $global:CatS22Installer.Adb @('-s', $sourceAndroid.Serial, 'reboot', 'bootloader'))
+    }
+    $bootloaderSerial = Wait-CatBootloaderSerial
     if ($expectedSerial -and $bootloaderSerial -cne $expectedSerial) { throw 'The restored CAT was replaced; no A17 images written' }
     Assert-CatBootloaderIdentity $bootloaderSerial $sourceAndroid.Serial
+    if ($update) { Save-PendingUpdate $pendingPath $manifest $sourceAndroid $dataMarker }
     if ($update) { Invoke-A17ImageUpdate $bootloaderSerial } else { Invoke-A17ImageInstall $bootloaderSerial }
     $userAndroid = Wait-VerifiedAndroid 'A17'
     if ($userAndroid.Serial -cne $sourceAndroid.Serial) { throw 'A different CAT booted; result not verified' }
     if ($update -and (Get-UserDataMarker $userAndroid.Serial) -cne $dataMarker) { throw 'User data marker changed; preservation NOT verified' }
+    # A clean install also ends any unfinished update: its data marker is gone.
+    Remove-Item -LiteralPath $pendingPath -Force -ErrorAction SilentlyContinue
     @{ build = $manifest.build; package_revision = $manifest.package_revision
        package_images = $manifest.images
        source_boot = $sourceAndroid.Snapshot; user_boot = $userAndroid.Snapshot

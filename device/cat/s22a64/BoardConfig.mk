@@ -38,6 +38,10 @@ DEVICE_MANIFEST_FILE := $(filter-out device/xiaomi/mithorium-common/manifest_k4.
 DEVICE_MANIFEST_FILE += device/cat/s22a64/vintf/manifest.xml
 endif
 
+# A17 also has the standard Qualcomm WLAN Make configuration. The common
+# tree selects hardware/qcom-caf/wlan; avoid installing its configuration twice.
+TARGET_USES_HARDWARE_QCOM_WLAN := false
+
 TARGET_BOOTLOADER_BOARD_NAME := QM215
 TARGET_NO_BOOTLOADER := true
 
@@ -65,7 +69,10 @@ BOARD_MKBOOTIMG_ARGS := \
 # USB controller (the bootloader passes none; the common tree's recovery and
 # USB scripts read it), kmsg writes from userspace, a fatal init error goes to
 # recovery (where adb can read the log) instead of the bootloader, and
-# permissive SELinux for the bring-up (userdebug only).
+# normal SELinux enforcement with the A17 S22 policy.
+# No androidboot.usbconfigfs=true: init.qcom.usb.rc would then configure the
+# gadget next to the USB gadget HAL, and switching to MTP or PTP fails.
+# Recovery sets sys.usb.configfs itself.
 BOARD_KERNEL_CMDLINE := \
     console=ttyMSM0,115200,n8 androidboot.console=ttyMSM0 \
     androidboot.hardware=qcom androidboot.memcg=true user_debug=30 \
@@ -74,10 +81,9 @@ BOARD_KERNEL_CMDLINE := \
     androidboot.boot_devices=soc/7824900.sdhci \
     androidboot.usbcontroller=msm_hsusb \
     lpm_levels.sleep_disabled=1 vmalloc=300M \
-    androidboot.usbconfigfs=true cgroup.memory=nokmem,nosocket \
+    cgroup.memory=nokmem,nosocket \
     loop.max_part=7 printk.devkmsg=on \
-    androidboot.init_fatal_reboot_target=recovery \
-    androidboot.selinux=permissive
+    androidboot.init_fatal_reboot_target=recovery
 
 # Partitions (sizes read from the bootloader: fastboot getvar partition-size)
 BOARD_FLASH_BLOCK_SIZE := 131072
@@ -121,10 +127,8 @@ DEVICE_MANIFEST_FILE += device/cat/s22a64/radio/manifest.xml
 # The 32-bit HIDL camera provider (device.mk)
 DEVICE_MANIFEST_FILE += device/cat/s22a64/camera/manifest.xml
 
-# device/cat/s22 (the 32-bit ROM) is parsed for every product; its IMS module
-# requires 32-bit JNI libraries. The flag also hides missing PRODUCT_PACKAGES:
-# check them after each build (comm of product_packages.txt and
-# all_modules.txt).
+# The flag hides missing PRODUCT_PACKAGES: check them after each build (comm
+# of product_packages.txt and all_modules.txt).
 BUILD_BROKEN_MISSING_REQUIRED_MODULES := true
 
 # The common tree adds the LineageOS policy (device/lineage/sepolicy), which
@@ -133,8 +137,9 @@ BUILD_BROKEN_MISSING_REQUIRED_MODULES := true
 SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += vendor/cat/lineage-compat/sepolicy/private
 
 # Domains of the S22 services (cat-s22a64.rc): the cover service.
-SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += device/cat/s22a64/sepolicy
+SYSTEM_EXT_PUBLIC_SEPOLICY_DIRS += device/cat/s22a64/sepolicy-a17/public
+SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += device/cat/s22a64/sepolicy-a17/private
+BOARD_VENDOR_SEPOLICY_DIRS += device/cat/s22a64/sepolicy-a17/vendor
 
-# system/sepolicy carries the ROM patch for kernels < 5.10 (03bfe53), which
-# breaks a bpfloader neverallow; the ROM sets the same (cat_s22_base.mk).
-SELINUX_IGNORE_NEVERALLOWS := true
+# The A17 port must pass the platform neverallow checks.
+SELINUX_IGNORE_NEVERALLOWS := false

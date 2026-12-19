@@ -14,10 +14,14 @@
 # Run after a build of s22a64 (it checks against out-s22a64), then build again.
 set -eu
 V=~/stock/aosp16-package/vendor-tree
-O=~/aosp16/out-s22a64/target/product/s22a64
-T=~/aosp16/device/cat/s22a64/camera-stock
+# For A17: CAT_S22_TREE=~/aosp17 CAT_S22_OUT=~/aosp17/out/target/product/s22a64
+tree=${CAT_S22_TREE:-$HOME/aosp16}
+O=${CAT_S22_OUT:-$tree/out-s22a64/target/product/s22a64}
+T=$tree/device/cat/s22a64/camera-stock
 [ -d "$O/vendor/lib" ] || { echo "no $O: build s22a64 first"; exit 1; }
 cd "$V"
+# The S22 V30 camera HAL; anything else is another phone or firmware.
+echo "31c497c34e2a2f0cfc557092a925ce232406eb70fc520c5323f940c15ad99e9e  lib/hw/camera.msm8937.so" | sha256sum -c --quiet -
 
 seed=$( (ls lib | grep -E '^(libmmcamera|libchromatix_(gc5035|gc02m2)_|libactuator_dw9714\.so|libflash_(gpio|pmic)\.so|libqomx|libmmjpeg|libmmqjpeg|libjpeg.hw)' | sed 's|^|lib/|'
          echo lib/hw/camera.msm8937.so) | grep -v external)

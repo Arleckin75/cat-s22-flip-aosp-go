@@ -10,7 +10,7 @@
  *
  * Inputs, all event-driven (no polling while dark):
  *   - lid: /sys/devices/virtual/switch_hall/hall_switch/state via kernel
- *     uevents (the hall_sensor input device never reports SW_LID);
+ *     uevents (the ROM's 4.19 kernel also reports SW_LID, as "s22_lid");
  *   - CatS22Cover app: settings and state as key=value text, sent over the
  *     init socket /dev/socket/cat_s22_cover (SOCK_SEQPACKET, one message per
  *     update, first line "config" or "state"). The app keeps the connection

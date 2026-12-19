@@ -10,7 +10,7 @@
 # scripts/s22a64/s22a64_gen_audio.py); no ACDB calibration is installed.
 set -eu
 V=~/stock/aosp16-package/vendor-tree
-T=~/aosp16/device/cat/s22a64/audio-stock
+T=${CAT_S22_TREE:-$HOME/aosp16}/device/cat/s22a64/audio-stock
 rm -rf "$T"
 mkdir -p "$T/firmware"
 

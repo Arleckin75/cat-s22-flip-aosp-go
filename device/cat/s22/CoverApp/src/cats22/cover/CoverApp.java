@@ -6,6 +6,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.SharedPreferences;
+import android.os.UserManager;
 
 /**
  * Persistent process: keeps config.txt and state.txt current for cat_s22_cover
@@ -20,7 +21,17 @@ public class CoverApp extends Application {
     public void onCreate() {
         super.onCreate();
         Config.write(this);
-        CoverWallpaper.restore(this);
+        if (getSystemService(UserManager.class).isUserUnlocked()) {
+            CoverWallpaper.restore(this);
+        } else {
+            registerReceiver(new BroadcastReceiver() {
+                @Override
+                public void onReceive(Context context, Intent intent) {
+                    CoverWallpaper.restore(CoverApp.this);
+                    unregisterReceiver(this);
+                }
+            }, new IntentFilter(Intent.ACTION_USER_UNLOCKED));
+        }
         mPrefsListener = (prefs, key) -> Config.write(this);
         Config.prefs(this).registerOnSharedPreferenceChangeListener(mPrefsListener);
         registerReceiver(new BroadcastReceiver() {

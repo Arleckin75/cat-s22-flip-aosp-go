@@ -80,20 +80,31 @@ final class Config {
 
     /**
      * Sends the content to cat_s22_cover and keeps a copy in the app's files
-     * (write-then-rename) for debugging and the service's --preview mode.
+     * (write-then-rename) for debugging and the service's --preview mode. The
+     * copy is readable before the first unlock, so it has no names, numbers or
+     * message text.
      */
     static synchronized void atomicWrite(Context context, String name, String content) {
         CoverLink.update(name, content);
-        File dir = context.createDeviceProtectedStorageContext().getFilesDir();
+        // The wallpaper is the user's photo: keep it behind the first unlock.
+        Context storage = "wallpaper.txt".equals(name)
+                ? context.createCredentialProtectedStorageContext()
+                : context.createDeviceProtectedStorageContext();
+        File dir = storage.getFilesDir();
         File tmp = new File(dir, name + ".tmp");
         try (FileOutputStream stream = new FileOutputStream(tmp)) {
-            stream.write(content.getBytes(StandardCharsets.UTF_8));
+            stream.write(withoutPrivate(content).getBytes(StandardCharsets.UTF_8));
             stream.getFD().sync();
         } catch (Exception e) {
             Log.w(TAG, "write " + name, e);
             return;
         }
         if (!tmp.renameTo(new File(dir, name))) Log.w(TAG, "rename " + name + " failed");
+    }
+
+    private static String withoutPrivate(String content) {
+        return content.replaceAll(
+                "(?dm)^(call_name|call_number|missed_name|sms_name|sms_body)=.*$", "$1=");
     }
 
     static String dump(Map<String, String> values) {

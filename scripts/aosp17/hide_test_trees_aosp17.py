@@ -36,10 +36,7 @@ keep = [
     'platform_testing/libraries/motion',
     'platform_testing/libraries/rdroidtest',
 ]
-# s22a64 uses the vendor Bluetooth HAL, not the 32-bit ROM's system sysbta modules.
-# Its shared keypad, cover and overlay modules must remain visible.
 hide_whole = [
-    'device/cat/s22/bluetooth',
     # S22 uses HIDL graphics.composer@2.1, not this newer QTI Composer3 interface.
     'hardware/mithorium/display/LA.UM.9.6.4.r2-04300-89xx.QSSI13r2.0/display/aidl/composer3',
     'vendor/qcom/opensource/commonsys-intf/display/aidl/composer3',

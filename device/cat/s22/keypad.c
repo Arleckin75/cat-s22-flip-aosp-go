@@ -16,11 +16,10 @@
 
 /* Keypad cleaner for the CAT S22 Flip.
  *
- * The matrix keypad (soc:matrix_keypad) chatters: one press can arrive as
- * several press/release pairs. This daemon grabs the device, drops edges that
- * follow the last accepted edge of the same key within DEBOUNCE_MS, and
- * re-emits the result through a uinput device named "Cat_Keypad_Clean"
- * (Generic.kl applies to it).
+ * The kernel's matrix_keypad driver debounces the contacts, so no time filter
+ * belongs here: one would swallow quick repeated presses. This daemon grabs
+ * the device, drops autorepeat and stray releases, and re-emits the keys
+ * through a uinput device named "Cat_Keypad_Clean" (Generic.kl applies to it).
  *
  * Two keys have no useful Android meaning and are translated on release:
  *   - speaker key (KEY_MICMUTE): short press Tab, hold 800ms sends MACRO3
@@ -43,7 +42,6 @@
 
 #define SOURCE_NAME "soc:matrix_keypad"
 #define CLEAN_NAME "Cat_Keypad_Clean"
-#define DEBOUNCE_MS 120
 #define LONG_PRESS_MS 500
 
 #define BITS_PER_LONG_ (8 * sizeof(unsigned long))
@@ -51,7 +49,6 @@
 
 struct key_state {
     unsigned char down;      /* accepted state forwarded to Android */
-    long long changed_ms;    /* time of the last accepted edge */
     long long pressed_ms;    /* time of the accepted press (long-press keys) */
 };
 
@@ -135,22 +132,18 @@ static int create_clean(int src) {
 }
 
 /* Returns 1 if the edge is accepted (a real change of the key's state). */
-static int debounce(int code, int value, long long t) {
+static int accept_edge(int code, int value, long long t) {
     struct key_state *k = &keys[code];
     int down = value != 0;
     if (down == k->down) return 0;                       /* repeat or stray release */
-    /* Chatter shows as a new press right after a release. A release of a
-     * pressed key is always accepted, or a quick tap would stay held. */
-    if (down && k->changed_ms && t - k->changed_ms < DEBOUNCE_MS) return 0;
     k->down = down;
-    k->changed_ms = t;
     if (down) k->pressed_ms = t;
     return 1;
 }
 
 static void handle_key(int ui, int code, int value, long long t) {
     if (value == 2) return;  /* autorepeat: Android generates its own */
-    if (!debounce(code, value, t)) return;
+    if (!accept_edge(code, value, t)) return;
 
     int short_code, long_code;
     if (code == KEY_MICMUTE) {

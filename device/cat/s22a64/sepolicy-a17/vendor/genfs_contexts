@@ -4,3 +4,7 @@ genfscon sysfs /devices/platform/soc/7af5000.i2c/i2c-5/5-0060/dual_role_usb/otg_
 genfscon sysfs /devices/platform/soc/200f000.qcom,spmi/spmi-0/spmi0-01/200f000.qcom,spmi:pm8916@1:qcom,vibrator@c000/leds/vibrator/state u:object_r:sysfs_vibrator:s0
 genfscon sysfs /devices/platform/soc/200f000.qcom,spmi/spmi-0/spmi0-01/200f000.qcom,spmi:pm8916@1:qcom,vibrator@c000/leds/vibrator/duration u:object_r:sysfs_vibrator:s0
 genfscon sysfs /devices/platform/soc/200f000.qcom,spmi/spmi-0/spmi0-01/200f000.qcom,spmi:pm8916@1:qcom,vibrator@c000/leds/vibrator/activate u:object_r:sysfs_vibrator:s0
+# S22 wakeup sources: system_suspend reads their statistics.
+genfscon sysfs /devices/platform/soc/soc:matrix_keypad/wakeup u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/soc/soc:hall/wakeup u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/soc/7af5000.i2c/i2c-5/5-0060/wakeup u:object_r:sysfs_wakeup:s0

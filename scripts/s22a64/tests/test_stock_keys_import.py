@@ -1,6 +1,7 @@
 # Copyright (C) 2026 The CAT S22 Flip AOSP Go project
 # SPDX-License-Identifier: Apache-2.0
 """Importer failure/containment checks using synthetic inputs, no stock files."""
+import os
 import contextlib
 import hashlib
 import importlib.util
@@ -14,6 +15,16 @@ SOURCE = Path(__file__).resolve().parents[1] / 's22a64_install_stock_keys.py'
 spec = importlib.util.spec_from_file_location('stock_keys', SOURCE)
 keys = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(keys)
+
+
+def can_symlink():
+    # Windows needs a privilege for symlinks; skip those tests without it.
+    with tempfile.TemporaryDirectory() as directory:
+        try:
+            os.symlink(directory, os.path.join(directory, 'link'), target_is_directory=True)
+        except OSError:
+            return False
+    return True
 
 
 class ImportChecks(unittest.TestCase):
@@ -67,6 +78,7 @@ class ImportChecks(unittest.TestCase):
         self.assertEqual(existing.read_bytes(), b'local edit')
         self.assertEqual(list(self.dest.iterdir()), [existing])
 
+    @unittest.skipUnless(can_symlink(), 'symlinks need a privilege here')
     def test_internal_symlink_parent_is_rejected(self):
         redirected = self.root / 'redirected'
         redirected.mkdir()
@@ -75,6 +87,7 @@ class ImportChecks(unittest.TestCase):
             self.run_import()
         self.assertEqual(list(redirected.iterdir()), [])
 
+    @unittest.skipUnless(can_symlink(), 'symlinks need a privilege here')
     def test_external_symlink_parent_is_rejected(self):
         redirected = self.base / 'outside'
         redirected.mkdir()

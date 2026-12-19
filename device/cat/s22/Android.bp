@@ -3,11 +3,6 @@ cc_defaults {
     compile_multilib: "32",
     cflags: ["-Wall", "-Wno-unused-function", "-Wno-unused-variable"],
 }
-vintf_compatibility_matrix {
-    name: "cat_s22_fcm4",
-    stem: "compatibility_matrix.4.xml",
-    srcs: ["compatibility_matrix.4.xml"],
-}
 cc_binary {
     name: "cat_s22_keypad",
     defaults: ["cat_s22_native_defaults"],
@@ -26,41 +21,15 @@ cc_binary {
     srcs: ["cover/cover.c"],
     shared_libs: ["libcutils", "liblog"],
 }
-// CatS22Ims (stock V30 IMS) is defined in ims/Android.bp.
 
-// Resource overlays for this phone (replace the TrebleDroid hardware overlays).
+// Resource overlays for this phone.
 runtime_resource_overlay {
     name: "CatS22FrameworkOverlay",
     product_specific: true,
     manifest: "overlay/framework/AndroidManifest.xml",
     resource_dirs: ["overlay/framework/res"],
 }
-runtime_resource_overlay {
-    name: "CatS22TelephonyOverlay",
-    product_specific: true,
-    manifest: "overlay/telephony/AndroidManifest.xml",
-    resource_dirs: ["overlay/telephony/res"],
-}
-runtime_resource_overlay {
-    name: "CatS22WifiOverlay",
-    product_specific: true,
-    manifest: "overlay/wifi/AndroidManifest.xml",
-    resource_dirs: ["overlay/wifi/res"],
-}
-runtime_resource_overlay {
-    name: "CatS22TetheringOverlay",
-    product_specific: true,
-    manifest: "overlay/tethering/AndroidManifest.xml",
-    resource_dirs: ["overlay/tethering/res"],
-}
 
-// Tells qcril the telephony UI is ready (see atel_ready.cpp).
-cc_binary {
-    name: "cat_s22_atel_ready",
-    defaults: ["cat_s22_native_defaults"],
-    srcs: ["atel_ready.cpp"],
-    shared_libs: ["libhidlbase", "libutils", "liblog"],
-}
 runtime_resource_overlay {
     name: "CatS22SystemUIOverlay",
     product_specific: true,
