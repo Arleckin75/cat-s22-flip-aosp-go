@@ -17,7 +17,8 @@ Signed `user` `.19.03` was installed on the owner's phone by writing `boot`,
   but 20 `system_suspend` denials remain on other nodes. `ims` denials on
   `diag_device` were seen; calls were not tested (no SIM).
 - The tester installer requires 30% battery and resumes an interrupted
-  update. This is not in the `.18.03` package.
+  update. The private `.19.03` tester package contains these fixes; its three
+  modes have not been run on a phone.
 - The 32-bit product was removed from `device/cat/s22`; the shared daemons,
   cover app and overlays remain.
 

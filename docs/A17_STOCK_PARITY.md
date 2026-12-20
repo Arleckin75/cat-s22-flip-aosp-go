@@ -1,7 +1,8 @@
 # Selected stock V30 behaviour for A17
 
-Work in progress, December 18, 2026. The owner now runs signed `user` `.18.03`
-(mode 3 update over `.17.01`; feature checks below were not repeated on it).
+Work in progress, December 18, 2026. The owner now runs signed `user` `.19.03`
+(boot, recovery and super flashed with data kept; the feature checks below were
+not repeated on it).
 The `.17.01` build was installed
 after approved super-only updates over clean `.15.03`. The data marker and
 18 passive boot checks pass. The restored VM-BMS estimator kept running and

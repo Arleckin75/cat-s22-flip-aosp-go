@@ -98,7 +98,7 @@ function Test-InstallerPackage([string]$Root) {
     $seen = Test-ChecksumList $Root '__PAYLOAD_SHA256__' $requiredPaths
     if ($seen.Count -ne 19) { throw 'Unexpected A17 input count' }
     $manifest = Get-Content -LiteralPath (Join-Path $Root 'manifest.json') -Raw -Encoding UTF8 | ConvertFrom-Json
-    if ($manifest.build -ne 's22a17.20261218.03' -or $manifest.variant -ne 'user') { throw 'Unsupported ROM build' }
+    if ($manifest.build -ne 's22a17.20261219.03' -or $manifest.variant -ne 'user') { throw 'Unsupported ROM build' }
     if ($manifest.package_revision -cne 'battery-vmbms') { throw 'VM-BMS package required' }
     foreach ($name in @('boot.img','recovery.img','dtbo.img','super.img','vbmeta-disabled.img')) {
         if ($manifest.images.$name.sha256 -cne $seen[$name]) { throw "Manifest image mismatch: $name" }
@@ -239,13 +239,14 @@ function Assert-AndroidSnapshot([hashtable]$Values, [string]$Phase) {
         $required['ro.debuggable'] = '0'; $required['ro.secure'] = '1'; $required['ro.adb.secure'] = '1'
         $required['user_state'] = 'RUNNING_UNLOCKED'
         if ($Phase -eq 'A17') {
-            $required['ro.build.version.incremental'] = 's22a17.20261218.03'
-            $required['kernel_version'] = '#15 SMP PREEMPT Fri Dec 18 15:12:12 UTC 2026'
+            $required['ro.build.version.incremental'] = 's22a17.20261219.03'
+            $required['kernel_version'] = '#17 SMP PREEMPT Sat Dec 19 17:05:16 UTC 2026'
         } else {
             # Exact audited signed builds only; same-build reapplication is supported.
             $allowed = @('s22a17.20261213.01','s22a17.20261213.02','s22a17.20261213.03',
                 's22a17.20261213.04','s22a17.20261213.05','s22a17.20261214.06','s22a17.20261214.07','s22a17.20261214.08',
-                's22a17.20261215.01','s22a17.20261215.02','s22a17.20261215.03','s22a17.20261216.01','s22a17.20261216.02','s22a17.20261216.03','s22a17.20261217.01','s22a17.20261218.03')
+                's22a17.20261215.01','s22a17.20261215.02','s22a17.20261215.03','s22a17.20261216.01','s22a17.20261216.02','s22a17.20261216.03','s22a17.20261217.01','s22a17.20261218.03',
+                's22a17.20261219.02','s22a17.20261219.03')
             if ($Values['ro.build.version.incremental'] -cnotin $allowed) { throw 'Unsupported update source; no clean-install fallback' }
             if ([string]::IsNullOrEmpty($Values['ro.boot.flash.locked'])) {
                 # This legacy bootloader exposes orange, but no flash.locked on A17.
@@ -254,7 +255,7 @@ function Assert-AndroidSnapshot([hashtable]$Values, [string]$Phase) {
             } else { $required['ro.boot.flash.locked'] = '0' }
             $required['ro.product.system.device'] = 's22a64'
             $required['ro.product.system.name'] = 'aosp_cat_s22a64'
-            # Identical signed APK in the sixteen audited sources; also binds the platform key.
+            # Identical signed APK in the eighteen audited sources; also binds the platform key.
             $required['framework_sha256'] = 'f78ebed3a0d77c658741207f76ef369e86b5c39ae2f524c2af005e856a4c55ec'
         }
     } else { throw 'Unknown Android phase' }
@@ -326,7 +327,7 @@ function Write-AndroidConnectionHelp([string]$DeviceList, [int]$CandidateCount) 
 }
 function Wait-VerifiedAndroid([string]$Phase) {
     $phaseName = $Phase
-    if ($Phase -eq 'UpdateSource') { $phaseName = 'A17 (known signed builds through 20261218.03)' }
+    if ($Phase -eq 'UpdateSource') { $phaseName = 'A17 (known signed builds through 20261219.03)' }
     while ($true) {
         Write-InstallerMessage "Boot Android $phaseName on the phone. Enable USB debugging, authorize this computer and unlock the phone." "Загрузите Android $phaseName на телефоне. Включите USB-отладку, разрешите компьютер и разблокируйте телефон."
         if ((Read-InstallerInput 'Enter when ready; Q cancels' 'Enter после готовности; Q отменяет') -match '^[Qq]$') { throw 'Cancelled / Отменено' }

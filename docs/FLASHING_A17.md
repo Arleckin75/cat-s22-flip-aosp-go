@@ -1,22 +1,24 @@
 # Clean installation: stock V30, then signed A17 user
 
-Private tester package **s22a17.20261218.03**, revision `battery-vmbms`,
-carries kernel #15 with the USB suspend change (not confirmed against the
-tester's hang), the IMEI and USB HAL fixes, and the V30 VM-BMS estimator from
-`.17.01`. Signed-build, signature/image/full-VINTF and packaged installer
-checks pass. On the owner's phone, mode 3 updated dtbo/boot/recovery/super
-over `.17.01` and the installer verified the actual boot. Clean installation
-with this package has not been tested.
+Private tester package **s22a17.20261219.03** carries kernel #17 and the
+December 19 audit fixes: MTP/PTP switching, the touch controller off with the
+main screen, no lost quick key presses, call and message text kept off the
+disk, and an installer that requires 30% battery and resumes an interrupted
+update. Signed-build, signature/image/full-VINTF and packaged installer checks
+pass. Its boot, recovery and super were flashed on the owner's phone over
+`.19.02` with data kept. None of the three modes of this package has been run
+on a phone, and clean installation is untested.
 
 One `install-clean.cmd` supports V30 restoration plus clean install, verification
 of existing V30 plus clean install, and a data-preserving update from signed
-project `.13.01`–`.13.05`, `.14.06`–`.14.08`, `.15.01`–`.15.03` and
-`.16.01`–`.16.03`, plus `.17.01` and `.18.03`. Reapplying `.18.03` is allowed. Existing signature/security,
-device identity and driver gates remain enabled. V29/V30 OTAs are not bundled;
-only the selected V30 restoration mode invokes the existing downloader.
+project `.13.01`–`.13.05`, `.14.06`–`.14.08`, `.15.01`–`.15.03`,
+`.16.01`–`.16.03`, `.17.01`, `.18.03` and `.19.02`–`.19.03`. Reapplying
+`.19.03` is allowed. Existing signature/security, device identity and driver
+gates remain enabled. V29/V30 OTAs are not bundled; only the selected V30
+restoration mode invokes the existing downloader.
 
-All images and links remain private. SIM-dependent functions, real-glove
-sensitivity, complete SD adoption and battery life were not retested here.
+All images and links remain private. Calls, SMS, real-glove sensitivity,
+complete SD adoption and battery life were not tested on this build.
 The Android security patch level stays 2026-06-05. See the
 [installer instructions](../scripts/aosp17/tester/README.md) and
 [feature validation matrix](A17_STOCK_PARITY.md).

@@ -4,7 +4,7 @@ This folder contains the installer source for the private CAT S22 Flip tester
 archive. To install the ROM, use the packaged **`install-clean.cmd`**; the
 source checkout does not include firmware or the required Google tools.
 
-The current target is `s22a17.20261218.03`, package revision `battery-vmbms`.
+The current target is `s22a17.20261219.03`, package revision `battery-vmbms`.
 The archive contains CAT/vendor files and must remain private.
 
 ## Before starting
@@ -36,14 +36,15 @@ first. Allow 12 GiB free working space. Modes 2/3 skip those downloads.
 
 ## Updating without erasing data
 
-Mode 3 accepts these signed project builds, including reapplying `.18.03`:
+Mode 3 accepts these signed project builds, including reapplying `.19.03`:
 
 - `s22a17.20261213.01` through `s22a17.20261213.05`;
 - `s22a17.20261214.06` through `s22a17.20261214.08`;
 - `s22a17.20261215.01` through `s22a17.20261215.03`;
 - `s22a17.20261216.01` through `s22a17.20261216.03`;
 - `s22a17.20261217.01`;
-- `s22a17.20261218.03`.
+- `s22a17.20261218.03`;
+- `s22a17.20261219.02` and `s22a17.20261219.03`.
 
 Boot the installed Android, enable USB debugging, authorize the PC and unlock
 the phone. The installer checks the build, signed framework and security
@@ -55,7 +56,7 @@ The phone needs at least 30% battery (all modes). If an update stops between
 the first write and the first successful boot, run the same extracted package
 again, choose mode 3, hold the phone in the bootloader and type RESUME: the
 same four images are written again and data is kept. The saved state is in
-`installer-logs/update-pending.json`. (Added after the `.18.03` package.)
+`installer-logs/update-pending.json`.
 
 ## During installation
 
@@ -72,16 +73,17 @@ log to `installer-logs/winusb-install.log` afterwards.
 
 After A17 boots, unlock it, authorize ADB if asked and press Enter. The script
 checks the target build, `user`/`release-keys`, Enforcing, unlocked user and
-kernel #15. Updates also compare the device and a hash of the user-0 Android
+kernel #17. Updates also compare the device and a hash of the user-0 Android
 ID. This continuity check does not verify every app or file. Keep
 `installer-logs` private.
 
 ## Verification
 
-Signed `.18.03` (kernel #15) passed signature, image, full VINTF and packaged
-installer checks. On the owner's phone mode 3 updated `.17.01` to `.18.03`
-and verified the actual boot. Clean modes were not run with this package. The
-USB suspend change was not confirmed against the reported hang.
+Signed `.19.03` (kernel #17) passed signature, image, full VINTF and packaged
+installer checks. Its `boot`, `recovery` and `super` were flashed on the
+owner's phone over `.19.02` with data kept; MTP/PTP switching, file copying,
+touch and keypad were checked. This package's three modes were not run on a
+phone, and calls and SMS were not tested on this build (no SIM).
 
 Signed `.17.01` restores the missing private V30 VM-BMS estimator. Build,
 strict ARM32 ELF checks, signatures, image roundtrip, full VINTF and 18 phone

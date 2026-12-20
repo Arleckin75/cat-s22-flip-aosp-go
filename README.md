@@ -7,7 +7,7 @@ settings, keypad and flip-cover support, and a working outer display.
 
 Development happens on **`develop`**. The owner's phone runs
 **`s22a17.20261219.03`**, a signed `user` build with SELinux Enforcing and
-kernel #17; its data was kept. The private tester package is still `.18.03`.
+kernel #17; its data was kept. The private tester package is `.19.03`.
 Images are shared privately while testing continues; there is no
 public binary release.
 
@@ -34,10 +34,10 @@ cover light. The physical asleep-volume check also passed. Boot, signatures,
 VINTF, data continuity and SD sample hashes pass. See the
 [feature matrix and remaining validation](docs/A17_STOCK_PARITY.md).
 
-The private `.18.03` tester package uses one Windows launcher for V30 restore
+The private `.19.03` tester package uses one Windows launcher for V30 restore
 and clean install, verified-V30 clean install, or a data-preserving update
-from an exact supported signed A17. The update mode passed on the owner's
-phone; clean installation with this package has not been run. See the
+from an exact supported signed A17. Its images run on the owner's phone, but
+none of the package's three modes has been run on a phone. See the
 [installer instructions](scripts/aosp17/tester/README.md).
 
 ## What works
