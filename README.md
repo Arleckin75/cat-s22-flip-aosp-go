@@ -55,6 +55,11 @@ VoLTE calls had sound in both directions, and SMS were delivered both ways
 over IMS. Airtel data and VoLTE have also been reported by a tester on an
 earlier build. Jio VoLTE remains under investigation.
 
+Settings uses the previous (non-expressive) design: on this CPU the expressive
+one made sub-pages open about 20-30 % slower in activity creation. Sub-pages
+still take roughly half a second to open; see the
+[performance notes](docs/AOSP17.md#performance-investigation-20-21-december-2026).
+
 These checks span several A17 builds. The [test notes](docs/AOSP17.md)
 record which version was used for each check.
 

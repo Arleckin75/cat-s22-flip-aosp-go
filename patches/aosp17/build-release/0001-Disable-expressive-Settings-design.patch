@@ -1,0 +1,20 @@
+From: cat-s22-local <noreply@users.noreply.github.com>
+Subject: [PATCH] Disable the expressive Settings design
+
+The expressive Settings theme is enabled by default in the bp3a release
+values that cp2a inherits. On the CAT S22 (Cortex-A53, 1.3 GHz) it makes
+Settings sub-pages open about 20-30% slower in activity creation than the
+previous style. Turn the read-only flag off for this device build.
+
+diff --git a/aconfig/bp3a/com.android.settingslib.widget.theme.flags/is_expressive_design_enabled_flag_values.textproto b/aconfig/bp3a/com.android.settingslib.widget.theme.flags/is_expressive_design_enabled_flag_values.textproto
+index 4ef0169..52ddf49 100644
+--- a/aconfig/bp3a/com.android.settingslib.widget.theme.flags/is_expressive_design_enabled_flag_values.textproto
++++ b/aconfig/bp3a/com.android.settingslib.widget.theme.flags/is_expressive_design_enabled_flag_values.textproto
+@@ -1,6 +1,6 @@
+ flag_value {
+   package: "com.android.settingslib.widget.theme.flags"
+   name: "is_expressive_design_enabled"
+-  state: ENABLED
++  state: DISABLED
+   permission: READ_ONLY
+ }

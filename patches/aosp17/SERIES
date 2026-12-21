@@ -34,3 +34,4 @@ frameworks/base frameworks-base/0004-Allow-closed-S22-volume-without-active-medi
 
 packages/apps/Camera2 packages-apps-camera2/0001-Select-removable-MediaStore-capture-volume.patch
 packages/apps/Camera2 packages-apps-camera2/0002-Keep-settings-below-the-visible-action-bar.patch
+build/release build-release/0001-Disable-expressive-Settings-design.patch

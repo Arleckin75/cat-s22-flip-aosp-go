@@ -1290,6 +1290,42 @@ The [development checks](S22A64.md#development-checks) remain in the plan.
 `adevtool` and `aospdtgen` have not been installed or run. The independent
 package/ELF/VINTF checks above are completed; the proposed tool trials are not.
 
+## Performance investigation (20-21 December 2026)
+
+Report: the 32-bit A16 ROM feels fast, while A17 has visible freezes of about
+half a second (opening Settings sub-pages, a touch in Telegram).
+
+- Traces on `.19.03`: the Settings main thread spends 0.4-0.75 s creating a
+  screen (inflate, measure, layout); Telegram spent 0.46 s on one touch. The
+  CPU ran at 1.3 GHz, disk waits were small, memory was not short (swap about
+  9 MiB, about 800 MiB available) and nothing was throttled.
+- The userfaultfd concurrent mark-compact GC was suspected and rejected:
+  `.20.01` with the copying GC was not faster and used no less GC CPU.
+- Larger initial Java heap and free-heap headroom changed open times by about
+  2 %: rejected. Full AOT compilation of Messaging, Dialer and Camera: no gain.
+- A simpleperf profile on a diagnostic `userdebug` build showed no single hot
+  spot on the Settings main thread: about 23 % interpreted Settings code, 21 %
+  kernel (page faults), the rest framework, ART and resource/theme work.
+  Settings ships only a 263 KiB odex, while SystemUI is speed-compiled
+  (`PRODUCT_DEXPREOPT_SPEED_APPS`). Compiling Settings fully made sub-pages
+  7-15 % faster and left the main screen unchanged; this was not adopted.
+- The expressive Settings design
+  (`com.android.settingslib.widget.theme.flags.is_expressive_design_enabled`,
+  read-only) is now disabled by
+  [patches/aosp17/build-release](../patches/aosp17/build-release/0001-Disable-expressive-Settings-design.patch).
+  Compared with the same build with the flag on, under the same conditions:
+  activity creation 20-30 % shorter, inflate 18-30 % shorter, and sub-page open
+  time 6-14 % shorter. The half-second freezes are reduced, not removed.
+- Signed `user` `.21.02` with this patch was flashed (`super` only) over the
+  diagnostic build on the owner's phone: boot, Enforcing, release keys, data
+  and services verified. The owner has not yet judged the look and smoothness.
+
+Limits: few runs per case, so a difference of a few percent is noise. The
+profiler itself used about a third of the CPU, so only the shares in its
+profile are meaningful, not absolute times. There is no like-for-like number
+for sub-pages on `.19.03`; its trace contains only two such events (488 and
+671 ms).
+
 ## Preserved build work
 
 [`scripts/aosp17/`](../scripts/aosp17/) contains the scripts used on the
@@ -1329,7 +1365,8 @@ Inputs to that setup:
 4. The additional patches in A17 SERIES, applied at their listed roots.
    [patch-bases.json](../scripts/aosp17/patch-bases.json) records the affected
    project HEADs. Some dependency patches apply on the already adjusted A16
-   dependency copy, not a pristine upstream tree.
+   dependency copy, not a pristine upstream tree. The `build/release` patch
+   turns off the expressive Settings theme flag (see the performance notes).
 5. Apply the pinned `fix_pdmapper_unused_json.py` prebuilt fixup described
    above to the private A17 vendor copy, retaining its original-file backup
    outside the source tree. No vendor binary belongs in this repository.

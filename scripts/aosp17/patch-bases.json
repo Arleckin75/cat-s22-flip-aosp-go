@@ -58,5 +58,9 @@
   {
     "path": "packages/apps/Camera2",
     "head": "3adb5275b9791c2128e78969579a69f03fe1ac00"
+  },
+  {
+    "path": "build/release",
+    "head": "c85f4aebe46714235599a9bd6430a0fe30c6e8d5"
   }
 ]
