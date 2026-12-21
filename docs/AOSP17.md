@@ -1,5 +1,16 @@
 # Android 17 bring-up for s22a64
 
+## Expressive Settings design off, `.21.02`, December 21
+
+Signed `user` `.21.02` is `.19.03` with the expressive Settings design turned
+off by the `build/release` patch (kernel #17, framework and `boot` are the
+same). Its `super` was flashed over a diagnostic `.21.01` on the owner's phone
+with data kept; boot, Enforcing, release keys, data and services were checked.
+The owner has not yet judged how Settings looks and feels. The measurements are
+in the [performance notes](#performance-investigation-20-21-december-2026).
+The private tester package `.21.02` contains this build; its three modes have
+not been run on a phone.
+
 ## Audit fixes and USB modes, `.19.03`, December 19
 
 Signed `user` `.19.03` was installed on the owner's phone by writing `boot`,

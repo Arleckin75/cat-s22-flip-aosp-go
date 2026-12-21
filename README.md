@@ -6,8 +6,8 @@ A custom ROM for the CAT S22 Flip: 64-bit Android 17, Android Go memory
 settings, keypad and flip-cover support, and a working outer display.
 
 Development happens on **`develop`**. The owner's phone runs
-**`s22a17.20261219.03`**, a signed `user` build with SELinux Enforcing and
-kernel #17; its data was kept. The private tester package is `.19.03`.
+**`s22a17.20261221.02`**, a signed `user` build with SELinux Enforcing and
+kernel #17; its data was kept. The private tester package is `.21.02`.
 Images are shared privately while testing continues; there is no
 public binary release.
 
@@ -15,7 +15,8 @@ public binary release.
 main screen is off, keeps call and message text off the disk, shows the cover
 wallpaper only after unlock and adds `/data` to recovery's fstab. Touch, keypad
 and USB file copying were checked on the phone; calls were not (no SIM).
-Details are in the [test notes](docs/AOSP17.md).
+Details are in the [test notes](docs/AOSP17.md). `.21.02` is `.19.03` with the
+expressive Settings design turned off.
 
 Kernel #15 asks the USB PHY to suspend again after a cable is removed. One
 tester reported the `78db000.usb` wakeup source held until a reboot; that hang
@@ -34,9 +35,9 @@ cover light. The physical asleep-volume check also passed. Boot, signatures,
 VINTF, data continuity and SD sample hashes pass. See the
 [feature matrix and remaining validation](docs/A17_STOCK_PARITY.md).
 
-The private `.19.03` tester package uses one Windows launcher for V30 restore
+The private `.21.02` tester package uses one Windows launcher for V30 restore
 and clean install, verified-V30 clean install, or a data-preserving update
-from an exact supported signed A17. Its images run on the owner's phone, but
+from an exact supported signed A17. Its `super` runs on the owner's phone, but
 none of the package's three modes has been run on a phone. See the
 [installer instructions](scripts/aosp17/tester/README.md).
 

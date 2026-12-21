@@ -124,7 +124,7 @@ Assert-StockPhaseResult 0 $receiptPath $runId $TestRoot
 Expect-Error { Assert-StockPhaseResult 1 $receiptPath $runId $TestRoot }
 Expect-Error { Assert-StockPhaseResult 0 $receiptPath 'different-run' $TestRoot }
 Expect-Error { Assert-StockPhaseResult 0 $receiptPath $runId 'different-root' }
-$a17 = @{ 'sys.boot_completed'='1';selinux='Enforcing';'ro.build.version.sdk'='37';'ro.build.version.incremental'='s22a17.20261219.03';'ro.build.type'='user';'ro.build.tags'='release-keys';'ro.debuggable'='0';'ro.secure'='1';'ro.adb.secure'='1';user_state='RUNNING_UNLOCKED';kernel_version='#17 SMP PREEMPT Sat Dec 19 17:05:16 UTC 2026' }
+$a17 = @{ 'sys.boot_completed'='1';selinux='Enforcing';'ro.build.version.sdk'='37';'ro.build.version.incremental'='s22a17.20261221.02';'ro.build.type'='user';'ro.build.tags'='release-keys';'ro.debuggable'='0';'ro.secure'='1';'ro.adb.secure'='1';user_state='RUNNING_UNLOCKED';kernel_version='#17 SMP PREEMPT Sat Dec 19 17:05:16 UTC 2026' }
 Assert-AndroidSnapshot $a17 'A17'
 $a17.kernel_version = '#11 old kernel'
 Expect-Error { Assert-AndroidSnapshot $a17 'A17' }
@@ -135,7 +135,7 @@ Assert-Test ($global:CatS22TestCalls.Count -eq 0) 'Update without verified sourc
 $early = $a17.Clone()
 $early['ro.boot.flash.locked']='0'; $early['ro.product.system.device']='s22a64'; $early['ro.product.system.name']='aosp_cat_s22a64'
 $early['framework_sha256']='f78ebed3a0d77c658741207f76ef369e86b5c39ae2f524c2af005e856a4c55ec'
-foreach ($build in @('s22a17.20261213.01','s22a17.20261213.02','s22a17.20261213.03','s22a17.20261213.04','s22a17.20261213.05','s22a17.20261214.06','s22a17.20261214.07','s22a17.20261214.08','s22a17.20261215.01','s22a17.20261215.02','s22a17.20261215.03','s22a17.20261216.01','s22a17.20261216.02','s22a17.20261216.03','s22a17.20261217.01','s22a17.20261218.03','s22a17.20261219.02','s22a17.20261219.03')) {
+foreach ($build in @('s22a17.20261213.01','s22a17.20261213.02','s22a17.20261213.03','s22a17.20261213.04','s22a17.20261213.05','s22a17.20261214.06','s22a17.20261214.07','s22a17.20261214.08','s22a17.20261215.01','s22a17.20261215.02','s22a17.20261215.03','s22a17.20261216.01','s22a17.20261216.02','s22a17.20261216.03','s22a17.20261217.01','s22a17.20261218.03','s22a17.20261219.02','s22a17.20261219.03','s22a17.20261221.02')) {
     $early['ro.build.version.incremental']=$build
     Assert-AndroidSnapshot $early 'UpdateSource'
 }
