@@ -28,6 +28,8 @@
          BIND_WALLPAPER guards the launcher's grid_control provider. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" />
+    <!-- The status bar page lists every app with a launcher icon. -->
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
     <uses-permission android:name="android.permission.GRANT_RUNTIME_PERMISSIONS" />
     <uses-permission android:name="android.permission.BIND_WALLPAPER" />
 
@@ -64,6 +66,11 @@
                 android:name="com.android.settings.summary"
                 android:resource="@string/summary" />
         </activity>
+
+        <activity
+            android:name=".StatusBarAppsActivity"
+            android:label="@string/pref_status_apps_title"
+            android:exported="false" />
 
         <receiver
             android:name=".DeviceDefaults"

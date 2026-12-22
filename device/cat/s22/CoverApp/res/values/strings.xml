@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="title">Cover screen</string>
-    <string name="summary">Clock, calls and messages on the outer display</string>
+    <string name="title">Custom screen</string>
+    <string name="summary">Outer display, lid, keys and status bar</string>
     <string name="pref_enabled">Use cover screen</string>
     <string name="pref_enabled_summary">Turns on when the lid closes, on calls and new messages</string>
     <string name="pref_timeout">Show for</string>
@@ -35,6 +35,16 @@
     <string name="cat_key">Programmable key</string>
     <string name="pref_key_short">Press</string>
     <string name="pref_key_long">Press and hold</string>
+    <string name="cat_status">Status bar</string>
+    <string name="pref_status_hide">Hide the status bar</string>
+    <string name="pref_status_hide_summary">Swipe down from the top edge to show it for a moment</string>
+    <string name="pref_status_apps">Apps</string>
+    <string name="pref_status_apps_title">Installed apps</string>
+    <string name="pref_status_all">All apps</string>
+    <string name="pref_status_all_summary">Includes the home screen and apps installed later</string>
+    <string name="pref_status_none">None selected</string>
+    <string name="pref_status_count">Selected: %d</string>
+    <string name="pref_status_foreign">Set by hand in policy_control; change it with adb</string>
     <string name="ringer_normal">Sound on</string>
     <string name="ringer_vibrate">Vibrate</string>
     <string name="ringer_silent">Silent</string>

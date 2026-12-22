@@ -9,8 +9,14 @@ import android.view.View;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 
-/** "Cover screen" settings, reachable from Settings > Display. */
+/** "Custom screen" settings, reachable from Settings > Display. */
 public class SettingsActivity extends Activity {
+    /** The page shown; the status bar app list overrides it. */
+    @SuppressWarnings("deprecation")
+    PreferenceFragment createFragment() {
+        return new SettingsFragment();
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -30,7 +36,7 @@ public class SettingsActivity extends Activity {
                 (v, l, t, r, b, ol, ot, or, ob) -> applyPadding(content));
         if (savedInstanceState == null) {
             getFragmentManager().beginTransaction()
-                    .replace(android.R.id.content, new SettingsFragment())
+                    .replace(android.R.id.content, createFragment())
                     .commit();
         }
     }
@@ -78,6 +84,8 @@ public class SettingsActivity extends Activity {
         public void onCreate(Bundle savedInstanceState) {
             super.onCreate(savedInstanceState);
             getPreferenceManager().setStorageDeviceProtected();
+            // policy_control may have been changed by hand: show what it holds.
+            boolean foreign = StatusBarPolicy.adopt(getActivity());
             addPreferencesFromResource(R.xml.settings);
             findPreference("wallpaper").setOnPreferenceClickListener(pref -> {
                 startActivityForResult(new android.content.Intent(android.content.Intent.ACTION_OPEN_DOCUMENT)
@@ -89,6 +97,31 @@ public class SettingsActivity extends Activity {
                 return true;
             });
             GlovePreference.attach((android.preference.SwitchPreference) findPreference("glove_mode"));
+            android.preference.Preference hide = findPreference(StatusBarPolicy.KEY_HIDE);
+            mStatusApps = findPreference("status_apps");
+            if (foreign) {
+                hide.setEnabled(false);
+                hide.setSummary(R.string.pref_status_foreign);
+                mStatusApps.setEnabled(false);
+            } else {
+                hide.setOnPreferenceChangeListener((pref, value) -> {
+                    // The switch saves its value right after this returns.
+                    new android.os.Handler(android.os.Looper.getMainLooper()).post(() ->
+                            StatusBarPolicy.apply(getActivity().getApplicationContext()));
+                    return true;
+                });
+            }
+            mStatusApps.setOnPreferenceClickListener(pref -> {
+                startActivity(new android.content.Intent(getActivity(), StatusBarAppsActivity.class));
+                return true;
+            });
+        }
+
+        private android.preference.Preference mStatusApps;
+
+        @Override public void onResume() {
+            super.onResume();
+            mStatusApps.setSummary(StatusBarPolicy.summary(getActivity()));
         }
 
         @Override public void onActivityResult(int request, int result, android.content.Intent data) {

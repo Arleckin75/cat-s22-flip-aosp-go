@@ -9,8 +9,8 @@
     <string name="pref_glove_mode_summary">Повышенная чувствительность сенсорного экрана</string>
     <string name="pref_glove_kernel_required">Требуется ядро с поддержкой режима перчаток</string>
     <string name="pref_glove_failed">Не удалось подтвердить изменение чувствительности</string>
-    <string name="title">Внешний экран</string>
-    <string name="summary">Часы, звонки и сообщения на внешнем экране</string>
+    <string name="title">Настраиваемый экран</string>
+    <string name="summary">Внешний экран, крышка, клавиши и строка состояния</string>
     <string name="pref_enabled">Использовать внешний экран</string>
     <string name="pref_enabled_summary">Включается при закрытии крышки, звонках и новых сообщениях</string>
     <string name="pref_timeout">Время показа</string>
@@ -52,4 +52,14 @@
         <item>Камера</item>
         <item>Ничего</item>
     </string-array>
+    <string name="cat_status">Строка состояния</string>
+    <string name="pref_status_hide">Скрывать строку состояния</string>
+    <string name="pref_status_hide_summary">Свайп вниз от верхнего края показывает её на время</string>
+    <string name="pref_status_apps">Приложения</string>
+    <string name="pref_status_apps_title">Установленные приложения</string>
+    <string name="pref_status_all">Все приложения</string>
+    <string name="pref_status_all_summary">Включая рабочий стол и приложения, которые установите позже</string>
+    <string name="pref_status_none">Не выбрано</string>
+    <string name="pref_status_count">Выбрано: %d</string>
+    <string name="pref_status_foreign">Задано вручную в policy_control; измените через adb</string>
 </resources>

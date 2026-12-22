@@ -97,4 +97,17 @@
             android:entryValues="@array/key_action_values"
             android:defaultValue="torch" />
     </PreferenceCategory>
+
+    <!-- Hides the status bar in chosen apps (policy_control, framework patch 0005). -->
+    <PreferenceCategory android:title="@string/cat_status">
+        <SwitchPreference
+            android:key="status_hide"
+            android:title="@string/pref_status_hide"
+            android:summary="@string/pref_status_hide_summary"
+            android:defaultValue="false" />
+        <Preference
+            android:key="status_apps"
+            android:title="@string/pref_status_apps"
+            android:dependency="status_hide" />
+    </PreferenceCategory>
 </PreferenceScreen>

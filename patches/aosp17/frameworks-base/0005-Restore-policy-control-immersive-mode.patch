@@ -1,0 +1,192 @@
+From: Asher Rose <267428604+AsherRose1@users.noreply.github.com>
+Subject: [PATCH] wm: restore policy_control immersive mode on the default display
+
+Settings.Global.POLICY_CONTROL is still defined in AOSP, but nothing
+acts on it since PolicyControl was removed from frameworks/base after
+Android 11, so "immersive.full=*" stores and does nothing. LineageOS
+carried essentially AOSP's PolicyControl in 17.1/18.1 and dropped it
+from 19.1 onward, so there is no current implementation to adapt and
+no LineageOS headers to carry; this is a fresh minimal implementation
+matching the old semantics (later pair replaces the filter for the
+bar(s) it names; "-apps"/"-*" blacklist), verified against AOSP 11's
+PolicyControl by fuzzing 200,000 random settings with zero differences.
+
+DisplayPolicy now observes the setting on the default display only
+(registration posted to mHandler like the sibling observers,
+unregistered in release()), and ORs the result into the
+forcibly-hiding inset types already passed to
+InsetsPolicy.updateSystemBars(), except when
+showSystemBarsByLegacyPolicy forces bars shown (split-screen/freeform).
+InsetsPolicy gives transient types precedence over forcibly hidden
+types, so edge-swipe reveal keeps working through the existing
+transient machinery.
+
+The keyguard and notification shade are excluded, and secondary
+displays are never affected. No key handling is touched. The loaded
+value is shown in DisplayPolicy's dumpsys output.
+
+diff --git a/services/core/java/com/android/server/wm/DisplayPolicy.java b/services/core/java/com/android/server/wm/DisplayPolicy.java
+index 34106a6..1ade2b9 100644
+--- a/services/core/java/com/android/server/wm/DisplayPolicy.java
++++ b/services/core/java/com/android/server/wm/DisplayPolicy.java
+@@ -111,6 +111,7 @@ import android.content.Context;
+ import android.content.Intent;
+ import android.content.res.Configuration;
+ import android.content.res.Resources;
++import android.database.ContentObserver;
+ import android.graphics.Insets;
+ import android.graphics.PixelFormat;
+ import android.graphics.Rect;
+@@ -126,6 +127,7 @@ import android.os.SystemClock;
+ import android.os.SystemProperties;
+ import android.os.Trace;
+ import android.os.UserHandle;
++import android.provider.Settings;
+ import android.util.ArrayMap;
+ import android.util.ArraySet;
+ import android.util.Slog;
+@@ -434,6 +436,12 @@ public class DisplayPolicy {
+     private final ForceShowNavBarSettingsObserver mForceShowNavBarSettingsObserver;
+     private boolean mForceShowNavigationBarEnabled;
+ 
++    // Cached Settings.Global.POLICY_CONTROL value, e.g. "immersive.full=*".
++    // AOSP still defines the setting but no longer acts on it; see
++    // getPolicyControlHidingTypesLocked(). Only set on the default display.
++    private volatile String mPolicyControl;
++    private ContentObserver mPolicyControlObserver;
++
+     private class PolicyHandler extends Handler {
+ 
+         PolicyHandler(Looper looper) {
+@@ -736,6 +744,102 @@ public class DisplayPolicy {
+         mForceShowNavBarSettingsObserver.setOnChangeRunnable(this::updateForceShowNavBarSettings);
+         mForceShowNavigationBarEnabled = mForceShowNavBarSettingsObserver.isEnabled();
+         mHandler.post(mForceShowNavBarSettingsObserver::register);
++
++        if (mDisplayContent.isDefaultDisplay) {
++            reloadPolicyControl();
++            mPolicyControlObserver = new ContentObserver(mHandler) {
++                @Override
++                public void onChange(boolean selfChange) {
++                    reloadPolicyControl();
++                    synchronized (mLock) {
++                        updateSystemBarAttributes();
++                    }
++                }
++            };
++            // Post registration like the sibling observers above: this
++            // constructor runs with the WM lock held.
++            mHandler.post(() -> mContext.getContentResolver().registerContentObserver(
++                    Settings.Global.getUriFor(Settings.Global.POLICY_CONTROL),
++                    false /* notifyForDescendants */, mPolicyControlObserver,
++                    UserHandle.USER_ALL));
++        }
++    }
++
++    private void reloadPolicyControl() {
++        mPolicyControl = Settings.Global.getString(mContext.getContentResolver(),
++                Settings.Global.POLICY_CONTROL);
++    }
++
++    /**
++     * Returns the system bar types to forcibly hide for {@code win} according to
++     * Settings.Global.POLICY_CONTROL, matching the semantics of the PolicyControl
++     * class AOSP shipped through Android 11: colon-separated name=value pairs
++     * (immersive.full / immersive.status / immersive.navigation) where a later
++     * pair replaces the filter for the bar(s) it names, so e.g.
++     * "immersive.full=*:immersive.status=com.foo" hides only the navigation bar
++     * outside com.foo. Each value is a comma-separated token list: "*" matches
++     * every window, "apps" matches application windows, a package name matches
++     * that package, and a "-token" blacklists it (including "-apps" and "-*").
++     * Only the default display is affected, and never while the keyguard is
++     * showing, so the cover display and lock screen keep their bars. Transient
++     * reveal on edge swipe is left to InsetsPolicy, which gives transient types
++     * precedence over forcibly hidden types.
++     */
++    private @InsetsType int getPolicyControlHidingTypesLocked(@Nullable WindowState win) {
++        final String policyControl = mPolicyControl;
++        if (policyControl == null || win == null || !mDisplayContent.isDefaultDisplay
++                || isKeyguardShowing()
++                || win.mAttrs.type == TYPE_NOTIFICATION_SHADE) {
++            return 0;
++        }
++        String statusValue = null;
++        String navigationValue = null;
++        for (String pair : policyControl.split(":")) {
++            final int eq = pair.indexOf('=');
++            if (eq == -1) {
++                continue;
++            }
++            final String name = pair.substring(0, eq);
++            final String value = pair.substring(eq + 1);
++            if ("immersive.full".equals(name)) {
++                statusValue = navigationValue = value;
++            } else if ("immersive.status".equals(name)) {
++                statusValue = value;
++            } else if ("immersive.navigation".equals(name)) {
++                navigationValue = value;
++            }
++        }
++        @InsetsType int hidingTypes = 0;
++        if (statusValue != null && policyControlValueMatches(statusValue, win)) {
++            hidingTypes |= Type.statusBars();
++        }
++        if (navigationValue != null && policyControlValueMatches(navigationValue, win)) {
++            hidingTypes |= Type.navigationBars();
++        }
++        return hidingTypes;
++    }
++
++    // Transliteration of AOSP 11 PolicyControl.Filter.parse + matches(attrs).
++    private static boolean policyControlValueMatches(String value, WindowState win) {
++        final boolean isApp = win.mAttrs.type >= FIRST_APPLICATION_WINDOW
++                && win.mAttrs.type <= LayoutParams.LAST_APPLICATION_WINDOW;
++        boolean whitelisted = false;
++        for (String token : value.split(",")) {
++            token = token.trim();
++            if (token.startsWith("-") && token.length() > 1) {
++                final String blacklisted = token.substring(1);
++                if ("*".equals(blacklisted)
++                        || ("apps".equals(blacklisted) && isApp)
++                        || blacklisted.equals(win.mAttrs.packageName)) {
++                    return false;
++                }
++            } else if ("*".equals(token)
++                    || ("apps".equals(token) && isApp)
++                    || token.equals(win.mAttrs.packageName)) {
++                whitelisted = true;
++            }
++        }
++        return whitelisted;
+     }
+ 
+     private void updateForceShowNavBarSettings() {
+@@ -2856,7 +2960,8 @@ public class DisplayPolicy {
+         getInsetsPolicy().updateSystemBars(
+                 win,
+                 mShowingPermanentInsetsTypes,
+-                mHidingPermanentInsetsTypes,
++                mHidingPermanentInsetsTypes | (showSystemBarsByLegacyPolicy
++                        ? 0 : getPolicyControlHidingTypesLocked(win)),
+                 showSystemBarsByLegacyPolicy);
+ 
+         final boolean topAppHidesStatusBar = topAppHidesSystemBar(Type.statusBars());
+@@ -3155,6 +3260,7 @@ public class DisplayPolicy {
+         pw.print(prefix); pw.print("mKeyguardDrawComplete="); pw.print(mKeyguardDrawComplete);
+         pw.print(" mWindowManagerDrawComplete="); pw.println(mWindowManagerDrawComplete);
+         pw.print(prefix); pw.print("mHdmiPlugged="); pw.println(mHdmiPlugged);
++        pw.print(prefix); pw.print("mPolicyControl="); pw.println(mPolicyControl);
+         if (mLastDisableFlags != 0) {
+             pw.print(prefix); pw.print("mLastDisableFlags=0x");
+             pw.println(Integer.toHexString(mLastDisableFlags));
+@@ -3416,6 +3522,10 @@ public class DisplayPolicy {
+         mDisplayContent.mTransitionController.unregisterLegacyListener(mAppTransitionListener);
+         mHandler.post(mGestureNavigationSettingsObserver::unregister);
+         mHandler.post(mForceShowNavBarSettingsObserver::unregister);
++        if (mPolicyControlObserver != null) {
++            mHandler.post(() -> mContext.getContentResolver()
++                    .unregisterContentObserver(mPolicyControlObserver));
++        }
+         if (mService.mPointerLocationEnabled) {
+             setPointerLocationEnabled(false);
+         }

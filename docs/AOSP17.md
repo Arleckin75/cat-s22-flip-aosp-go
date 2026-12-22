@@ -1,5 +1,32 @@
 # Android 17 bring-up for s22a64
 
+## Status bar hiding and the Custom screen page, `.22.02`, December 22
+
+Signed `user` `.22.02` (`super` only, data kept) restores the old
+`policy_control` immersive mode. Framework patch
+`frameworks-base/0005-Restore-policy-control-immersive-mode.patch`, written by
+Asher Rose, changes `DisplayPolicy` only: on the default display it adds the
+types named by `immersive.full`, `immersive.status` and `immersive.navigation`
+(same matching as AOSP 11: `*`, `apps`, package names, `-` exclusions, a later
+pair replaces the earlier one for its bars) to the forcibly hidden bar types.
+The keyguard, the notification shade and split-screen keep their bars, and an
+edge swipe shows them for a moment. Android sees one display; the cover display
+is driven by `cat_s22_cover`, so the patch cannot touch it.
+
+The cover app's settings page is now called **Custom screen** (it also holds the
+lid, glove mode and key settings). Its new **Status bar** group has a switch
+and an **Apps** list of installed apps with icons and an **All apps** switch; it
+writes `immersive.status=...` to `policy_control`. A value set by hand with adb
+is never overwritten: the switch is disabled with a note.
+
+Checked on the phone: the bar disappears in the chosen apps only, an edge swipe
+shows it, `*` hides it everywhere, the shade and the home screen keep their
+behaviour, the choice and the setting survive a reboot, a hand-written value is
+left alone, no crashes. Not checked: the Russian text on the page (the phone
+UI was English), apps installed or removed after choosing, the cover display and
+the lid, the lock screen (none is set on the phone), split-screen and the
+navigation bar (the screen has none). The tester package is still `.21.02`.
+
 ## Expressive Settings design off, `.21.02`, December 21
 
 Signed `user` `.21.02` is `.19.03` with the expressive Settings design turned

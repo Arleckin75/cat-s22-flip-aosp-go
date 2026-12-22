@@ -153,7 +153,7 @@ charging controls are unchanged.
 - The kernel itself blanks and unblanks the main panel with the lid, so no
   userspace help is needed for that.
 - The cover app answers a ringing call when the lid opens and, if enabled,
-  ends the call when it closes (Settings → Display → Cover screen → Lid;
+  ends the call when it closes (Settings → Display → Custom screen → Lid;
   answering is on by default, ending off). It listens to the same uevents
   through `UEventObserver`; [cat_cover.te](https://github.com/Arleckin75/cat-s22-flip-aosp-go/blob/cat-s22-flip-aosp-go-32/device/cat/s22/sepolicy/cat_cover.te)
   lets `platform_app` receive kernel uevents (receive only: app domains may
@@ -201,7 +201,7 @@ charging controls are unchanged.
   The connection stays open; when the service restarts, the app reconnects
   within 2 s and sends both again. The service runs as `system` and cannot
   read the app's private files. It also provides the settings page
-  under Settings → Display → Cover screen (on/off, duration, brightness,
+  under Settings → Display → Custom screen (on/off, duration, brightness,
   night hours, what to show). Its permissions are pre-granted through
   `default-permissions-cat-cover.xml`. Nothing leaves the phone.
 - Notes found while testing:
@@ -235,7 +235,7 @@ charging controls are unchanged.
   `cat_s22_keypad` sends a short press as `KEY_MACRO1` and a press longer than
   0.5 s as `KEY_MACRO2`. A frameworks/base patch makes PhoneWindowManager
   broadcast both to the cover app (whatever has focus, also with the screen
-  off), which runs the action picked in Settings → Display → Cover screen →
+  off), which runs the action picked in Settings → Display → Custom screen →
   Programmable key: sound/vibrate/silent cycle (default for a press),
   flashlight (default for press and hold), camera or nothing.
 
@@ -276,7 +276,7 @@ charging controls are unchanged.
   watches the precise call state and vibrates when the foreground call goes
   from dialing or alerting to active. Incoming calls do not vibrate. A
   voicemail or answering machine also counts as an answer.
-- Switch: Settings → Display → Cover screen → Calls → Vibrate when answered
+- Switch: Settings → Display → Custom screen → Calls → Vibrate when answered
   (on by default). `READ_PRECISE_PHONE_STATE` comes from the platform
   certificate; the listener is separate from the cover screen's call state,
   so if it fails only the vibration stops.
