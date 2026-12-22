@@ -25,7 +25,8 @@ behaviour, the choice and the setting survive a reboot, a hand-written value is
 left alone, no crashes. Not checked: the Russian text on the page (the phone
 UI was English), apps installed or removed after choosing, the cover display and
 the lid, the lock screen (none is set on the phone), split-screen and the
-navigation bar (the screen has none). The tester package is still `.21.02`.
+navigation bar (the screen has none). The private tester package `.22.02` contains this build; its three modes were not
+run on a phone.
 
 ## Expressive Settings design off, `.21.02`, December 21
 
