@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Cover cards</string>
+    <string name="access">Allow access to notifications</string>
+    <string name="timer">Timer</string>
+    <string name="notifications">Notifications</string>
+    <string name="music">Song title</string>
+    <string name="weather">Weather</string>
+    <string name="emotion">Face</string>
+    <string name="clock">Big clock</string>
+    <string name="seconds">Seconds per card</string>
+    <string name="wake">Light the cover on a new notification</string>
+    <string name="all_apps">All apps</string>
+    <string name="choose_apps">Choose apps</string>
+    <string name="vibrate">Vibrate when the timer ends</string>
+    <string name="timer_toggle">Start or cancel the timer</string>
+    <string name="stop_alarm">Stop alarm</string>
+    <string name="timer_cancelled">Timer cancelled</string>
+    <string name="timer_done">Time is up</string>
+    <string name="not_chosen">First choose this app in Custom screen</string>
+    <string name="previous">Previous</string>
+    <string name="play_pause">Play / pause</string>
+    <string name="next">Next</string>
+    <string name="no_player">No player</string>
+    <string name="hours24">24-hour clock</string>
+    <string name="battery">Battery meter on the clock</string>
+    <string name="weather_off">No city. Nothing is sent.</string>
+    <string name="weather_on">City: %s. Data: Open-Meteo.com (CC BY 4.0)</string>
+    <string name="city">City</string>
+    <string name="save_city">Save city</string>
+    <string name="forget_city">Remove city</string>
+    <string name="consent">Send “%s” and its approximate coordinates to Open-Meteo to get the weather?</string>
+    <string name="city_failed">City not found or no network</string>
+    <string name="preview">Preview</string>
+    <string-array name="faces">
+        <item>Heart</item>
+        <item>Happy</item>
+        <item>Sad</item>
+        <item>Cool</item>
+        <item>Wink</item>
+        <item>Angry</item>
+        <item>Shock</item>
+        <item>Sleepy</item>
+        <item>Silly</item>
+    </string-array>
+    <string name="all_cards">All cards</string>
+    <string name="playback">Cover playback</string>
+    <string name="minutes">Min</string>
+    <string name="hours">Hour</string>
+    <string name="secs">Sec</string>
+    <string name="timer_started">Timer: %s</string>
+    <string name="open_cover_settings">Open Custom screen settings</string>
+    <string name="access_needed">Without notification access there are no notification and song cards.</string>
+    <string name="key_help">Programmable key: set press and long press to Card app. Short press shows the next card.</string>
+    <string name="notifications_help">Shown only while unread notifications are waiting. Do Not Disturb is respected.</string>
+    <string name="music_help">Shown only while music or audio is playing.</string>
+    <string name="now_playing">NOW PLAYING</string>
+    <string name="nothing_playing">Nothing playing</string>
+    <string name="signal">Signal bars</string>
+    <string name="date">Date</string>
+    <string name="trigger">Start or cancel with the programmable key</string>
+    <string name="keep_on">Keep the cover lit while counting</string>
+    <string name="earlier">← Earlier</string>
+    <string name="later">Later →</string>
+    <string name="status_off">Off</string>
+    <string name="status_waiting">On · nothing to show now</string>
+    <string name="status_on_cover">On cover · #%1$d of %2$d</string>
+    <string name="no_apps">No apps found</string>
+    <string name="help">Choose this app in Settings → Display → Custom screen → Cards from an app.</string>
+    <string-array name="modes">
+        <item>Show once</item>
+        <item>Continuous (uses more battery)</item>
+    </string-array>
+    <string-array name="triggers">
+        <item>Long press</item>
+        <item>Two short presses</item>
+        <item>Off</item>
+    </string-array>
+</resources>

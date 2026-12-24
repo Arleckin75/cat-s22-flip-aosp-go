@@ -757,6 +757,7 @@ PRODUCT_PACKAGES += \
     cat_s22_keylight \
     cat_s22_cover \
     CatS22Cover \
+    CatS22CoverCards \
     CatS22FrameworkOverlay \
     CatS22SystemUIOverlay \
     cat_s22a64_bootanimation \

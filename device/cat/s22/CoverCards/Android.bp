@@ -1,0 +1,15 @@
+// "Cover cards": cards for the outer screen, drawn by an ordinary app that the
+// cover service binds to (CatS22Cover CardHost). Preinstalled but disabled:
+// CatS22Cover turns it off once, the user turns it on in Settings > Apps or
+// when choosing it on the Custom screen page. Public SDK only.
+android_app {
+    name: "CatS22CoverCards",
+    srcs: ["src/**/*.java"],
+    resource_dirs: ["res"],
+    manifest: "AndroidManifest.xml",
+    sdk_version: "current",
+    system_ext_specific: true,
+    optimize: {
+        enabled: false,
+    },
+}

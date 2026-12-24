@@ -66,4 +66,6 @@
     <string name="pref_status_none">Не выбрано</string>
     <string name="pref_status_count">Выбрано: %d</string>
     <string name="pref_status_foreign">Задано вручную в policy_control; измените через adb</string>
+    <string name="card_enable">Приложение «%1$s» отключено. Включить?</string>
+    <string name="card_enable_yes">Включить</string>
 </resources>

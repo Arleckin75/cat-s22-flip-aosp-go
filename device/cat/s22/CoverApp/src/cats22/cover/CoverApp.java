@@ -43,6 +43,7 @@ public class CoverApp extends Application {
         SelfPermissions.grantMissing(this);
         mTracker = new StateTracker(this);
         mTracker.start();
+        CardHost.disableBundledOnce(this);
         CardHost cards = new CardHost(this);
         cards.start();
         new KeyActions(this, cards).start();

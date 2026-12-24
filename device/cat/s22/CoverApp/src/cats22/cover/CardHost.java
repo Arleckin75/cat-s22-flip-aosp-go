@@ -1,6 +1,7 @@
 /* Copyright 2026 CAT S22 port contributors. SPDX-License-Identifier: Apache-2.0 */
 package cats22.cover;
 
+import android.app.AlertDialog;
 import android.content.BroadcastReceiver;
 import android.content.ComponentName;
 import android.content.Context;
@@ -42,6 +43,8 @@ final class CardHost {
     private static final String PERMISSION = "cats22.cover.permission.BIND_CARD";
     private static final String KEY_APP = "card_app";
     private static final String KEY_CERT = "card_cert";
+    private static final String KEY_DEFAULT_DONE = "card_bundled_disabled";
+    private static final String BUNDLED = "cats22.cards";
     private static final int MSG_HELLO = 1, MSG_LID = 2, MSG_KEY = 3;
     private static final int MSG_CARD = 10, MSG_CLEAR = 11;
     private static final int BYTES = 128 * 128 * 2;
@@ -82,9 +85,29 @@ final class CardHost {
         mContext.registerReceiver(receiver, new IntentFilter(Intent.ACTION_USER_UNLOCKED));
         IntentFilter packages = new IntentFilter(Intent.ACTION_PACKAGE_ADDED);
         packages.addAction(Intent.ACTION_PACKAGE_REMOVED);
+        packages.addAction(Intent.ACTION_PACKAGE_CHANGED);  // enabled or disabled
         packages.addDataScheme("package");
         mContext.registerReceiver(receiver, packages);
         bind();
+    }
+
+    /**
+     * The preinstalled card app is off until the user turns it on, in
+     * Settings > Apps or on our settings page. "Disabled by the user" rather
+     * than disabled in its manifest, so that Settings lists it and can enable
+     * it. Done once: the user's later choice is kept.
+     */
+    static void disableBundledOnce(Context context) {
+        SharedPreferences prefs = Config.prefs(context);
+        if (prefs.getBoolean(KEY_DEFAULT_DONE, false)) return;
+        try {
+            context.getPackageManager().setApplicationEnabledSetting(BUNDLED,
+                    PackageManager.COMPONENT_ENABLED_STATE_DISABLED_USER, 0);
+        } catch (IllegalArgumentException | SecurityException e) {
+            Log.w(TAG, "cannot disable " + BUNDLED, e);
+            return;
+        }
+        prefs.edit().putBoolean(KEY_DEFAULT_DONE, true).apply();
     }
 
     void lid(boolean open) {
@@ -197,7 +220,8 @@ final class CardHost {
         List<CharSequence> values = new ArrayList<>();
         labels.add(context.getString(R.string.pref_card_none));
         values.add("");
-        for (ResolveInfo info : pm.queryIntentServices(new Intent(ACTION), 0)) {
+        for (ResolveInfo info : pm.queryIntentServices(new Intent(ACTION),
+                PackageManager.MATCH_DISABLED_COMPONENTS)) {
             if (!PERMISSION.equals(info.serviceInfo.permission)) continue;
             labels.add(info.loadLabel(pm));
             values.add(new ComponentName(info.serviceInfo.packageName, info.serviceInfo.name)
@@ -208,12 +232,53 @@ final class CardHost {
         String current = Config.prefs(context).getString(KEY_APP, "");
         list.setValue(values.contains(current) ? current : "");
         list.setOnPreferenceChangeListener((preference, value) -> {
-            // Pin the certificate before the new value is saved.
             ComponentName name = ComponentName.unflattenFromString((String) value);
-            String cert = name == null ? "" : certificate(pm, name.getPackageName());
-            Config.prefs(context).edit().putString(KEY_CERT, cert).apply();
+            if (name != null && disabled(pm, name.getPackageName())) {
+                askToEnable(list, name, (String) value);
+                return false;
+            }
+            pin(context, name);
             return true;
         });
+    }
+
+    /** Pin the certificate before the new value is saved. */
+    private static void pin(Context context, ComponentName name) {
+        String cert = name == null ? ""
+                : certificate(context.getPackageManager(), name.getPackageName());
+        Config.prefs(context).edit().putString(KEY_CERT, cert).apply();
+    }
+
+    private static boolean disabled(PackageManager pm, String packageName) {
+        try {
+            return !pm.getApplicationInfo(packageName, 0).enabled;
+        } catch (PackageManager.NameNotFoundException e) {
+            return false;
+        }
+    }
+
+    /** Nothing is enabled without the user's yes. */
+    private static void askToEnable(ListPreference list, ComponentName name, String value) {
+        Context context = list.getContext();
+        PackageManager pm = context.getPackageManager();
+        CharSequence label;
+        try {
+            label = pm.getApplicationInfo(name.getPackageName(), 0).loadLabel(pm);
+        } catch (PackageManager.NameNotFoundException e) {
+            return;
+        }
+        new AlertDialog.Builder(context)
+                .setMessage(context.getString(R.string.card_enable, label))
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.card_enable_yes, (dialog, which) -> {
+                    pm.setApplicationEnabledSetting(name.getPackageName(),
+                            PackageManager.COMPONENT_ENABLED_STATE_ENABLED, 0);
+                    pin(context, name);
+                    list.setValue(value);  // saved: CardHost binds
+                    Intent open = pm.getLaunchIntentForPackage(name.getPackageName());
+                    if (open != null) context.startActivity(open);
+                })
+                .show();
     }
 
     private static String certificate(PackageManager pm, String packageName) {

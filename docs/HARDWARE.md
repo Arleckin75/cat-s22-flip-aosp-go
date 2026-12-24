@@ -218,6 +218,10 @@ charging controls are unchanged.
   binds to it, documents the `Messenger` messages (lid, key, a 128×128 RGB565
   picture with a lifetime) and forwards the picture as a `card` message. Calls
   and new missed calls or SMS take precedence.
+- **Cover cards** ([CoverCards](../device/cat/s22/CoverCards)) is the
+  preinstalled app of this kind, disabled until the user enables it. Its only
+  network use is the optional weather card (city name and coordinates to
+  Open-Meteo, after consent).
 - Preview without the panel: `cat_s22_cover --dir DIR --preview out.raw`
   (reads `config.txt` and `state.txt` from DIR).
 - Turn the service off completely with `setprop persist.cat.s22.outer 0`.

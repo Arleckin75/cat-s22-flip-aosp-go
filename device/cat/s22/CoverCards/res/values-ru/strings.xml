@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Карточки обложки</string>
+    <string name="access">Разрешить доступ к уведомлениям</string>
+    <string name="timer">Таймер</string>
+    <string name="notifications">Уведомления</string>
+    <string name="music">Название песни</string>
+    <string name="weather">Погода</string>
+    <string name="emotion">Рожица</string>
+    <string name="clock">Крупные часы</string>
+    <string name="seconds">Секунд на карточку</string>
+    <string name="wake">Включать обложку при новом уведомлении</string>
+    <string name="all_apps">Все приложения</string>
+    <string name="choose_apps">Выбрать приложения</string>
+    <string name="vibrate">Вибрация по окончании таймера</string>
+    <string name="timer_toggle">Запустить или отменить таймер</string>
+    <string name="stop_alarm">Остановить сигнал</string>
+    <string name="timer_cancelled">Таймер отменён</string>
+    <string name="timer_done">Время вышло</string>
+    <string name="not_chosen">Сначала выберите это приложение в «Свой экран»</string>
+    <string name="previous">Назад</string>
+    <string name="play_pause">Пуск / пауза</string>
+    <string name="next">Вперёд</string>
+    <string name="no_player">Нет плеера</string>
+    <string name="hours24">24-часовой формат</string>
+    <string name="battery">Индикатор батареи на часах</string>
+    <string name="weather_off">Город не задан. Ничего не отправляется.</string>
+    <string name="weather_on">Город: %s. Данные: Open-Meteo.com (CC BY 4.0)</string>
+    <string name="city">Город</string>
+    <string name="save_city">Сохранить город</string>
+    <string name="forget_city">Убрать город</string>
+    <string name="consent">Отправить «%s» и примерные координаты этого города в Open-Meteo, чтобы получать погоду?</string>
+    <string name="city_failed">Город не найден или нет сети</string>
+    <string name="preview">Как это выглядит</string>
+    <string-array name="faces">
+        <item>Сердце</item>
+        <item>Радость</item>
+        <item>Грусть</item>
+        <item>Крутой</item>
+        <item>Подмигивание</item>
+        <item>Злость</item>
+        <item>Удивление</item>
+        <item>Сон</item>
+        <item>Дурачество</item>
+    </string-array>
+    <string name="all_cards">Все карточки</string>
+    <string name="playback">Показ на обложке</string>
+    <string name="minutes">Мин</string>
+    <string name="hours">Час</string>
+    <string name="secs">Сек</string>
+    <string name="timer_started">Таймер: %s</string>
+    <string name="open_cover_settings">Открыть настройки «Свой экран»</string>
+    <string name="access_needed">Без доступа к уведомлениям не будет карточек уведомлений и песни.</string>
+    <string name="key_help">Боковая кнопка: назначьте на нажатие и удержание «Приложение карточек». Короткое нажатие показывает следующую карточку.</string>
+    <string name="notifications_help">Показывается, только пока есть непрочитанные уведомления. «Не беспокоить» учитывается.</string>
+    <string name="music_help">Показывается, только пока играет музыка или звук.</string>
+    <string name="now_playing">СЕЙЧАС ИГРАЕТ</string>
+    <string name="nothing_playing">Ничего не играет</string>
+    <string name="signal">Уровень сигнала</string>
+    <string name="date">Дата</string>
+    <string name="trigger">Запуск и отмена боковой кнопкой</string>
+    <string name="keep_on">Не гасить обложку, пока идёт отсчёт</string>
+    <string name="earlier">← Раньше</string>
+    <string name="later">Позже →</string>
+    <string name="status_off">Выключена</string>
+    <string name="status_waiting">Включена · сейчас показывать нечего</string>
+    <string name="status_on_cover">На обложке · №%1$d из %2$d</string>
+    <string name="no_apps">Приложения не найдены</string>
+    <string name="help">Выберите это приложение: Настройки → Экран → Свой экран → Карточки из приложения.</string>
+    <string-array name="modes">
+        <item>Показать один раз</item>
+        <item>Постоянно (расходует батарею)</item>
+    </string-array>
+    <string-array name="triggers">
+        <item>Удержание</item>
+        <item>Два коротких нажатия</item>
+        <item>Выключено</item>
+    </string-array>
+</resources>

@@ -66,4 +66,6 @@
         <item>Card app</item>
         <item>Nothing</item>
     </string-array>
+    <string name="card_enable">“%1$s” is disabled. Enable it?</string>
+    <string name="card_enable_yes">Enable</string>
 </resources>

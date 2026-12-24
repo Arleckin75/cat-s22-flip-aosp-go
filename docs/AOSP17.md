@@ -1,5 +1,27 @@
 # Android 17 bring-up for s22a64
 
+## Cover cards app, off by default, `.24.05`, December 24
+
+Signed `user` `.24.05` (`super` only, data kept).
+
+- [`CoverCards`](../device/cat/s22/CoverCards) is preinstalled: cards for the
+  outer screen (timer, notifications, song title, weather, a face, a big
+  clock). The card order, showing time, programmable-key trigger and "show
+  once" or "continuous" playback are settable. The pictures are our own.
+- It is **disabled by default**. The cover app disables it once as "disabled by
+  the user", so Settings > Apps lists it and can enable it. Choosing it under
+  Settings > Display > Custom screen > Cards from an app asks first and enables
+  it only after a yes.
+- Weather is off until the user enters a city and agrees; then only the city
+  name and its coordinates go to [Open-Meteo](https://open-meteo.com/)
+  (data under CC BY 4.0). The app has no analytics.
+
+Checked on the phone: disabled after boot; the question appears, Cancel keeps
+the app disabled, Enable enables it, opens it and the cover app binds to it; no
+crashes. Not checked: enabling from Settings > Apps, the `.24.05` cards on the
+outer screen, the timer alarm. Known: if the app was chosen earlier and then
+disabled, the settings row still shows its name.
+
 ## Outer-screen colors, app cards and two Settings crashes, `.24.04`, December 24
 
 Signed `user` `.24.04` (`super` only, data kept).
