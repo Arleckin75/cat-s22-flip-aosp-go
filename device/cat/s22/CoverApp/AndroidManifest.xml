@@ -32,6 +32,11 @@
     <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
     <uses-permission android:name="android.permission.GRANT_RUNTIME_PERMISSIONS" />
     <uses-permission android:name="android.permission.BIND_WALLPAPER" />
+    <!-- CardHost: the card app's service requires this, so that only the
+         platform certificate can bind to it. -->
+    <permission android:name="cats22.cover.permission.BIND_CARD"
+        android:protectionLevel="signature" />
+    <uses-permission android:name="cats22.cover.permission.BIND_CARD" />
 
     <!-- Persistent and direct-boot aware: the cover screen must work from boot,
          before the first unlock, and must not be killed in the background. -->

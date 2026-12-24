@@ -19,6 +19,9 @@
     <string name="cover_call">Call</string>
     <string name="cover_unknown">Unknown</string>
     <string name="cover_no_service">No service</string>
+    <string name="cat_cards">App cards</string>
+    <string name="pref_card_app">Cards from an app</string>
+    <string name="pref_card_none">None</string>
     <string name="cat_lid">Lid</string>
     <string name="pref_wake_on_open">Wake by opening the lid</string>
     <string name="pref_keyboard_light">Keypad backlight</string>
@@ -60,6 +63,7 @@
         <item>Sound, vibrate, silent</item>
         <item>Flashlight</item>
         <item>Camera</item>
+        <item>Card app</item>
         <item>Nothing</item>
     </string-array>
 </resources>

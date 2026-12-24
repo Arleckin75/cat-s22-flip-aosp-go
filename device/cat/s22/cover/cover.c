@@ -7,13 +7,17 @@
  *   - for the whole time a call is ringing or active, and timeout_s after it.
  * Screens: idle (clock, date, signal, Wi-Fi, battery, missed calls, SMS),
  * incoming call (name/number), active call (name, timer).
+ * A "card" message is a ready 128x128 picture from the app chosen in the
+ * settings; it replaces the idle screen until its time runs out. Calls, a
+ * ringing alarm and a new missed call or SMS go first.
  *
  * Inputs, all event-driven (no polling while dark):
  *   - lid: /sys/devices/virtual/switch_hall/hall_switch/state via kernel
  *     uevents (the ROM's 4.19 kernel also reports SW_LID, as "s22_lid");
  *   - CatS22Cover app: settings and state as key=value text, sent over the
  *     init socket /dev/socket/cat_s22_cover (SOCK_SEQPACKET, one message per
- *     update, first line "config" or "state"). The app keeps the connection
+ *     update, first line "config", "state", "wallpaper" or "card"). The app
+ *     keeps the connection
  *     and resends both when it reconnects, so a restarted service gets them
  *     again. The service runs as the system user and cannot read the app's
  *     private files;
@@ -102,6 +106,9 @@ static state_t st;
 static uint32_t canvas[W * H];
 static uint32_t wallpaper[W * H];
 static bool has_wallpaper;
+static uint32_t card[W * H];
+static int64_t card_until, card_hold_until;  /* boot time, ms */
+static bool card_wake;    /* the last card asked to light the screen */
 static int fb_fd = -1;
 static uint32_t *fb_map;
 static struct fb_var_screeninfo vinfo;
@@ -335,6 +342,25 @@ static void apply_wallpaper(const char *text) {
     has_wallpaper = true;
 }
 
+/* "<ttl_ms> <wake>\n<RGB565 hex>"; an empty body removes the card. */
+static void apply_card(char *text) {
+    card_wake = false;
+    char *hex = strchr(text, '\n');
+    int ttl = 0, wake = 0;
+    if (!hex || sscanf(text, "%d %d", &ttl, &wake) != 2 || ttl <= 0) { card_until = 0; return; }
+    ++hex;
+    if (strlen(hex) != W * H * 4) return;
+    for (int i = 0; i < W * H * 4; ++i) if (hex_digit(hex[i]) < 0) return;
+    for (int i = 0; i < W * H; ++i) {
+        unsigned value = 0;
+        for (int n = 0; n < 4; ++n) value = value * 16 + hex_digit(hex[i * 4 + n]);
+        card[i] = RGB(((value >> 11) & 31) * 255 / 31, ((value >> 5) & 63) * 255 / 63,
+                      (value & 31) * 255 / 31);
+    }
+    card_until = now_ms() + (ttl > 60000 ? 60000 : ttl);
+    card_wake = wake != 0;
+}
+
 static void apply_message(char *msg) {
     char *body = strchr(msg, '\n');
     if (!body) return;
@@ -342,6 +368,7 @@ static void apply_message(char *msg) {
     if (!strcmp(msg, "config")) { config_defaults(); parse_text(body, on_config); }
     else if (!strcmp(msg, "state")) { state_defaults(); parse_text(body, on_state); ++state_messages; }
     else if (!strcmp(msg, "wallpaper")) apply_wallpaper(body);
+    else if (!strcmp(msg, "card")) apply_card(body);
 }
 
 /* ---------- drawing ---------- */
@@ -655,7 +682,17 @@ static bool fb_open(void) {
 
 static void flush(void) {
     if (!fb_open()) return;
-    memcpy(fb_map, canvas, sizeof(canvas));
+    /* canvas is 0xAARRGGBB. The 4.19 fb2 declares RGBA8888 (red in the low
+     * byte), so there red and blue must change places. */
+    if (vinfo.red.offset == 0) {
+        uint32_t *out = (uint32_t *)fb_map;
+        for (int i = 0; i < W * H; ++i) {
+            uint32_t c = canvas[i];
+            out[i] = (c & 0xFF00FF00u) | ((c >> 16) & 0xFF) | ((c & 0xFF) << 16);
+        }
+    } else {
+        memcpy(fb_map, canvas, sizeof(canvas));
+    }
     /* The SPI panel is refreshed by these ioctls (software path). */
     vinfo.yoffset = 0;
     ioctl(fb_fd, FBIOPUT_VSCREENINFO, &vinfo);
@@ -668,7 +705,11 @@ static void compose(void) {
     localtime_r(&t, &tm);
     clear();
     if (has_wallpaper) memcpy(canvas, wallpaper, sizeof(canvas));
-    if (cfg.show_call && st.call) render_call(&tm); else render_idle(&tm);
+    int64_t now = now_ms();
+    if (cfg.show_call && st.call) render_call(&tm);
+    else if (now < card_until && now >= card_hold_until && !st.alarm_firing)
+        memcpy(canvas, card, sizeof(canvas));
+    else render_idle(&tm);
     draw_volume();
 }
 
@@ -846,7 +887,7 @@ static void drop_client(int epoll, int *clients, int *count, int fd) {
  * sets *gone when the app hung up. */
 static bool drain_client(int fd, bool *gone) {
     bool changed = false;
-    char buf[W * H * 4 + 32];
+    char buf[W * H * 4 + 64];
     for (;;) {
         ssize_t n = recv(fd, buf, sizeof(buf) - 1, MSG_DONTWAIT);
         if (n > 0) {
@@ -967,6 +1008,7 @@ int main(int argc, char **argv) {
         }
         for (int i = 0; i < gone_count; i++) drop_volume_key(epoll, key_fds, &key_count, gone[i]);
         for (int i = 0; i < app_gone_count; i++) drop_client(epoll, clients, &client_count, app_gone[i]);
+        if (app_gone_count && !client_count) card_until = 0;
         if (uevent_ready) {
             bool input_added = false;
             drain_uevents(uevent, &input_added);  /* lid is re-read at the top */
@@ -993,6 +1035,7 @@ int main(int argc, char **argv) {
             if (prev_alarm && !st.alarm_firing) wake_until = t + cfg.timeout_s * 1000LL;
             if (st.seq > prev_seq && (cfg.show_missed || cfg.show_sms)) {
                 note("new_event", st.seq);
+                card_hold_until = t + cfg.timeout_s * 1000LL;
                 wake_until = t + cfg.timeout_s * 1000LL;
             }
             if (prev_call != 0 && st.call == 0) wake_until = t + cfg.timeout_s * 1000LL;
@@ -1001,6 +1044,8 @@ int main(int argc, char **argv) {
             prev_call = st.call;
             prev_volume_seq = st.volume_seq;
             prev_alarm = st.alarm_firing;
+            if (card_wake && lid == 0 && card_until > wake_until) wake_until = card_until;
+            card_wake = false;
         }
     }
     screen_off();

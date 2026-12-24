@@ -43,8 +43,10 @@ public class CoverApp extends Application {
         SelfPermissions.grantMissing(this);
         mTracker = new StateTracker(this);
         mTracker.start();
-        new KeyActions(this).start();
+        CardHost cards = new CardHost(this);
+        cards.start();
+        new KeyActions(this, cards).start();
         SpeakerActions.start(this);
-        new LidActions(this).start();
+        new LidActions(this, cards).start();
     }
 }

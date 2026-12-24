@@ -12,6 +12,7 @@
         <item>ringer</item>
         <item>torch</item>
         <item>camera</item>
+        <item>app</item>
         <item>none</item>
     </string-array>
 </resources>

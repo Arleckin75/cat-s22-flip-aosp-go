@@ -96,6 +96,7 @@ public class SettingsActivity extends Activity {
                 Config.atomicWrite(getActivity(), "wallpaper.txt", "");
                 return true;
             });
+            CardHost.attach((android.preference.ListPreference) findPreference("card_app"));
             GlovePreference.attach((android.preference.SwitchPreference) findPreference("glove_mode"));
             android.preference.Preference hide = findPreference(StatusBarPolicy.KEY_HIDE);
             mStatusApps = findPreference("status_apps");

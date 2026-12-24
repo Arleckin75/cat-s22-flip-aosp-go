@@ -1,0 +1,24 @@
+Subject: [PATCH] SettingsLib: classic row for ExpandablePreference
+
+The preference always used the expressive row, whose theme attributes are
+missing with expressive design disabled, so app notification pages with
+channel groups would fail to inflate.
+---
+diff --git a/packages/SettingsLib/ExpandablePreference/src/com/android/settingslib/widget/ExpandablePreference.kt b/packages/SettingsLib/ExpandablePreference/src/com/android/settingslib/widget/ExpandablePreference.kt
+index 1b3588b75..2178980c8 100644
+--- a/packages/SettingsLib/ExpandablePreference/src/com/android/settingslib/widget/ExpandablePreference.kt
++++ b/packages/SettingsLib/ExpandablePreference/src/com/android/settingslib/widget/ExpandablePreference.kt
+@@ -47,8 +47,11 @@ constructor(
+     }
+ 
+     init {
+-        layoutResource =
+-            com.android.settingslib.widget.theme.R.layout.settingslib_expressive_preference
++        // The expressive row needs expressive theme attributes; keep the default row otherwise.
++        if (SettingsThemeHelper.isExpressiveTheme(context)) {
++            layoutResource =
++                com.android.settingslib.widget.theme.R.layout.settingslib_expressive_preference
++        }
+         widgetLayoutResource = R.layout.settingslib_widget_expandable_icon
+     }
+ 

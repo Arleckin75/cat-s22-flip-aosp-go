@@ -45,6 +45,14 @@
             android:defaultValue="false" />
     </PreferenceCategory>
 
+    <!-- CardHost: an installed app that draws its own cover cards. -->
+    <PreferenceCategory android:title="@string/cat_cards">
+        <ListPreference
+            android:key="card_app"
+            android:title="@string/pref_card_app"
+            android:summary="%s" />
+    </PreferenceCategory>
+
     <!-- Not tied to the cover screen switch. -->
     <PreferenceCategory android:title="@string/cat_lid">
         <SwitchPreference

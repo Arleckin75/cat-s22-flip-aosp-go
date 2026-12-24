@@ -34,8 +34,11 @@ final class KeyActions {
     private String mTorchCamera;
     private boolean mTorchOn;
 
-    KeyActions(Context context) {
+    private final CardHost mCards;
+
+    KeyActions(Context context, CardHost cards) {
         mContext = context;
+        mCards = cards;
     }
 
     void start() {
@@ -66,14 +69,15 @@ final class KeyActions {
             public void onReceive(Context context, Intent intent) {
                 boolean longPress = intent.getBooleanExtra(EXTRA_LONG_PRESS, false);
                 run(Config.prefs(mContext).getString(longPress ? "key_long" : "key_short",
-                        longPress ? "torch" : "ringer"));
+                        longPress ? "torch" : "ringer"), longPress);
             }
         }, new IntentFilter(ACTION_KEY), Manifest.permission.STATUS_BAR_SERVICE, mHandler,
                 Context.RECEIVER_EXPORTED);
     }
 
-    private void run(String action) {
+    private void run(String action, boolean longPress) {
         switch (action) {
+            case "app": mCards.key(longPress); break;
             case "ringer": cycleRinger(); break;
             case "torch": toggleTorch(); break;
             case "camera": openCamera(); break;

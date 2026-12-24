@@ -6,10 +6,16 @@ A custom ROM for the CAT S22 Flip: 64-bit Android 17, Android Go memory
 settings, keypad and flip-cover support, and a working outer display.
 
 Development happens on **`develop`**. The owner's phone runs
-**`s22a17.20261222.02`**, a signed `user` build with SELinux Enforcing and
-kernel #17; its data was kept. The private tester package is `.22.02`.
+**`s22a17.20261224.04`**, a signed `user` build with SELinux Enforcing and
+kernel #17; its data was kept. The private tester package is still `.22.02`.
 Images are shared privately while testing continues; there is no
 public binary release.
+
+`.24.04` fixes swapped red and blue on the outer screen and two Settings
+crashes caused by turning the expressive design off (Language & region, and the
+notification category groups of an app). It also lets one installed app, chosen
+by the user, draw cards on the outer screen; that app is not part of this
+repository. Details are in the [test notes](docs/AOSP17.md).
 
 `.19.03` fixes switching to MTP/PTP, powers the touch controller down while the
 main screen is off, keeps call and message text off the disk, shows the cover

@@ -29,6 +29,7 @@ final class CoverLink {
     private static String sWallpaper = "";
     private static boolean sWallpaperDirty;
     private static boolean sConfigDirty, sStateDirty;
+    private static String sCard;  // pending only: a card is never replayed
     private static boolean sConnected;
     private static int sGeneration;  // ignores a late hang-up of an old socket
     private static Thread sThread;
@@ -42,13 +43,25 @@ final class CoverLink {
             else if ("state.txt".equals(name)) { sState = content; sStateDirty = true; }
             else if ("wallpaper.txt".equals(name)) { sWallpaper = content; sWallpaperDirty = true; }
             else return;
-            if (sThread == null) {
-                sThread = new Thread(CoverLink::run, "CoverLink");
-                sThread.setDaemon(true);
-                sThread.start();
-            }
-            sLock.notifyAll();
+            wake();
         }
+    }
+
+    /** Queues a card picture (see CardHost); an empty string removes it. */
+    static void card(String content) {
+        synchronized (sLock) {
+            sCard = content;
+            wake();
+        }
+    }
+
+    private static void wake() {  // holds sLock
+        if (sThread == null) {
+            sThread = new Thread(CoverLink::run, "CoverLink");
+            sThread.setDaemon(true);
+            sThread.start();
+        }
+        sLock.notifyAll();
     }
 
     private static void run() {
@@ -66,26 +79,31 @@ final class CoverLink {
                     sConfigDirty = sConfig != null;
                     sStateDirty = sState != null;
                     sWallpaperDirty = true;
+                    sCard = null;
                 }
                 Thread watcher = new Thread(() -> watch(in, generation), "CoverLinkWatch");
                 watcher.setDaemon(true);
                 watcher.start();
                 Log.i(TAG, "connected to " + SOCKET);
                 while (true) {
-                    String config, state, wallpaper;
+                    String config, state, wallpaper, card;
                     synchronized (sLock) {
-                        while (sConnected && !sConfigDirty && !sStateDirty && !sWallpaperDirty) sLock.wait();
+                        while (sConnected && !sConfigDirty && !sStateDirty && !sWallpaperDirty
+                                && sCard == null) sLock.wait();
                         if (!sConnected) break;
                         config = sConfigDirty ? sConfig : null;
                         state = sStateDirty ? sState : null;
                         wallpaper = sWallpaperDirty ? sWallpaper : null;
                         sWallpaperDirty = false;
+                        card = sCard;
+                        sCard = null;
                         sConfigDirty = sStateDirty = false;
                     }
                     // Each write() on a SEQPACKET socket is one message.
                     if (config != null) out.write(message("config", config));
                     if (state != null) out.write(message("state", state));
                     if (wallpaper != null) out.write(message("wallpaper", wallpaper));
+                    if (card != null) out.write(message("card", card));
                 }
             } catch (IOException e) {
                 Log.i(TAG, SOCKET + ": " + e.getMessage());

@@ -15,10 +15,12 @@ final class LidActions {
     private static final String DEVPATH = "DEVPATH=/devices/virtual/switch_hall/hall_switch";
 
     private final Context mContext;
+    private final CardHost mCards;
     private String mLastState;
 
-    LidActions(Context context) {
+    LidActions(Context context, CardHost cards) {
         mContext = context;
+        mCards = cards;
     }
 
     void start() {
@@ -36,6 +38,7 @@ final class LidActions {
     private void onLid(boolean open) {
         TelecomManager telecom = mContext.getSystemService(TelecomManager.class);
         Log.i(TAG, "lid " + (open ? "open" : "closed") + ", ringing=" + telecom.isRinging());
+        mCards.lid(open);
         try {
             if (open) {
                 if (telecom.isRinging() && Config.prefs(mContext).getBoolean("lid_answer", true)) {

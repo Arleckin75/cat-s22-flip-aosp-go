@@ -164,7 +164,9 @@ charging controls are unchanged.
 
 ## Outer (cover) screen
 
-- 128×128 panel on `/dev/graphics/fb2` (SPI, 32 bpp ARGB, stride 512),
+- 128×128 panel on `/dev/graphics/fb2` (SPI, 32 bpp, stride 512; the 4.19
+  driver reports RGBA8888, red in the low byte, so `cat_s22_cover` swaps red
+  and blue when `red.offset` is 0),
   backlight `/sys/class/leds/lcd-backlight2/brightness`.
 - The mdss driver **ignores brightness 0 while the panel is unblanked**. The
   backlight only goes dark after `FBIOBLANK FB_BLANK_POWERDOWN` (or
@@ -208,6 +210,14 @@ charging controls are unchanged.
   - CallLogProvider notifies `content://call_log`, not `.../calls`.
   - The SMS provider notifies when it creates a thread, before the message
     row exists, so the app re-counts 0.5 s after the last notification.
+- **App cards.** One app chosen in the settings can draw on the panel. Its
+  service handles `cats22.cover.action.CARD_CLIENT` and requires the signature
+  permission `cats22.cover.permission.BIND_CARD`; its signing certificate is
+  pinned when it is chosen.
+  [CardHost.java](../device/cat/s22/CoverApp/src/cats22/cover/CardHost.java)
+  binds to it, documents the `Messenger` messages (lid, key, a 128×128 RGB565
+  picture with a lifetime) and forwards the picture as a `card` message. Calls
+  and new missed calls or SMS take precedence.
 - Preview without the panel: `cat_s22_cover --dir DIR --preview out.raw`
   (reads `config.txt` and `state.txt` from DIR).
 - Turn the service off completely with `setprop persist.cat.s22.outer 0`.

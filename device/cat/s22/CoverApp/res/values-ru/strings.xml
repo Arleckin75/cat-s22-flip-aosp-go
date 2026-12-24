@@ -25,6 +25,9 @@
     <string name="cover_call">Разговор</string>
     <string name="cover_unknown">Неизвестный</string>
     <string name="cover_no_service">Нет сети</string>
+    <string name="cat_cards">Карточки приложения</string>
+    <string name="pref_card_app">Карточки из приложения</string>
+    <string name="pref_card_none">Нет</string>
     <string name="cat_lid">Крышка</string>
     <string name="pref_lid_answer">Отвечать на звонок при открытии</string>
     <string name="pref_lid_end">Завершать разговор при закрытии</string>
@@ -50,6 +53,7 @@
         <item>Звук, вибрация, без звука</item>
         <item>Фонарик</item>
         <item>Камера</item>
+        <item>Приложение карточек</item>
         <item>Ничего</item>
     </string-array>
     <string name="cat_status">Строка состояния</string>

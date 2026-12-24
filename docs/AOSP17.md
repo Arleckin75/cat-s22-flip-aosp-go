@@ -1,5 +1,28 @@
 # Android 17 bring-up for s22a64
 
+## Outer-screen colors, app cards and two Settings crashes, `.24.04`, December 24
+
+Signed `user` `.24.04` (`super` only, data kept).
+
+- The 4.19 `fb2` panel declares RGBA8888 (red in the low byte), while
+  `cat_s22_cover` draws 0xAARRGGBB, so red and blue were swapped on the outer
+  screen. The service now swaps them when the panel reports `red.offset` 0.
+- With the expressive design off, two Settings screens used expressive layouts
+  without their theme attributes. `frameworks-base/0006` gives the language
+  list layout those styles (Language & region crashed). `frameworks-base/0007`
+  makes `ExpandablePreference` use the plain row, for notification category
+  groups; that crash was found in the code and not reproduced before the fix.
+  Other kinds of expressive-design failures were not searched for.
+- **App cards:** Settings > Display > Custom screen > App cards lets the user
+  pick one app that offers `cats22.cover.action.CARD_CLIENT` to draw on the
+  outer screen (see [hardware notes](HARDWARE.md#outer-cover-screen)). The
+  programmable key has a matching **Card app** action.
+
+Checked on the phone: boot, Enforcing, services, Language & region, the
+notification groups of one app (opened and expanded), a song card from a
+private test app and, by the owner, its colors. Not checked: the programmable
+key action, notification cards, calls.
+
 ## Status bar hiding and the Custom screen page, `.22.02`, December 22
 
 Signed `user` `.22.02` (`super` only, data kept) restores the old

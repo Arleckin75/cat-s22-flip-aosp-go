@@ -32,6 +32,8 @@ device/xiaomi/mithorium-common device-xiaomi-mithorium-common/0006-Enable-Jio-HD
 frameworks/base frameworks-base/0003-Add-S22-lid-wake-and-speaker-key-policy.patch
 frameworks/base frameworks-base/0004-Allow-closed-S22-volume-without-active-media.patch
 frameworks/base frameworks-base/0005-Restore-policy-control-immersive-mode.patch
+frameworks/base frameworks-base/0006-Keep-order-menu-preference-inflatable.patch
+frameworks/base frameworks-base/0007-Use-classic-row-for-ExpandablePreference.patch
 
 packages/apps/Camera2 packages-apps-camera2/0001-Select-removable-MediaStore-capture-volume.patch
 packages/apps/Camera2 packages-apps-camera2/0002-Keep-settings-below-the-visible-action-bar.patch
