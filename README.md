@@ -7,7 +7,7 @@ settings, keypad and flip-cover support, and a working outer display.
 
 Development happens on **`develop`**. The owner's phone runs
 **`s22a17.20261224.05`**, a signed `user` build with SELinux Enforcing and
-kernel #17; its data was kept. The private tester package is still `.22.02`.
+kernel #17; its data was kept. The private tester package is `.24.05`.
 Images are shared privately while testing continues; there is no
 public binary release.
 
@@ -31,8 +31,7 @@ expressive Settings design turned off.
 `.22.02` adds `policy_control` immersive mode back (framework patch 0005, by
 Asher Rose) and a status bar page in Settings > Display > Custom screen
 (formerly Cover screen): a switch and a choice of installed apps, or all apps.
-It was checked on the phone except the cover display with the lid closed. The
-private tester package contains it.
+It was checked on the phone except the cover display with the lid closed.
 
 Kernel #15 asks the USB PHY to suspend again after a cable is removed. One
 tester reported the `78db000.usb` wakeup source held until a reboot; that hang
@@ -51,7 +50,7 @@ cover light. The physical asleep-volume check also passed. Boot, signatures,
 VINTF, data continuity and SD sample hashes pass. See the
 [feature matrix and remaining validation](docs/A17_STOCK_PARITY.md).
 
-The private `.22.02` tester package uses one Windows launcher for V30 restore
+The private `.24.05` tester package uses one Windows launcher for V30 restore
 and clean install, verified-V30 clean install, or a data-preserving update
 from an exact supported signed A17. Its `super` runs on the owner's phone, but
 none of the package's three modes has been run on a phone. See the

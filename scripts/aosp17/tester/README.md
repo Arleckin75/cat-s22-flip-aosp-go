@@ -4,7 +4,7 @@ This folder contains the installer source for the private CAT S22 Flip tester
 archive. To install the ROM, use the packaged **`install-clean.cmd`**; the
 source checkout does not include firmware or the required Google tools.
 
-The current target is `s22a17.20261222.02`, package revision `battery-vmbms`.
+The current target is `s22a17.20261224.05`, package revision `battery-vmbms`.
 The archive contains CAT/vendor files and must remain private.
 
 ## Before starting
@@ -36,7 +36,7 @@ first. Allow 12 GiB free working space. Modes 2/3 skip those downloads.
 
 ## Updating without erasing data
 
-Mode 3 accepts these signed project builds, including reapplying `.22.02`:
+Mode 3 accepts these signed project builds, including reapplying `.24.05`:
 
 - `s22a17.20261213.01` through `s22a17.20261213.05`;
 - `s22a17.20261214.06` through `s22a17.20261214.08`;
@@ -45,7 +45,8 @@ Mode 3 accepts these signed project builds, including reapplying `.22.02`:
 - `s22a17.20261217.01`;
 - `s22a17.20261218.03`;
 - `s22a17.20261219.02` and `s22a17.20261219.03`;
-- `s22a17.20261221.02` and `s22a17.20261222.02`.
+- `s22a17.20261221.02` and `s22a17.20261222.02`;
+- `s22a17.20261224.04` and `s22a17.20261224.05`.
 
 Boot the installed Android, enable USB debugging, authorize the PC and unlock
 the phone. The installer checks the build, signed framework and security
@@ -79,6 +80,12 @@ ID. This continuity check does not verify every app or file. Keep
 `installer-logs` private.
 
 ## Verification
+
+Signed `.24.05` (kernel #17; fixes outer-screen colors and two Settings crashes,
+adds the Cover cards app, disabled by default) passed signature, image and full
+VINTF checks. Its `super` was flashed on the owner's phone over `.24.04` with
+data kept; boot, Enforcing, the disabled state and the enable question were
+checked. This package's three modes were not run on a phone.
 
 Signed `.22.02` (kernel #17 and `.21.02`'s framework; adds the policy_control
 immersive mode and a status bar page in Settings > Display > Custom screen)

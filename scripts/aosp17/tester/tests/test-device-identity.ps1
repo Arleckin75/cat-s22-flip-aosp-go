@@ -25,7 +25,7 @@ function Must-Fail([scriptblock]$Body) {
 # A genuine supported source snapshot: only the attached bootloader is wrong.
 $global:CatS22Installer.UpdateSource=@{
     'sys.boot_completed'='1';selinux='Enforcing';'ro.build.version.sdk'='37';
-    'ro.build.version.incremental'='s22a17.20261222.02';'ro.build.type'='user';
+    'ro.build.version.incremental'='s22a17.20261224.05';'ro.build.type'='user';
     'ro.build.tags'='release-keys';'ro.debuggable'='0';'ro.secure'='1';'ro.adb.secure'='1';
     user_state='RUNNING_UNLOCKED';'ro.boot.flash.locked'='0';
     'ro.product.system.device'='s22a64';'ro.product.system.name'='aosp_cat_s22a64';

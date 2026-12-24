@@ -1,21 +1,18 @@
 # Clean installation: stock V30, then signed A17 user
 
-Private tester package **s22a17.20261222.02** is `.21.02` (`.19.03`: kernel #17 and the
-December 19 audit fixes: MTP/PTP switching, the touch controller off with the
-main screen, no lost quick key presses, call and message text kept off the
-disk, an installer that requires 30% battery and resumes an interrupted
-update, with the expressive Settings design turned off) plus the `policy_control`
-immersive mode and a status bar page in Settings > Display > Custom screen.
+Private tester package **s22a17.20261224.05** is `.22.02` plus the fixed outer-screen
+colors, two Settings crash fixes, the app-cards window and the Cover cards app,
+disabled by default.
 Signed-build, signature/image/full-VINTF and packaged installer checks pass.
-Its super was flashed on the owner's phone over `.22.01` with data kept. None
+Its super was flashed on the owner's phone over `.24.04` with data kept. None
 of the three modes of this package has been run on a phone, and clean
 installation is untested.
 
 One `install-clean.cmd` supports V30 restoration plus clean install, verification
 of existing V30 plus clean install, and a data-preserving update from signed
 project `.13.01`–`.13.05`, `.14.06`–`.14.08`, `.15.01`–`.15.03`,
-`.16.01`–`.16.03`, `.17.01`, `.18.03`, `.19.02`–`.19.03`, `.21.02` and `.22.02`.
-Reapplying `.22.02` is allowed. Existing signature/security, device identity and driver
+`.16.01`–`.16.03`, `.17.01`, `.18.03`, `.19.02`–`.19.03`, `.21.02`, `.22.02`, `.24.04` and `.24.05`.
+Reapplying `.24.05` is allowed. Existing signature/security, device identity and driver
 gates remain enabled. V29/V30 OTAs are not bundled; only the selected V30
 restoration mode invokes the existing downloader.
 
