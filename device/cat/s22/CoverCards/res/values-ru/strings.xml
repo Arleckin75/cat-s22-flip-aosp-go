@@ -61,8 +61,9 @@
     <string name="date">Дата</string>
     <string name="trigger">Запуск и отмена боковой кнопкой</string>
     <string name="keep_on">Не гасить обложку, пока идёт отсчёт</string>
-    <string name="earlier">← Раньше</string>
-    <string name="later">Позже →</string>
+    <string name="order">Порядок карточки</string>
+    <string name="order_title">Поставить на место</string>
+    <string name="order_place">Место %1$d из %2$d</string>
     <string name="status_off">Выключена</string>
     <string name="status_waiting">Включена · сейчас показывать нечего</string>
     <string name="status_on_cover">На обложке · №%1$d из %2$d</string>

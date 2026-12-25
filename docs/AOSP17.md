@@ -1,5 +1,16 @@
 # Android 17 bring-up for s22a64
 
+## Card order as one row in Cover cards, 0.6, December 25
+
+The "Earlier" and "Later" rows looked like page navigation, next to the preview
+arrows that do turn the pages. One "Card order" row replaces them: it shows the
+card's position and opens a list to choose another.
+
+The APK, signed with the release key of the ROM, was installed over 0.5 on the
+owner's phone without flashing. The list opens, moving the timer to second place
+and back works, no crash. Not checked: the keypad and the outer screen. No image
+with 0.6 has been built.
+
 ## Cover cards screen in the Settings style, 0.5, December 25
 
 The app built its screen from loose buttons, switches and spinners, unlike the

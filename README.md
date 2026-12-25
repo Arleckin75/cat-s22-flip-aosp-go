@@ -27,7 +27,9 @@ stock 45 °C warm limit for charging. Temperatures above 30 °C and charging hav
 not been checked on a phone yet.
 
 Cover cards 0.5 on `develop` shows its screen as an ordinary settings list, in
-the style of the rest of the system. It is not in a built image yet.
+the style of the rest of the system. 0.6 replaces its Earlier and Later rows
+with one row that picks the card's position from a list. Neither is in a built
+image yet.
 
 `.19.03` fixes switching to MTP/PTP, powers the touch controller down while the
 main screen is off, keeps call and message text off the disk, shows the cover

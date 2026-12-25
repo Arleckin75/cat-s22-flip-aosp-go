@@ -36,7 +36,6 @@ import android.widget.NumberPicker;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -281,20 +280,33 @@ public class MainActivity extends Activity {
                 default:
                     break;
             }
-            order(group, R.string.earlier, card, -1);
-            order(group, R.string.later, card, 1);
+            order(group, card);
         }
 
-        private void order(PreferenceCategory group, int label, String card, int step) {
+        /** One row: the card's place in the queue, chosen from a list. */
+        private void order(PreferenceCategory group, String card) {
             List<String> order = Settings.order(prefs());
-            int to = order.indexOf(card) + step;
-            Preference row = row(group, label, null, () -> {
-                Collections.swap(order, to - step, to);
+            int at = order.indexOf(card);
+            String[] names = new String[order.size()];
+            String[] places = new String[order.size()];
+            for (int i = 0; i < names.length; i++) {
+                names[i] = (i + 1) + ". " + getString(title(order.get(i)));
+                places[i] = String.valueOf(i);
+            }
+            ListPreference row = add(group, new ListPreference(getActivity()), R.string.order);
+            row.setDialogTitle(R.string.order_title);
+            row.setEntries(names);
+            row.setEntryValues(places);
+            row.setValueIndex(at);
+            row.setSummary(getString(R.string.order_place, at + 1, names.length));
+            row.setOnPreferenceChangeListener((p, value) -> {
+                order.remove(card);
+                order.add(Integer.parseInt(value.toString()), card);
                 Settings.saveOrder(prefs(), order);
                 build();
                 redraw();
+                return false;    // build() has already replaced this row
             });
-            row.setEnabled(to >= 0 && to < order.size());
         }
 
         /** Redraws the preview and the state line. */

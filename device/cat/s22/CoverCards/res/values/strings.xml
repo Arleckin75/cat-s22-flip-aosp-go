@@ -61,8 +61,9 @@
     <string name="date">Date</string>
     <string name="trigger">Start or cancel with the programmable key</string>
     <string name="keep_on">Keep the cover lit while counting</string>
-    <string name="earlier">← Earlier</string>
-    <string name="later">Later →</string>
+    <string name="order">Card order</string>
+    <string name="order_title">Move to position</string>
+    <string name="order_place">Position %1$d of %2$d</string>
     <string name="status_off">Off</string>
     <string name="status_waiting">On · nothing to show now</string>
     <string name="status_on_cover">On cover · #%1$d of %2$d</string>
