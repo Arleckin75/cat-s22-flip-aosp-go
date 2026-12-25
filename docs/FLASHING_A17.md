@@ -1,19 +1,19 @@
 # Clean installation: stock V30, then signed A17 user
 
-Private tester package **s22a17.20261225.02** is `.24.05` plus kernel #18 (CAT's
-battery temperature table and the stock 45 °C warm limit), content kept below
-the title bar, and the Cover cards 0.6 settings screen.
+Private tester package **s22a17.20261225.07** is `.25.02` with Lawnchair in
+place of Launcher3 (home screen and recent apps) and Cover cards 0.7.
 Signed-build, signature/image/full-VINTF and packaged installer checks pass.
-This build has not been flashed on a phone: the kernel and the title-bar fix run
-in `.25.01` on the owner's phone, and Cover cards 0.6 was installed there as an
-app update. None of the three modes of this package has been run on a phone,
+This build has not been flashed on a phone: its launcher runs in `.25.06` on the
+owner's phone, and Cover cards 0.7 was installed there as an app update. An
+update loses the Launcher3 home layout. None
+of the three modes of this package has been run on a phone,
 and clean installation is untested.
 
 One `install-clean.cmd` supports V30 restoration plus clean install, verification
 of existing V30 plus clean install, and a data-preserving update from signed
 project `.13.01`–`.13.05`, `.14.06`–`.14.08`, `.15.01`–`.15.03`,
-`.16.01`–`.16.03`, `.17.01`, `.18.03`, `.19.02`–`.19.03`, `.21.02`, `.22.02`, `.24.04`, `.24.05`, `.25.01` and `.25.02`.
-Reapplying `.25.02` is allowed. Existing signature/security, device identity and driver
+`.16.01`–`.16.03`, `.17.01`, `.18.03`, `.19.02`–`.19.03`, `.21.02`, `.22.02`, `.24.04`, `.24.05`, `.25.01`, `.25.02`, `.25.06` and `.25.07`.
+Reapplying `.25.07` is allowed. Existing signature/security, device identity and driver
 gates remain enabled. V29/V30 OTAs are not bundled; only the selected V30
 restoration mode invokes the existing downloader.
 

@@ -7,7 +7,7 @@ settings, keypad and flip-cover support, and a working outer display.
 
 Development happens on **`develop`**. The owner's phone runs
 **`s22a17.20261225.06`**, a signed `user` build with SELinux Enforcing and
-kernel #18; its data was kept. The private tester package is still `.25.02`.
+kernel #18; its data was kept. The private tester package is `.25.07`.
 Images are shared privately while testing continues; there is no
 public binary release.
 
@@ -31,8 +31,8 @@ the style of the rest of the system. 0.6 replaces its Earlier and Later rows
 with one row that picks the card's position from a list. 0.6 is in the images
 from `.25.02` on. 0.7 restyles the screen after Material 3 Expressive (rounded
 grouped rows, round arrow buttons, pill page indicator, the phone's dynamic
-colours) with framework widgets only; it is not in an image yet, and system
-Settings keeps the plain style.
+colours) with framework widgets only; it is in the images from `.25.07` on, and
+system Settings keeps the plain style.
 
 `.25.06` replaces Launcher3 with [Lawnchair](https://github.com/LawnchairLauncher/lawnchair)
 16.0.0 Beta 1, built with the [patch in this repository](patches/lawnchair). It
@@ -73,7 +73,7 @@ cover light. The physical asleep-volume check also passed. Boot, signatures,
 VINTF, data continuity and SD sample hashes pass. See the
 [feature matrix and remaining validation](docs/A17_STOCK_PARITY.md).
 
-The private `.25.02` tester package uses one Windows launcher for V30 restore
+The private `.25.07` tester package (Lawnchair, Cover cards 0.7) uses one Windows launcher for V30 restore
 and clean install, verified-V30 clean install, or a data-preserving update
 from an exact supported signed A17. Neither this build nor any of the package's
 three modes has been run on a phone. See the

@@ -9,7 +9,7 @@ copy under another package name ran on the owner's phone: dark and light
 themes, keypad focus down the list and up to the arrows, no crash; then it was
 removed. The release-signed 0.7 was then installed over 0.6 without flashing:
 both services bound, settings kept, no crash. Not checked: the dialogs, the
-cover display. No image includes 0.7.
+cover display. Images from `.25.07` on include 0.7.
 
 ## Lawnchair replaces Launcher3, `.25.06`, December 25
 
@@ -49,6 +49,14 @@ used about 57 MB). Not checked: a clean install, battery use, Clear all, and
 the Android 16 desktop, bubble, split-screen and picture-in-picture interfaces
 whose signatures differ in Android 17. An update from an older build loses the
 Launcher3 home layout.
+
+## Tester package `.25.07`, December 25
+
+Signed `user` `.25.07` is built from the Lawnchair and Cover cards 0.7 sources;
+boot and dtbo are those of `.25.02`. Signature, image and full VINTF checks, the
+installer tests and the archive audit pass. Neither the build nor the package's
+three modes was run on a phone. Updating from a Launcher3 build loses the home
+screen layout.
 
 ## Tester package `.25.02`, December 25
 
