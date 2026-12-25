@@ -24,14 +24,12 @@
     <!-- LidActions: TelecomManager.acceptRingingCall/endCall (signature|privileged). -->
     <uses-permission android:name="android.permission.MODIFY_PHONE_STATE" />
     <!-- DeviceDefaults: settings and SMS-app permissions after boot
-         (signature permissions, granted by the platform certificate).
-         BIND_WALLPAPER guards the launcher's grid_control provider. -->
+         (signature permissions, granted by the platform certificate). -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" />
     <!-- The status bar page lists every app with a launcher icon. -->
     <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
     <uses-permission android:name="android.permission.GRANT_RUNTIME_PERMISSIONS" />
-    <uses-permission android:name="android.permission.BIND_WALLPAPER" />
     <!-- The preinstalled card app stays disabled until the user asks. -->
     <uses-permission android:name="android.permission.CHANGE_COMPONENT_ENABLED_STATE" />
     <!-- CardHost: the card app's service requires this, so that only the

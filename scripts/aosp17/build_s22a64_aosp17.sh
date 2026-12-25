@@ -115,7 +115,8 @@ for path in \
     device/cat/s22a64/perf-stock/Android.bp \
     device/cat/s22a64/battery/Android.bp \
     device/cat/s22a64/battery/cat-s22-vm-bms.rc \
-    device/cat/s22a64/battery/stock/vm_bms; do
+    device/cat/s22a64/battery/stock/vm_bms \
+    device/cat/s22a64/lawnchair/Lawnchair.apk; do
     test -s "$path" || { echo "Missing required input: $path" >&2; exit 1; }
 done
 python3 - <<'PY'

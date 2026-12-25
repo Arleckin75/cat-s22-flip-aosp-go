@@ -32,3 +32,5 @@ device/cat/s22a64/perf-stock/
 device/cat/s22a64/keymaster-stock/
 # Private V30 VM-BMS estimator, imported unchanged on the build host.
 device/cat/s22a64/battery/stock/
+# Patched Lawnchair build, imported before building.
+device/cat/s22a64/lawnchair/

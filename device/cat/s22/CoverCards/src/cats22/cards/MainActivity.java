@@ -12,6 +12,7 @@ import android.content.res.TypedArray;
 import android.graphics.Bitmap;
 import android.graphics.Insets;
 import android.graphics.drawable.BitmapDrawable;
+import android.graphics.drawable.GradientDrawable;
 import android.media.session.MediaController;
 import android.media.session.PlaybackState;
 import android.os.Bundle;
@@ -22,13 +23,15 @@ import android.preference.ListPreference;
 import android.preference.Preference;
 import android.preference.PreferenceCategory;
 import android.preference.PreferenceFragment;
+import android.preference.PreferenceGroup;
 import android.preference.PreferenceScreen;
 import android.preference.SwitchPreference;
 import android.view.Gravity;
 import android.view.View;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
-import android.widget.Button;
+import android.widget.FrameLayout;
+import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ListView;
@@ -111,7 +114,7 @@ public class MainActivity extends Activity {
         private final Renderer mRenderer = new Renderer();
         private final Runnable mFrame = this::frame;
         private ImageView mPreview;
-        private TextView mDots;
+        private LinearLayout mDots;
         private Preference mState, mNowPlaying;
         private String mPage;
         private int mScroll;
@@ -127,6 +130,11 @@ public class MainActivity extends Activity {
             super.onActivityCreated(state);
             ListView list = getView().findViewById(android.R.id.list);
             list.setItemsCanFocus(true);    // the arrows in the header take the keypad
+            list.setDivider(null);
+            list.setSelector(R.drawable.list_focus);
+            list.setDrawSelectorOnTop(true);
+            list.setClipToPadding(false);
+            list.setPadding(0, 0, 0, dp(12));
             list.addHeaderView(pager(), null, false);
         }
 
@@ -159,32 +167,79 @@ public class MainActivity extends Activity {
         private View pager() {
             LinearLayout column = new LinearLayout(getActivity());
             column.setOrientation(LinearLayout.VERTICAL);
-            column.setPadding(0, 16, 0, 0);
+            column.setBackgroundResource(R.drawable.preview_card);
+            column.setPadding(dp(8), dp(12), dp(8), dp(12));
             LinearLayout row = new LinearLayout(getActivity());
             row.setGravity(Gravity.CENTER_VERTICAL);
-            arrow(row, "◄", R.string.previous, -1);
+            arrow(row, R.drawable.ic_previous, R.string.previous, -1);
             mPreview = new ImageView(getActivity());
             row.addView(mPreview, new LinearLayout.LayoutParams(0, 240, 1));
-            arrow(row, "►", R.string.next, 1);
+            arrow(row, R.drawable.ic_next, R.string.next, 1);
             column.addView(row);
-            mDots = new TextView(getActivity());
+            mDots = new LinearLayout(getActivity());
             mDots.setGravity(Gravity.CENTER);
-            column.addView(mDots);
-            return column;
+            column.addView(mDots, new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, dp(20)));
+            FrameLayout frame = new FrameLayout(getActivity());
+            frame.setPadding(dp(12), dp(4), dp(12), 0);
+            frame.addView(column);
+            return frame;
         }
 
-        private void arrow(LinearLayout row, String label, int description, int step) {
-            Button button = new Button(getActivity(), null,
-                    android.R.attr.borderlessButtonStyle);
-            button.setText(label);
+        private int dp(int value) {
+            return Math.round(value * getResources().getDisplayMetrics().density);
+        }
+
+        private void arrow(LinearLayout row, int icon, int description, int step) {
+            ImageButton button = new ImageButton(getActivity());
+            button.setImageResource(icon);
+            button.setBackgroundResource(R.drawable.round_button);
             button.setContentDescription(getString(description));
             button.setOnClickListener(v -> {
                 List<String> pages = pages();
                 mPage = pages.get(Math.floorMod(pages.indexOf(mPage) + step, pages.size()));
                 build();
             });
-            row.addView(button, new LinearLayout.LayoutParams(96,
-                    LinearLayout.LayoutParams.WRAP_CONTENT));
+            LinearLayout.LayoutParams size = new LinearLayout.LayoutParams(dp(52), dp(52));
+            size.setMargins(dp(4), 0, dp(4), 0);
+            row.addView(button, size);
+        }
+
+        /** One dot per page; the current one is a wide pill. */
+        private void dots(int count, int at) {
+            mDots.removeAllViews();
+            for (int i = 0; i < count; i++) {
+                GradientDrawable dot = new GradientDrawable();
+                dot.setCornerRadius(dp(4));
+                dot.setColor(getActivity().getColor(i == at ? R.color.primary : R.color.outline));
+                View view = new View(getActivity());
+                view.setBackground(dot);
+                LinearLayout.LayoutParams size =
+                        new LinearLayout.LayoutParams(dp(i == at ? 24 : 8), dp(8));
+                size.setMargins(dp(3), 0, dp(3), 0);
+                mDots.addView(view, size);
+            }
+        }
+
+        /** Rows of a group share one rounded container, split by thin gaps. */
+        private void shape(PreferenceGroup group) {
+            int count = group.getPreferenceCount();
+            for (int i = 0; i < count; i++) {
+                Preference row = group.getPreference(i);
+                if (row instanceof PreferenceCategory) {
+                    row.setLayoutResource(R.layout.pref_category);
+                    shape((PreferenceGroup) row);
+                    continue;
+                }
+                boolean first = i == 0 || !(group instanceof PreferenceCategory);
+                boolean last = i == count - 1 || !(group instanceof PreferenceCategory);
+                row.setLayoutResource(first && last ? R.layout.pref_single
+                        : first ? R.layout.pref_top
+                        : last ? R.layout.pref_bottom : R.layout.pref_middle);
+                if (row instanceof SwitchPreference) {
+                    row.setWidgetLayoutResource(R.layout.pref_switch);
+                }
+            }
         }
 
         /** Refills the list for the current page; the header stays. */
@@ -197,9 +252,7 @@ public class MainActivity extends Activity {
 
             List<String> pages = pages();
             int at = pages.indexOf(mPage);
-            StringBuilder dots = new StringBuilder();
-            for (int i = 0; i < pages.size(); i++) dots.append(i == at ? "●" : "○");
-            mDots.setText(dots);
+            dots(pages.size(), at);
 
             if (Notifications.sInstance == null) {
                 row(screen, R.string.access, getString(R.string.access_needed),
@@ -215,6 +268,7 @@ public class MainActivity extends Activity {
             } else {
                 card(screen, mPage);
             }
+            shape(screen);
             frame();
         }
 

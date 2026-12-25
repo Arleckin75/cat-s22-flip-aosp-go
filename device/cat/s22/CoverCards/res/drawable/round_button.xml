@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="?android:attr/colorControlHighlight">
+    <item>
+        <selector>
+            <item android:state_focused="true">
+                <shape android:shape="oval"><solid android:color="@color/tonal" />
+                    <stroke android:width="3dp" android:color="@color/primary" /></shape>
+            </item>
+            <item>
+                <shape android:shape="oval"><solid android:color="@color/tonal" /></shape>
+            </item>
+        </selector>
+    </item>
+</ripple>

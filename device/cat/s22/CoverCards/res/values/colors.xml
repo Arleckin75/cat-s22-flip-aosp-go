@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <color name="page">@android:color/system_surface_container_light</color>
+    <color name="row">@android:color/system_surface_bright_light</color>
+    <color name="primary">@android:color/system_primary_light</color>
+    <color name="on_primary">@android:color/system_on_primary_light</color>
+    <color name="tonal">@android:color/system_secondary_container_light</color>
+    <color name="on_tonal">@android:color/system_on_secondary_container_light</color>
+    <color name="text">@android:color/system_on_surface_light</color>
+    <color name="text2">@android:color/system_on_surface_variant_light</color>
+    <color name="outline">@android:color/system_outline_light</color>
+    <color name="track">@android:color/system_surface_container_highest_light</color>
+</resources>

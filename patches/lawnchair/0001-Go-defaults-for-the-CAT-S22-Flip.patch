@@ -1,0 +1,111 @@
+Subject: [PATCH] Go defaults for the CAT S22 Flip
+
+Base: LawnchairLauncher/lawnchair v16.0.0-beta1.0 (e4b88352). No dock search
+bar, smartspace, live information, suggestions or wide search; opaque app
+drawer; four rows on screens under 640 dp; arm64 only; no taskbar navigation
+buttons on a phone without a navigation bar.
+---
+diff --git a/build.gradle b/build.gradle
+index 7682c2d..0a0ada6 100644
+--- a/build.gradle
++++ b/build.gradle
+@@ -155,6 +155,7 @@ android {
+          * see https://docs.lawnchair.app/developers/standards/development-workflow#versioning-scheme
+          */
+         versionCode 16_00_02_01_00
++        ndk { abiFilters "arm64-v8a" }
+         versionName "${versionDisplayName}"
+         buildConfigField "String", "VERSION_DISPLAY_NAME", "\"${versionDisplayName}\""
+         buildConfigField "String", "MAJOR_VERSION", "\"${majorVersion}\""
+diff --git a/lawnchair/res/values/config.xml b/lawnchair/res/values/config.xml
+index 8e0ddbf..35dd437 100644
+--- a/lawnchair/res/values/config.xml
++++ b/lawnchair/res/values/config.xml
+@@ -97,7 +97,7 @@
+     <string name="config_default_prediction_mode" translatable="false">lawnchair</string>
+ 
+     <!-- which hotseat mode to use by default -->
+-    <string name="config_default_hotseat_mode" translatable="false">lawnchair</string>
++    <string name="config_default_hotseat_mode" translatable="false">disabled</string>
+ 
+     <!-- which web search provider to use by default -->
+     <string name="config_default_web_suggestion_provider" translatable="false">google</string>
+@@ -140,7 +140,7 @@
+     <bool name="config_default_app_drawer_haptic_feedback">true</bool>
+     <bool name="config_default_show_hidden_apps_in_search">false</bool>
+     <bool name="config_default_enable_smart_hide">false</bool>
+-    <bool name="config_default_show_suggested_apps_at_drawer_top">true</bool>
++    <bool name="config_default_show_suggested_apps_at_drawer_top">false</bool>
+     <bool name="config_default_enable_font_selection">true</bool>
+     <bool name="config_default_enable_smartspace_calendar_selection">true</bool>
+     <bool name="config_default_dts2">true</bool>
+@@ -148,15 +148,15 @@
+     <bool name="config_default_show_icon_labels_on_home_screen">true</bool>
+     <bool name="config_default_show_icon_labels_in_drawer">true</bool>
+     <bool name="config_default_enable_fuzzy_search">false</bool>
+-    <bool name="config_default_enable_smartspace">true</bool>
++    <bool name="config_default_enable_smartspace">false</bool>
+     <bool name="config_default_enable_feed">false</bool>
+     <bool name="config_default_enable_icon_selection">false</bool>
+     <bool name="config_default_show_component_names">false</bool>
+     <bool name="config_default_smartspace_show_date">true</bool>
+     <bool name="config_default_smartspace_show_time">false</bool>
+-    <bool name="config_default_perform_wide_search">true</bool>
+-    <bool name="config_default_live_information_enabled">true</bool>
+-    <bool name="config_default_live_information_show_announcements">true</bool>
++    <bool name="config_default_perform_wide_search">false</bool>
++    <bool name="config_default_live_information_enabled">false</bool>
++    <bool name="config_default_live_information_show_announcements">false</bool>
+     <bool name="config_default_enable_dot_pagination">true</bool>
+     <bool name="config_default_enable_material_u_popup">true</bool>
+     <bool name="config_default_enable_two_line_allapps">false</bool>
+diff --git a/lawnchair/src/app/lawnchair/preferences/PreferenceManager.kt b/lawnchair/src/app/lawnchair/preferences/PreferenceManager.kt
+index b55a191..bf15736 100644
+--- a/lawnchair/src/app/lawnchair/preferences/PreferenceManager.kt
++++ b/lawnchair/src/app/lawnchair/preferences/PreferenceManager.kt
+@@ -95,6 +95,9 @@ class PreferenceManager @Inject constructor(
+     val calculatedGridSpec = when {
+         // This grid configuration is perfect for Phone, tested against Pixel 7,
+         // alternative dense configuration can be 5x5x7
++        // Small Go phones (CAT S22 Flip: 452 x 602 dp) have no room for six rows.
++        isPhone && context.resources.configuration.screenHeightDp < 640 -> LayoutConfig(4, 4, 4)
++
+         isPhone -> LayoutConfig(4, 4, 6)
+ 
+         // This grid configuration is perfect for Tablet, tested against Pixel Tablet
+@@ -122,7 +125,7 @@ class PreferenceManager @Inject constructor(
+     val workspaceIncreaseMaxGridSize = BoolPref("pref_workspace_increase_max_grid_size", false)
+     val folderRows = IdpIntPref("pref_folderRows", { numFolderRows[INDEX_DEFAULT] }, reloadGrid)
+ 
+-    val drawerOpacity = FloatPref("pref_drawerOpacity", .5f, recreate)
++    val drawerOpacity = FloatPref("pref_drawerOpacity", 1f, recreate)
+     val coloredBackgroundLightness = FloatPref("pref_coloredBackgroundLightness", 1F)
+     val feedProvider = StringPref("pref_feedProvider", "")
+     val ignoreFeedWhitelist = BoolPref("pref_ignoreFeedWhitelist", false)
+diff --git a/quickstep/src/com/android/launcher3/taskbar/TaskbarManagerImpl.java b/quickstep/src/com/android/launcher3/taskbar/TaskbarManagerImpl.java
+index ea63f0b..6e7f92c 100644
+--- a/quickstep/src/com/android/launcher3/taskbar/TaskbarManagerImpl.java
++++ b/quickstep/src/com/android/launcher3/taskbar/TaskbarManagerImpl.java
+@@ -963,7 +963,21 @@ public class TaskbarManagerImpl implements DisplayDecorationListener {
+     }
+ 
+     private boolean isTaskbarEnabled(DeviceProfile deviceProfile) {
+-        return ENABLE_TASKBAR_NAVBAR_UNIFICATION || deviceProfile.isTaskbarPresent;
++        return (ENABLE_TASKBAR_NAVBAR_UNIFICATION && deviceHasNavigationBar())
++                || deviceProfile.isTaskbarPresent;
++    }
++
++    /**
++     * Navbar unification draws the navigation buttons in the launcher taskbar window. A phone
++     * with hardware navigation keys has no navigation bar for the taskbar to replace.
++     */
++    private boolean deviceHasNavigationBar() {
++        try {
++            return android.view.WindowManagerGlobal.getWindowManagerService()
++                    .hasNavigationBar(mPrimaryDisplayId);
++        } catch (android.os.RemoteException e) {
++            return true;
++        }
+     }
+ 
+     public void onRotationProposal(int rotation, boolean isValid) {

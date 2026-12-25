@@ -2,15 +2,12 @@ package cats22.cover;
 
 import android.content.BroadcastReceiver;
 import android.content.ContentResolver;
-import android.content.ContentValues;
 import android.content.Context;
 import android.content.ComponentName;
 import android.app.NotificationManager;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
-import android.database.Cursor;
-import android.net.Uri;
 import android.os.Process;
 import android.os.SystemProperties;
 import android.provider.Settings;
@@ -20,14 +17,12 @@ import android.util.Log;
 /**
  * Settings and permission defaults for this phone, applied after every boot
  * (formerly cat-s22-settings.sh, which ran as root). The platform certificate
- * gives the app WRITE_SECURE_SETTINGS, GRANT_RUNTIME_PERMISSIONS and
- * BIND_WALLPAPER (the launcher's grid_control provider).
+ * gives the app WRITE_SECURE_SETTINGS and GRANT_RUNTIME_PERMISSIONS.
  */
 public final class DeviceDefaults extends BroadcastReceiver {
     private static final String TAG = "CatS22Cover";
     private static final String PREFS = "device_defaults";
     private static final String KEY_UI_DEFAULTS = "ui_defaults";
-    private static final String GRID = "content://com.android.launcher3.grid_control/";
     private static final String SMS_APP = "com.android.messaging";
 
     @Override
@@ -73,29 +68,8 @@ public final class DeviceDefaults extends BroadcastReceiver {
         }
         // Single-line lock screen clock; the two-line clock fills half the screen.
         Settings.Secure.putInt(cr, "lockscreen_use_double_line_clock", 0);
-        // 4x4 home grid instead of the 3x3 the launcher picks for this size.
-        // The launcher provider may not be up yet right after boot; retry briefly.
-        for (int attempt = 0; attempt < 10; attempt++) {
-            try (Cursor cursor = cr.query(Uri.parse(GRID + "list_options"),
-                    null, null, null, null)) {
-                if (cursor != null) {
-                    ContentValues values = new ContentValues();
-                    values.put("name", "4_by_4");
-                    cr.update(Uri.parse(GRID + "default_grid"), values, null, null);
-                    prefs.edit().putBoolean(KEY_UI_DEFAULTS, true).apply();
-                    Log.i(TAG, "UI defaults applied");
-                    return;
-                }
-            } catch (RuntimeException e) {
-                Log.i(TAG, "launcher grid: " + e.getMessage());
-            }
-            try {
-                Thread.sleep(3000);
-            } catch (InterruptedException e) {
-                return;
-            }
-        }
-        Log.w(TAG, "launcher grid not set; retrying on next boot");
+        prefs.edit().putBoolean(KEY_UI_DEFAULTS, true).apply();
+        Log.i(TAG, "UI defaults applied");
     }
 
     /**

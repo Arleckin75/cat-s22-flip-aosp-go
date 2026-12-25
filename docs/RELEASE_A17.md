@@ -95,6 +95,9 @@ must not be committed or published.
 
 ## User build
 
+Import the Lawnchair APK first ([AOSP17.md](AOSP17.md), `.25.06`); the build
+stops without `device/cat/s22a64/lawnchair/Lawnchair.apk`.
+
 Use only the preserved A17 wrapper and its build lock/memory guard. Default
 behavior remains the tested `userdebug` path. A production candidate requires
 an explicit unique build number and the `user` variant:

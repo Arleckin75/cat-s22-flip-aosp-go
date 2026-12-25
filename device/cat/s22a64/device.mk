@@ -796,17 +796,21 @@ PRODUCT_PRODUCT_PROPERTIES += \
     pm.dexopt.downgrade_after_inactive_days=10 \
     pm.dexopt.shared=verify
 
-PRODUCT_PACKAGES += \
-    CatS22RemovePackages \
-    Launcher3QuickStepGo
+PRODUCT_PACKAGES += CatS22RemovePackages
+
+ifeq ($(PLATFORM_VERSION),17)
+# Home screen and Recents. It overrides Launcher3.
+PRODUCT_PACKAGES += CatS22Lawnchair
+else
+PRODUCT_PACKAGES += Launcher3QuickStepGo
+endif
 
 PRODUCT_COPY_FILES += \
     device/cat/s22/cat-s22-low-ram.xml:$(TARGET_COPY_OUT_PRODUCT)/etc/permissions/cat-s22-low-ram.xml
 
 ifeq ($(PLATFORM_VERSION),17)
-# Launcher3 otherwise estimates a 48dp navigation inset despite the hardware
-# buttons, and reserves height for its zero-width hotseat search widget.
-PRODUCT_PACKAGES += CatS22A64NavigationOverlay CatS22A64LauncherOverlay
+# No 48dp navigation inset (hardware buttons); Recents comes from Lawnchair.
+PRODUCT_PACKAGES += CatS22A64NavigationOverlay CatS22A64RecentsOverlay
 endif
 
 ifeq ($(PLATFORM_VERSION),17)

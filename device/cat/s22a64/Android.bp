@@ -7,6 +7,34 @@
 soong_namespace {
 }
 
+// The only launcher, home screen and Recents: Lawnchair (Apache-2.0) built with
+// patches/lawnchair, imported by scripts/s22a64/s22a64_install_lawnchair.py.
+// Recents needs the platform certificate and a privileged install.
+android_app_import {
+    name: "CatS22Lawnchair",
+    apk: "lawnchair/Lawnchair.apk",
+    certificate: "platform",
+    privileged: true,
+    system_ext_specific: true,
+    optional_uses_libs: ["androidx.window.extensions", "androidx.window.sidecar"],
+    overrides: [
+        "Home",
+        "Launcher2",
+        "Launcher3",
+        "Launcher3QuickStep",
+        "Launcher3QuickStepGo",
+    ],
+    required: ["privapp_whitelist_app.lawnchair"],
+}
+
+prebuilt_etc {
+    name: "privapp_whitelist_app.lawnchair",
+    src: "privapp-permissions-lawnchair.xml",
+    filename: "app.lawnchair.xml",
+    sub_dir: "permissions",
+    system_ext_specific: true,
+}
+
 cc_binary {
     name: "cat_s22_vibrator_service",
     stem: "android.hardware.vibrator-service.s22",
@@ -29,10 +57,10 @@ runtime_resource_overlay {
 }
 
 runtime_resource_overlay {
-    name: "CatS22A64LauncherOverlay",
+    name: "CatS22A64RecentsOverlay",
     product_specific: true,
-    manifest: "overlay/launcher/AndroidManifest.xml",
-    resource_dirs: ["overlay/launcher/res"],
+    manifest: "overlay/recents/AndroidManifest.xml",
+    resource_dirs: ["overlay/recents/res"],
 }
 
 // The vendor fstab; the common tree (mithorium.mk) asks for this module name.

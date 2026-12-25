@@ -6,8 +6,8 @@ A custom ROM for the CAT S22 Flip: 64-bit Android 17, Android Go memory
 settings, keypad and flip-cover support, and a working outer display.
 
 Development happens on **`develop`**. The owner's phone runs
-**`s22a17.20261225.01`**, a signed `user` build with SELinux Enforcing and
-kernel #18; its data was kept. The private tester package is `.25.02`.
+**`s22a17.20261225.06`**, a signed `user` build with SELinux Enforcing and
+kernel #18; its data was kept. The private tester package is still `.25.02`.
 Images are shared privately while testing continues; there is no
 public binary release.
 
@@ -28,8 +28,21 @@ not been checked on a phone yet.
 
 Cover cards 0.5 on `develop` shows its screen as an ordinary settings list, in
 the style of the rest of the system. 0.6 replaces its Earlier and Later rows
-with one row that picks the card's position from a list. Neither is in a built
-image yet.
+with one row that picks the card's position from a list. 0.6 is in the images
+from `.25.02` on. 0.7 restyles the screen after Material 3 Expressive (rounded
+grouped rows, round arrow buttons, pill page indicator, the phone's dynamic
+colours) with framework widgets only; it is not in an image yet, and system
+Settings keeps the plain style.
+
+`.25.06` replaces Launcher3 with [Lawnchair](https://github.com/LawnchairLauncher/lawnchair)
+16.0.0 Beta 1, built with the [patch in this repository](patches/lawnchair). It
+is the only launcher and also draws the recent apps screen. Against upstream
+defaults it drops the dock search bar, At a Glance, suggestions and
+announcements, uses four rows and an opaque app drawer, and ships arm64 code
+only. On the owner's phone home, the app drawer, recent apps with the hardware
+keys and closing the lid on that screen work. A clean install and battery use
+have not been checked, and Android 17 is beyond the Android 16 code this
+Lawnchair release is based on. See the [test notes](docs/AOSP17.md).
 
 `.19.03` fixes switching to MTP/PTP, powers the touch controller down while the
 main screen is off, keeps call and message text off the disk, shows the cover
@@ -153,7 +166,9 @@ packaging. See the [release guide](docs/RELEASE_A17.md) for signing and validati
 
 ## Licenses
 
-Original project code is licensed under [Apache 2.0](LICENSE). Adapted
+Original project code is licensed under [Apache 2.0](LICENSE). Lawnchair is
+licensed under Apache 2.0 by its authors; its APK is built by you and is not
+stored here. Adapted
 LineageOS and Mi-Thorium files retain their license notices; parts of the
 audio configuration use BSD-3-Clause. The kernel is maintained separately
 under GPL-2.0.

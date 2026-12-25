@@ -1,5 +1,55 @@
 # Android 17 bring-up for s22a64
 
+## Cover cards in Material 3 Expressive, 0.7, December 25
+
+Grouped rows in rounded containers, custom Material switches, round tonal
+arrows, a pill page indicator and `system_*` dynamic colours in both themes,
+drawn with framework preferences and XML only; `minSdk` is now 34. A preview
+copy under another package name ran on the owner's phone: dark and light
+themes, keypad focus down the list and up to the arrows, no crash; then it was
+removed. The release-signed 0.7 was then installed over 0.6 without flashing:
+both services bound, settings kept, no crash. Not checked: the dialogs, the
+cover display. No image includes 0.7.
+
+## Lawnchair replaces Launcher3, `.25.06`, December 25
+
+Lawnchair v16.0.0-beta1.0 (`e4b88352`) is the only launcher and the recents
+provider. `CatS22Lawnchair` is a platform-signed privileged app in
+`system_ext` that overrides Launcher3; `privapp-permissions-lawnchair.xml`
+lists its 14 privileged permissions (a missing one stops the boot), and the
+`CatS22A64RecentsOverlay` RRO points `config_recentsComponentName` at it. The
+former `CatS22A64LauncherOverlay` is gone, and Cover app no longer sets the
+Launcher3 grid.
+
+Build the APK yourself (JDK 21, Android SDK) and import it before the ROM:
+
+```bash
+git clone --recurse-submodules --branch v16.0.0-beta1.0 https://github.com/LawnchairLauncher/lawnchair
+cd lawnchair && git apply <this repo>/patches/lawnchair/*.patch
+./gradlew clean assembleLawnWithQuickstepGithubRelease --no-build-cache -Pksp.incremental=false -Pkotlin.incremental=false
+python3 <this repo>/scripts/s22a64/s22a64_install_lawnchair.py <apk> <aosp tree>
+```
+
+Upstream asks for Android platform 37.2; this build used 37.1
+(`minorApiLevel = 1` in `build.gradle`, not part of the patch). Build from
+clean: an incremental rebuild gave an APK that crashed with
+`NoSuchFieldError $stable`.
+
+The patch sets the Go defaults (no dock search bar, At a Glance, live
+information, suggestions or wide search; opaque drawer; four rows under 640 dp;
+arm64 only) and stops the taskbar from drawing navigation buttons on a phone
+without a navigation bar.
+
+On the owner's phone, flashing only `super` kept the data. The smoke test
+passed with no crash; SystemUI binds Lawnchair's recents service; the recents
+key, quick switch, swipe to close and opening a card work over adb, and the
+owner confirmed the hardware keys and closing the lid on the recents screen.
+Lawnchair PSS: 52 MB idle, 65 MB in recents, 63 MB after use (Launcher3 alone
+used about 57 MB). Not checked: a clean install, battery use, Clear all, and
+the Android 16 desktop, bubble, split-screen and picture-in-picture interfaces
+whose signatures differ in Android 17. An update from an older build loses the
+Launcher3 home layout.
+
 ## Tester package `.25.02`, December 25
 
 Signed `user` `.25.02` contains Cover cards 0.6; boot and dtbo are those of
@@ -1118,6 +1168,8 @@ build hit the existing memory guard; resume with the same wrapper and
 This changes scheduling only, not the product, output tree or compiler flags.
 
 ## Home-screen bottom spacing
+
+Launcher3 history: from `.25.06` only the navigation overlay below remains.
 
 The owner-approved layout is active on the phone through two fabricated
 resource overlays: framework `navigation_bar_height=0dp` and Launcher3

@@ -2,6 +2,6 @@
 <!-- Copyright (C) 2026 The CAT S22 Flip AOSP Go project
      SPDX-License-Identifier: Apache-2.0 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="cats22.s22a64.overlay.launcher">
-    <overlay android:targetPackage="com.android.launcher3" android:isStatic="true" android:priority="100" />
+    package="cats22.s22a64.overlay.recents">
+    <overlay android:targetPackage="android" android:isStatic="true" android:priority="100" />
 </manifest>

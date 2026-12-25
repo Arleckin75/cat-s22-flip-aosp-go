@@ -314,8 +314,8 @@ charging controls are unchanged.
 - [go_profile.mk](https://github.com/Arleckin75/cat-s22-flip-aosp-go/blob/cat-s22-flip-aosp-go-32/device/cat/s22/go_profile.mk) adds the rest of the AOSP Go
   profile that `go_defaults_common.mk` would put on vendor: Java heap
   256m/128m instead of V30's 512m/196m, Go LMK tuning, leaner debug info,
-  the Go launcher (`Launcher3QuickStepGo`) and the `android.hardware.ram.low`
-  feature. It also removes unused preinstalled apps through
+  the Go launcher (`Launcher3QuickStepGo`; Android 17 uses Lawnchair, see
+  [AOSP17.md](AOSP17.md)) and the `android.hardware.ram.low` feature. It also removes unused preinstalled apps through
   [Android.mk](../device/cat/s22/Android.mk).
 - system_server is compiled `speed-profile` either way. Soong uses that
   filter for system_server jars that ship a profile, so Go's
@@ -347,7 +347,7 @@ charging controls are unchanged.
   - Launcher3 since Android 15 also draws the navigation buttons itself in its
     taskbar window (navbar unification, a read-only aconfig flag). The
     Launcher3 patch draws them only when the window manager reports a
-    navigation bar.
+    navigation bar. The Lawnchair patch does the same on Android 17.
 - Own boot and shutdown animations, 480×640 at 25 fps
   ([bootanimation/](../device/cat/s22/bootanimation)): diagonal colour bands
   with an outlined "AOSP 16 Go", then a looping highlight; the shutdown
@@ -363,10 +363,10 @@ charging controls are unchanged.
   ([DeviceDefaults.java](../device/cat/s22/CoverApp/src/cats22/cover/DeviceDefaults.java))
   sets the power key to end calls and, if Messaging is the SMS app, grants it
   `RECEIVE_WAP_PUSH` and `READ_CELL_BROADCASTS` when missing (issue #1). Once:
-  single-line lock-screen clock and a 4×4 home-screen grid; builds before
-  2026-12-03 recorded this in `persist.cat.s22.ui_defaults`, which the app
-  still honours. The platform certificate gives it `WRITE_SECURE_SETTINGS`,
-  `GRANT_RUNTIME_PERMISSIONS` and `BIND_WALLPAPER` (launcher grid provider).
+  single-line lock-screen clock; builds before 2026-12-03 recorded this in
+  `persist.cat.s22.ui_defaults`, which the app still honours. The platform
+  certificate gives it `WRITE_SECURE_SETTINGS` and
+  `GRANT_RUNTIME_PERMISSIONS`. It no longer sets the Launcher3 home grid.
 
 ## WebView
 

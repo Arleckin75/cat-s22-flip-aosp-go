@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Material 3 Expressive on framework widgets only; no libraries. -->
+<resources>
+    <style name="AppTheme" parent="@android:style/Theme.DeviceDefault.DayNight">
+        <item name="android:colorAccent">@color/primary</item>
+        <item name="android:colorBackground">@color/page</item>
+        <item name="android:windowBackground">@color/page</item>
+        <item name="android:statusBarColor">@color/page</item>
+        <item name="android:actionBarStyle">@style/Bar</item>
+    </style>
+    <style name="Bar" parent="@android:style/Widget.DeviceDefault.ActionBar">
+        <item name="android:background">@color/page</item>
+        <item name="android:elevation">0dp</item>
+    </style>
+</resources>
