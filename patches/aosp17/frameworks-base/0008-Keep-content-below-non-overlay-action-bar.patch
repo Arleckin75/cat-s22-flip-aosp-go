@@ -1,0 +1,51 @@
+diff --git a/core/java/com/android/internal/widget/ActionBarOverlayLayout.java b/core/java/com/android/internal/widget/ActionBarOverlayLayout.java
+index b601cbca3..ccea99949 100644
+--- a/core/java/com/android/internal/widget/ActionBarOverlayLayout.java
++++ b/core/java/com/android/internal/widget/ActionBarOverlayLayout.java
+@@ -21,6 +21,7 @@ import android.animation.AnimatorListenerAdapter;
+ import android.compat.annotation.UnsupportedAppUsage;
+ import android.content.Context;
+ import android.content.pm.ActivityInfo;
++import android.content.pm.ApplicationInfo;
+ import android.content.res.Configuration;
+ import android.content.res.TypedArray;
+ import android.graphics.Canvas;
+@@ -86,6 +87,8 @@ public class ActionBarOverlayLayout extends ViewGroup implements DecorContentPar
+     private WindowInsets mLastInnerInsets = WindowInsets.CONSUMED;
+     private boolean mDecorFitsSystemWindows = true;
+     private boolean mActionBarExtendsIntoSystemInsets = false;
++    // Preinstalled app: may predate edge to edge and not inset itself for the action bar.
++    private boolean mSystemApp;
+ 
+     private ActionBarVisibilityCallback mActionBarVisibilityCallback;
+ 
+@@ -191,6 +194,8 @@ public class ActionBarOverlayLayout extends ViewGroup implements DecorContentPar
+         mIgnoreWindowContentOverlay = context.getApplicationInfo().targetSdkVersion <
+                 Build.VERSION_CODES.KITKAT;
+ 
++        mSystemApp = (context.getApplicationInfo().flags & ApplicationInfo.FLAG_SYSTEM) != 0;
++
+         mFlingEstimator = new OverScroller(context);
+     }
+ 
+@@ -491,6 +496,20 @@ public class ActionBarOverlayLayout extends ViewGroup implements DecorContentPar
+             }
+             // Content view has been shrunk, shrink all insets to match.
+             mInnerInsets = mInnerInsets.inset(0 /* left */, topInset, 0 /* right */, bottomInset);
++        } else if (mSystemApp && !mOverlayMode && !stable && !mDecorFitsSystemWindows
++                && mActionBarTop.getVisibility() != GONE) {
++            // Edge-to-edge window (enforced from Android 15) that did not ask for an
++            // overlaid action bar: the action bar already covers the system bars, so keep
++            // the content below it instead of leaving the first item under the title, and
++            // tell the content that the area is taken. Older apps (Emergency Info and other
++            // AOSP apps on small screens) never inset themselves for the action bar.
++            // Windows with LAYOUT_STABLE (Settings) and hidden action bars keep the AOSP
++            // behaviour: there the reserved height does not mean a visible bar.
++            // Only preinstalled apps: installed apps that target Android 15 inset
++            // themselves, and doing it here as well doubled the gap (Total Commander).
++            mContentInsets.top = Math.max(mContentInsets.top, topInset);
++            mContentInsets.bottom = Math.max(mContentInsets.bottom, bottomInset);
++            mInnerInsets = mInnerInsets.inset(0 /* left */, topInset, 0 /* right */, bottomInset);
+         } else {
+             // Add ActionBar to system window inset, but leave other insets untouched.
+             if (mActionBarExtendsIntoSystemInsets) {

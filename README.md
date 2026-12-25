@@ -6,8 +6,8 @@ A custom ROM for the CAT S22 Flip: 64-bit Android 17, Android Go memory
 settings, keypad and flip-cover support, and a working outer display.
 
 Development happens on **`develop`**. The owner's phone runs
-**`s22a17.20261224.05`**, a signed `user` build with SELinux Enforcing and
-kernel #17; its data was kept. The private tester package is `.24.05`.
+**`s22a17.20261225.01`**, a signed `user` build with SELinux Enforcing and
+kernel #18; its data was kept. The private tester package is still `.24.05`.
 Images are shared privately while testing continues; there is no
 public binary release.
 
@@ -20,6 +20,11 @@ by the user, draw cards on the outer screen.
 (timer, notifications, song, weather, face, clock). It is disabled until the
 user enables it in Settings > Apps or confirms the question when choosing it on
 the Custom screen page. Details are in the [test notes](docs/AOSP17.md).
+
+`.25.01` keeps the first item of preinstalled apps below the title bar again
+(Emergency information) and uses CAT's own battery temperature table with the
+stock 45 °C warm limit for charging. Temperatures above 30 °C and charging have
+not been checked on a phone yet.
 
 `.19.03` fixes switching to MTP/PTP, powers the touch controller down while the
 main screen is off, keeps call and message text off the disk, shows the cover

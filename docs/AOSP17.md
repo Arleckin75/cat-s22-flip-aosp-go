@@ -1,5 +1,25 @@
 # Android 17 bring-up for s22a64
 
+## Title bar and battery temperature, `.25.01`, December 25
+
+Signed `user` `.25.01` with kernel #18 was installed on the owner's phone by
+writing `boot`, `dtbo`, `recovery` and `super`; data was kept.
+
+- The Android 16 framework fix for content hidden under a non-overlay action bar
+  had not been carried over to Android 17. It is now
+  `patches/aosp17/frameworks-base/0008`. Emergency information was checked after
+  scrolling down and back; the Custom screen and Cover cards pages show no
+  doubled gap.
+- The kernel used Qualcomm's QRD-215 battery thermistor table. The stock V30
+  kernel contains a CAT table instead, as found by
+  [axelwar716](https://github.com/axelwar716/cat-shit22-kernel); the Qualcomm one
+  reads high above about 30 °C. The device tree's warm limit, 60 °C, is back to
+  the stock 45 °C. The table is in `boot` and the limit in `dtbo`: flash them
+  together, or charging is only reduced at a real 60 °C.
+- Checked: boot, Enforcing, empty crash buffer, cover and keypad services.
+  Not checked: readings above 30 °C, charging, the charging limit, the outer
+  screen with the lid closed, recovery.
+
 ## Cover cards app, off by default, `.24.05`, December 24
 
 Signed `user` `.24.05` (`super` only, data kept).
