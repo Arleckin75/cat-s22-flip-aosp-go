@@ -26,6 +26,9 @@ the Custom screen page. Details are in the [test notes](docs/AOSP17.md).
 stock 45 °C warm limit for charging. Temperatures above 30 °C and charging have
 not been checked on a phone yet.
 
+Cover cards 0.5 on `develop` shows its screen as an ordinary settings list, in
+the style of the rest of the system. It is not in a built image yet.
+
 `.19.03` fixes switching to MTP/PTP, powers the touch controller down while the
 main screen is off, keeps call and message text off the disk, shows the cover
 wallpaper only after unlock and adds `/data` to recovery's fstab. Touch, keypad

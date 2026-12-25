@@ -1,5 +1,19 @@
 # Android 17 bring-up for s22a64
 
+## Cover cards screen in the Settings style, 0.5, December 25
+
+The app built its screen from loose buttons, switches and spinners, unlike the
+rest of the system. It now uses framework preferences, as the Custom screen page
+does; the preview and its arrows stay as the list header. The functions are the
+same. The Russian strings use the current page name, «Настраиваемый экран».
+
+The APK, signed with the release key of the ROM, was installed over the
+preinstalled 0.4 on the owner's `.25.01` phone: no flashing, permissions kept,
+both services bound, no crash. A test copy was used to check the timer, weather
+and all-cards pages, the duration dialog and reaching the arrows from the
+keypad. Not checked: the city and app choice dialogs, notification cards. No
+image with 0.5 has been built.
+
 ## Title bar and battery temperature, `.25.01`, December 25
 
 Signed `user` `.25.01` with kernel #18 was installed on the owner's phone by

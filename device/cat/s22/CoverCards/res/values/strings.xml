@@ -8,6 +8,7 @@
     <string name="weather">Weather</string>
     <string name="emotion">Face</string>
     <string name="clock">Big clock</string>
+    <string name="duration">Duration</string>
     <string name="seconds">Seconds per card</string>
     <string name="wake">Light the cover on a new notification</string>
     <string name="all_apps">All apps</string>

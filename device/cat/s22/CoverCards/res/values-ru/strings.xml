@@ -8,6 +8,7 @@
     <string name="weather">Погода</string>
     <string name="emotion">Рожица</string>
     <string name="clock">Крупные часы</string>
+    <string name="duration">Длительность</string>
     <string name="seconds">Секунд на карточку</string>
     <string name="wake">Включать обложку при новом уведомлении</string>
     <string name="all_apps">Все приложения</string>
@@ -17,7 +18,7 @@
     <string name="stop_alarm">Остановить сигнал</string>
     <string name="timer_cancelled">Таймер отменён</string>
     <string name="timer_done">Время вышло</string>
-    <string name="not_chosen">Сначала выберите это приложение в «Свой экран»</string>
+    <string name="not_chosen">Сначала выберите это приложение в «Настраиваемый экран»</string>
     <string name="previous">Назад</string>
     <string name="play_pause">Пуск / пауза</string>
     <string name="next">Вперёд</string>
@@ -49,7 +50,7 @@
     <string name="hours">Час</string>
     <string name="secs">Сек</string>
     <string name="timer_started">Таймер: %s</string>
-    <string name="open_cover_settings">Открыть настройки «Свой экран»</string>
+    <string name="open_cover_settings">Открыть настройки «Настраиваемый экран»</string>
     <string name="access_needed">Без доступа к уведомлениям не будет карточек уведомлений и песни.</string>
     <string name="key_help">Боковая кнопка: назначьте на нажатие и удержание «Приложение карточек». Короткое нажатие показывает следующую карточку.</string>
     <string name="notifications_help">Показывается, только пока есть непрочитанные уведомления. «Не беспокоить» учитывается.</string>
@@ -66,7 +67,7 @@
     <string name="status_waiting">Включена · сейчас показывать нечего</string>
     <string name="status_on_cover">На обложке · №%1$d из %2$d</string>
     <string name="no_apps">Приложения не найдены</string>
-    <string name="help">Выберите это приложение: Настройки → Экран → Свой экран → Карточки из приложения.</string>
+    <string name="help">Выберите это приложение: Настройки → Экран → Настраиваемый экран → Карточки из приложения.</string>
     <string-array name="modes">
         <item>Показать один раз</item>
         <item>Постоянно (расходует батарею)</item>
