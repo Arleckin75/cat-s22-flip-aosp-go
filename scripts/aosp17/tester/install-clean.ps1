@@ -17,7 +17,7 @@ try {
     # Verify the full stock payload too, even if restoration will be skipped.
     $null = Test-ChecksumList $PackageRoot '__PAYLOAD_SHA256__'
     Write-InstallerMessage 'All payload hashes and Google tool signatures: PASS.' 'Хеши всех файлов прошивки и подписи инструментов Google: PASS.'
-    Write-InstallerMessage 'Package: A17 .24.05. Fixes outer-screen colors and two Settings crashes, adds the Cover cards app (disabled by default) on top of .22.02. Clean installation has not been tested.' 'Пакет: A17 .24.05. Исправлены цвета внешнего экрана и два падения настроек, добавлено приложение «Карточки обложки» (по умолчанию выключено) к .22.02. Чистая установка не проверялась.'
+    Write-InstallerMessage 'Package: A17 .25.02. Fixes content hidden under the title bar and the battery temperature table, new Cover cards settings screen on top of .24.05. Clean installation has not been tested.' 'Пакет: A17 .25.02. Исправлены пункт под строкой заголовка и таблица температуры батареи, новый экран настроек «Карточек обложки» к .24.05. Чистая установка не проверялась.'
     if ($VerifyOnly) { Write-Host 'VERIFY ONLY PASS. No phone commands or downloads.'; exit 0 }
     $runId = [Guid]::NewGuid().ToString('N')
     $logs = Join-Path $PackageRoot 'installer-logs'

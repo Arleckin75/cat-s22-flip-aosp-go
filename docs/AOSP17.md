@@ -1,5 +1,11 @@
 # Android 17 bring-up for s22a64
 
+## Tester package `.25.02`, December 25
+
+Signed `user` `.25.02` contains Cover cards 0.6; boot and dtbo are those of
+`.25.01`. Signature, image, full VINTF, installer tests and archive checks pass.
+Neither the build nor the package's three modes has been run on a phone.
+
 ## Card order as one row in Cover cards, 0.6, December 25
 
 The "Earlier" and "Later" rows looked like page navigation, next to the preview

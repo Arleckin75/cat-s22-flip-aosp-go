@@ -17,7 +17,7 @@ function Event([string]$Name) {
     $global:Events.Add($Name)
     $global:Events | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $PSScriptRoot 'events.json') -Encoding UTF8
 }
-function Test-InstallerPackage([string]$Root) { Event 'package'; return @{build='s22a17.20261224.05';package_revision='battery-vmbms';images=@{'super.img'=@{sha256='TEST-SUPER'}}} }
+function Test-InstallerPackage([string]$Root) { Event 'package'; return @{build='s22a17.20261225.02';package_revision='battery-vmbms';images=@{'super.img'=@{sha256='TEST-SUPER'}}} }
 function Assert-AndroidSnapshot([hashtable]$Values, [string]$Phase) { if ($Values.phase -cne $Phase) { throw 'Saved snapshot lost' } }
 function Test-ChecksumList([string]$Root, [string]$ExpectedListHash) { Event 'stock-payload'; return @{} }
 function Start-Transcript { param([string]$LiteralPath) Event 'transcript' }
@@ -121,7 +121,7 @@ try {
         if ($scenario -like 'update-resume*') {
             [void](New-Item -ItemType Directory -Force -Path (Split-Path $pending))
             $serial = if ($scenario -eq 'update-resume') { 'TEST-ANDROID' } else { 'OTHER-SAVED' }
-            @{ build='s22a17.20261224.05'; super_sha256='TEST-SUPER'; android_serial=$serial
+            @{ build='s22a17.20261225.02'; super_sha256='TEST-SUPER'; android_serial=$serial
                source_boot=@{phase='UpdateSource'}; data_marker='same-marker' } |
                 ConvertTo-Json | Set-Content -LiteralPath $pending -Encoding UTF8
         }

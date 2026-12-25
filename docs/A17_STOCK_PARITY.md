@@ -1,7 +1,7 @@
 # Selected stock V30 behaviour for A17
 
-Work in progress, December 18, 2026. The owner now runs signed `user` `.24.05`
-(super flashed with data kept; the feature checks below were not repeated
+Work in progress, December 18, 2026. The owner now runs signed `user` `.25.01`
+(data kept; the feature checks below were not repeated
 on it).
 The `.17.01` build was installed
 after approved super-only updates over clean `.15.03`. The data marker and

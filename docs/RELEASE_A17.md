@@ -1,18 +1,19 @@
 # A17 release preparation
 
-Private tester package **s22a17.20261224.05** is `.22.02` plus the fixed outer-screen
-colors, two Settings crash fixes, the app-cards window and the Cover cards app,
-disabled by default.
+Private tester package **s22a17.20261225.02** is `.24.05` plus kernel #18 (CAT's
+battery temperature table and the stock 45 °C warm limit), content kept below
+the title bar, and the Cover cards 0.6 settings screen.
 Signed-build, signature/image/full-VINTF and packaged installer checks pass.
-Its super was flashed on the owner's phone over `.24.04` with data kept. None
-of the three modes of this package has been run on a phone, and clean
-installation is untested.
+This build has not been flashed on a phone: the kernel and the title-bar fix run
+in `.25.01` on the owner's phone, and Cover cards 0.6 was installed there as an
+app update. None of the three modes of this package has been run on a phone,
+and clean installation is untested.
 
 One `install-clean.cmd` supports V30 restoration plus clean install, verification
 of existing V30 plus clean install, and a data-preserving update from signed
 project `.13.01`–`.13.05`, `.14.06`–`.14.08`, `.15.01`–`.15.03`,
-`.16.01`–`.16.03`, `.17.01`, `.18.03`, `.19.02`–`.19.03`, `.21.02`, `.22.02`, `.24.04` and `.24.05`.
-Reapplying `.24.05` is allowed. Existing signature/security, device identity and driver
+`.16.01`–`.16.03`, `.17.01`, `.18.03`, `.19.02`–`.19.03`, `.21.02`, `.22.02`, `.24.04`, `.24.05`, `.25.01` and `.25.02`.
+Reapplying `.25.02` is allowed. Existing signature/security, device identity and driver
 gates remain enabled. V29/V30 OTAs are not bundled; only the selected V30
 restoration mode invokes the existing downloader.
 
